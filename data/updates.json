@@ -3,6 +3,19 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-11-29-update",
+      "date": "2026-11-29",
+      "title": "Update 88",
+      "tags": [
+        "added"
+      ],
+      "body": "Added the Minions Village pets to No Currency and the Mecha Exclusive Egg pets to Exclusives.",
+      "items": [
+        "No Currency: Farm Dog, Sheep, Bakery Slime, Farmer Dragon, Fisher Immortal, Flower Griffin, Farmer Overlord, Village Guardian (Minions Village).",
+        "Exclusives: Mecha Bunny, Mecha Scorpion, Mecha Owl, Mecha Pegasus, Mecha Titan (Mecha Exclusive Egg)."
+      ]
+    },
+    {
       "id": "2026-11-24-update",
       "date": "2026-11-24",
       "title": "Update 87: Thanksgiving, Powerful Event Part 2",

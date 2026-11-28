@@ -8332,6 +8332,45 @@
           ]
         },
         {
+          "slug": "mecha-bunny",
+          "name": "Mecha Bunny",
+          "source": "Mecha Exclusive Egg",
+          "rarity": "Exclusive",
+          "clicks": "1De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "mecha-scorpion",
+          "name": "Mecha Scorpion",
+          "source": "Mecha Exclusive Egg",
+          "rarity": "Exclusive",
+          "clicks": "2De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "mecha-owl",
+          "name": "Mecha Owl",
+          "source": "Mecha Exclusive Egg",
+          "rarity": "Exclusive",
+          "clicks": "4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "thunder-fury",
           "name": "Thunder Fury",
           "source": "Storm Exclusive Egg",
@@ -9103,6 +9142,19 @@
           ]
         },
         {
+          "slug": "mecha-pegasus",
+          "name": "Mecha Pegasus",
+          "source": "Mecha Exclusive Egg",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "summer-lord",
           "name": "Summer Lord",
           "source": "-",
@@ -9771,6 +9823,19 @@
           "slug": "powerful-overseer",
           "name": "Powerful Overseer",
           "source": "Powerful Exclusive Egg",
+          "rarity": "Ultimate",
+          "clicks": "400%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "mecha-titan",
+          "name": "Mecha Titan",
+          "source": "Mecha Exclusive Egg",
           "rarity": "Ultimate",
           "clicks": "400%",
           "variants": [
@@ -11246,11 +11311,50 @@
           ]
         },
         {
+          "slug": "farm-dog",
+          "name": "Farm Dog",
+          "source": "Minions Village",
+          "rarity": "Rare",
+          "clicks": "10N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "sheep",
+          "name": "Sheep",
+          "source": "Minions Village",
+          "rarity": "Epic",
+          "clicks": "16N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "250m-firework",
           "name": "250M Firework",
           "source": "250M Egg",
           "rarity": "Mythical",
           "clicks": "18N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "bakery-slime",
+          "name": "Bakery Slime",
+          "source": "Minions Village",
+          "rarity": "Legendary",
+          "clicks": "32N",
           "variants": [
             "normal",
             "golden",
@@ -11272,6 +11376,19 @@
           ]
         },
         {
+          "slug": "farmer-dragon",
+          "name": "Farmer Dragon",
+          "source": "Minions Village",
+          "rarity": "Mythical",
+          "clicks": "144N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "250m-dominus",
           "name": "250M Dominus",
           "source": "250M Egg",
@@ -11285,11 +11402,63 @@
           ]
         },
         {
+          "slug": "fisher-immortal",
+          "name": "Fisher Immortal",
+          "source": "Minions Village",
+          "rarity": "Eternal",
+          "clicks": "800N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "250m-robot",
           "name": "250M Robot",
           "source": "250M Egg",
           "rarity": "Divine",
           "clicks": "1.9De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "flower-griffin",
+          "name": "Flower Griffin",
+          "source": "Minions Village",
+          "rarity": "Secret",
+          "clicks": "4.4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "farmer-overlord",
+          "name": "Farmer Overlord",
+          "source": "Minions Village",
+          "rarity": "Divine",
+          "clicks": "15.2De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "village-guardian",
+          "name": "Village Guardian",
+          "source": "Minions Village",
+          "rarity": "Mysterious",
+          "clicks": "64De",
           "variants": [
             "normal",
             "golden",
