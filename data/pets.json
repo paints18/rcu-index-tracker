@@ -6332,6 +6332,19 @@
           ]
         },
         {
+          "slug": "farm-dog",
+          "name": "Farm Dog",
+          "source": "Minions Village",
+          "rarity": "Rare",
+          "clicks": "10N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "enchanted-overlord",
           "name": "Enchanted Overlord",
           "source": "Enchanted Mansion Egg",
@@ -6358,11 +6371,37 @@
           ]
         },
         {
+          "slug": "sheep",
+          "name": "Sheep",
+          "source": "Minions Village",
+          "rarity": "Epic",
+          "clicks": "16N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "sunken-colossus",
           "name": "Sunken Colossus",
           "source": "Sunken Village Egg",
           "rarity": "Mysterious",
           "clicks": "30N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "bakery-slime",
+          "name": "Bakery Slime",
+          "source": "Minions Village",
+          "rarity": "Legendary",
+          "clicks": "32N",
           "variants": [
             "normal",
             "golden",
@@ -6423,6 +6462,19 @@
           ]
         },
         {
+          "slug": "farmer-dragon",
+          "name": "Farmer Dragon",
+          "source": "Minions Village",
+          "rarity": "Mythical",
+          "clicks": "144N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "library-guardian",
           "name": "Library Guardian",
           "source": "Enchanted Mansion Egg",
@@ -6449,11 +6501,63 @@
           ]
         },
         {
+          "slug": "fisher-immortal",
+          "name": "Fisher Immortal",
+          "source": "Minions Village",
+          "rarity": "Eternal",
+          "clicks": "800N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "the-librarian",
           "name": "The Librarian",
           "source": "Enchanted Mansion Egg",
           "rarity": "Mysterious",
           "clicks": "960N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "flower-griffin",
+          "name": "Flower Griffin",
+          "source": "Minions Village",
+          "rarity": "Secret",
+          "clicks": "4.4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "farmer-overlord",
+          "name": "Farmer Overlord",
+          "source": "Minions Village",
+          "rarity": "Divine",
+          "clicks": "15.2De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "village-guardian",
+          "name": "Village Guardian",
+          "source": "Minions Village",
+          "rarity": "Mysterious",
+          "clicks": "64De",
           "variants": [
             "normal",
             "golden",
@@ -11311,50 +11415,11 @@
           ]
         },
         {
-          "slug": "farm-dog",
-          "name": "Farm Dog",
-          "source": "Minions Village",
-          "rarity": "Rare",
-          "clicks": "10N",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
-          "slug": "sheep",
-          "name": "Sheep",
-          "source": "Minions Village",
-          "rarity": "Epic",
-          "clicks": "16N",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
           "slug": "250m-firework",
           "name": "250M Firework",
           "source": "250M Egg",
           "rarity": "Mythical",
           "clicks": "18N",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
-          "slug": "bakery-slime",
-          "name": "Bakery Slime",
-          "source": "Minions Village",
-          "rarity": "Legendary",
-          "clicks": "32N",
           "variants": [
             "normal",
             "golden",
@@ -11376,19 +11441,6 @@
           ]
         },
         {
-          "slug": "farmer-dragon",
-          "name": "Farmer Dragon",
-          "source": "Minions Village",
-          "rarity": "Mythical",
-          "clicks": "144N",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
           "slug": "250m-dominus",
           "name": "250M Dominus",
           "source": "250M Egg",
@@ -11402,63 +11454,11 @@
           ]
         },
         {
-          "slug": "fisher-immortal",
-          "name": "Fisher Immortal",
-          "source": "Minions Village",
-          "rarity": "Eternal",
-          "clicks": "800N",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
           "slug": "250m-robot",
           "name": "250M Robot",
           "source": "250M Egg",
           "rarity": "Divine",
           "clicks": "1.9De",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
-          "slug": "flower-griffin",
-          "name": "Flower Griffin",
-          "source": "Minions Village",
-          "rarity": "Secret",
-          "clicks": "4.4De",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
-          "slug": "farmer-overlord",
-          "name": "Farmer Overlord",
-          "source": "Minions Village",
-          "rarity": "Divine",
-          "clicks": "15.2De",
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
-          ]
-        },
-        {
-          "slug": "village-guardian",
-          "name": "Village Guardian",
-          "source": "Minions Village",
-          "rarity": "Mysterious",
-          "clicks": "64De",
           "variants": [
             "normal",
             "golden",
