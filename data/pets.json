@@ -1635,6 +1635,32 @@
           ]
         },
         {
+          "slug": "dungeon-hound",
+          "name": "Dungeon Hound",
+          "source": "Dungeon Chest",
+          "rarity": "Secret",
+          "clicks": "15De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "dungeon-lord",
+          "name": "Dungeon Lord",
+          "source": "Dungeon Chest",
+          "rarity": "Divine",
+          "clicks": "40De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "dungeon-overlord",
           "name": "Dungeon Overlord",
           "source": null,
@@ -6384,6 +6410,19 @@
           ]
         },
         {
+          "slug": "fire-bunny",
+          "name": "Fire Bunny",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Rare",
+          "clicks": "20N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "sunken-colossus",
           "name": "Sunken Colossus",
           "source": "Sunken Village Egg",
@@ -6401,6 +6440,19 @@
           "name": "Bakery Slime",
           "source": "Minions Village",
           "rarity": "Legendary",
+          "clicks": "32N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "fire-bee",
+          "name": "Fire Bee",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Epic",
           "clicks": "32N",
           "variants": [
             "normal",
@@ -6428,6 +6480,19 @@
           "source": "Carnival City Egg",
           "rarity": "Mysterious",
           "clicks": "60N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "ember-elemental",
+          "name": "Ember Elemental",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Legendary",
+          "clicks": "64N",
           "variants": [
             "normal",
             "golden",
@@ -6488,6 +6553,19 @@
           ]
         },
         {
+          "slug": "flame-dragon",
+          "name": "Flame Dragon",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Mythical",
+          "clicks": "288N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "glitched-titan",
           "name": "Glitched Titan",
           "source": "Glitched World Egg",
@@ -6527,11 +6605,37 @@
           ]
         },
         {
+          "slug": "heatkeeper",
+          "name": "Heatkeeper",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Eternal",
+          "clicks": "1.6De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "flower-griffin",
           "name": "Flower Griffin",
           "source": "Minions Village",
           "rarity": "Secret",
           "clicks": "4.4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "sparked-wyvern",
+          "name": "Sparked Wyvern",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Secret",
+          "clicks": "8.8De",
           "variants": [
             "normal",
             "golden",
@@ -6553,11 +6657,37 @@
           ]
         },
         {
+          "slug": "flameborn-beast",
+          "name": "Flameborn Beast",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Divine",
+          "clicks": "30.4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "village-guardian",
           "name": "Village Guardian",
           "source": "Minions Village",
           "rarity": "Mysterious",
           "clicks": "64De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "blaze-overlord",
+          "name": "Blaze Overlord",
+          "source": "Fire Kingdom Egg",
+          "rarity": "Mysterious",
+          "clicks": "128De",
           "variants": [
             "normal",
             "golden",

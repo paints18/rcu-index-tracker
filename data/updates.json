@@ -3,6 +3,19 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-07-update",
+      "date": "2026-12-07",
+      "title": "Update 89",
+      "tags": [
+        "added"
+      ],
+      "body": "Added the Fire Kingdom Egg pets to World 4 and the Dungeon Chest pets to World 1.",
+      "items": [
+        "World 4: Fire Bunny, Fire Bee, Ember Elemental, Flame Dragon, Heatkeeper, Sparked Wyvern, Flameborn Beast, Blaze Overlord (Fire Kingdom Egg).",
+        "World 1: Dungeon Hound, Dungeon Lord (Dungeon Chest)."
+      ]
+    },
+    {
       "id": "2026-11-29-update",
       "date": "2026-11-29",
       "title": "Update 88",
