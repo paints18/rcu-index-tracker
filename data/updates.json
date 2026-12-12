@@ -3,6 +3,46 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-12-update",
+      "date": "2026-12-12",
+      "title": "Update 90: Christmas Event",
+      "tags": [
+        "added"
+      ],
+      "body": "Added a new Christmas Candies tab for the Christmas Event, plus the Gingerbread Egg, Christmas Forever Pack and Winter Supporter Pack pets to Exclusives and the leaderboard pets to No Currency.",
+      "items": [
+        {
+          "text": "Christmas Candies:",
+          "items": [
+            "Snowman Egg: Snowie, Snow Bunny, Snow Golem, Snow Fox, Snow Dog.",
+            "Christmas 2026 Egg: Ribbon Bunny, Frost Moose, Christmas Mimic, Peppermint Butterfly, Festive Wreath, Cocoa Beast, Christmas Wyvern, Christmas Powerful Tree.",
+            "Reindeer F2P Exclusive Egg: Santa Reindeer, Frozen Reindeer, Cocoa Reindeer, Lantern Reindeer, Aurora Reindeer, Dev Sleigh.",
+            "Winter Stock Pack: Winter Shard.",
+            "Winter Rewards: Frozen Leviathan.",
+            "Winter Shop: Gingerbread Tutel.",
+            "Discord Advent Rewards: Yeti Bot."
+          ]
+        },
+        {
+          "text": "Exclusives:",
+          "items": [
+            "Gingerbread Egg: Gingerbread Bear, Gingerbread Reindeer, Gingerbread Moth, Cookie Knight, Gingerbread Seraph, Gingerbread Emperor.",
+            "Christmas Forever Pack: Moon Ornament, Morning Star, Frozen Guardian.",
+            "Winter Supporter Pack: Santa Lord."
+          ]
+        },
+        {
+          "text": "No Currency:",
+          "items": [
+            "Top 1 Total Christmas Candies: Blizzard King.",
+            "Top 25 Total Christmas Candies: Ribbon Phoenix.",
+            "Top 100 Total Christmas Candies: Peppermint Shard.",
+            "Top 25 Total Clan Christmas Candies: Winter Shield."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-07-update",
       "date": "2026-12-07",
       "title": "Update 89",

@@ -8592,11 +8592,50 @@
           ]
         },
         {
+          "slug": "gingerbread-bear",
+          "name": "Gingerbread Bear",
+          "source": "Gingerbread Egg",
+          "rarity": "Exclusive",
+          "clicks": "3De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "mecha-owl",
           "name": "Mecha Owl",
           "source": "Mecha Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "gingerbread-reindeer",
+          "name": "Gingerbread Reindeer",
+          "source": "Gingerbread Egg",
+          "rarity": "Exclusive",
+          "clicks": "6De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "gingerbread-moth",
+          "name": "Gingerbread Moth",
+          "source": "Gingerbread Egg",
+          "rarity": "Exclusive",
+          "clicks": "12De",
           "variants": [
             "normal",
             "golden",
@@ -9389,6 +9428,32 @@
           ]
         },
         {
+          "slug": "cookie-knight",
+          "name": "Cookie Knight",
+          "source": "Gingerbread Egg",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "moon-ornament",
+          "name": "Moon Ornament",
+          "source": "Christmas Forever Pack",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "summer-lord",
           "name": "Summer Lord",
           "source": "-",
@@ -9482,6 +9547,32 @@
           "slug": "powerful-lord",
           "name": "Powerful Lord",
           "source": "Powerful Stock Pack",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "santa-lord",
+          "name": "Santa Lord",
+          "source": "Winter Supporter Pack",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "morning-star",
+          "name": "Morning Star",
+          "source": "Christmas Forever Pack",
           "rarity": "Supreme",
           "clicks": "200%",
           "variants": [
@@ -10080,6 +10171,32 @@
           ]
         },
         {
+          "slug": "frozen-guardian",
+          "name": "Frozen Guardian",
+          "source": "Christmas Forever Pack",
+          "rarity": "Ultimate",
+          "clicks": "400%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "gingerbread-seraph",
+          "name": "Gingerbread Seraph",
+          "source": "Gingerbread Egg",
+          "rarity": "Ultimate",
+          "clicks": "400%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "money-shard",
           "name": "Money Shard",
           "source": "-",
@@ -10101,6 +10218,19 @@
             "normal",
             "golden",
             "toxic"
+          ]
+        },
+        {
+          "slug": "gingerbread-emperor",
+          "name": "Gingerbread Emperor",
+          "source": "Gingerbread Egg",
+          "rarity": "Ultimate",
+          "clicks": "500%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
           ]
         }
       ]
@@ -12313,6 +12443,19 @@
           ]
         },
         {
+          "slug": "winter-shield",
+          "name": "Winter Shield",
+          "source": "Top 25 Total Clan Christmas Candies",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "christmas-sock",
           "name": "Christmas Sock",
           "source": null,
@@ -12759,6 +12902,19 @@
           ]
         },
         {
+          "slug": "peppermint-shard",
+          "name": "Peppermint Shard",
+          "source": "Top 100 Total Christmas Candies",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "15m-robot",
           "name": "15M Robot",
           "source": null,
@@ -12994,6 +13150,19 @@
           "slug": "royal-glove",
           "name": "Royal Glove",
           "source": "Top 25 Total Powerful Coins",
+          "rarity": "Supreme",
+          "clicks": "300%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "ribbon-phoenix",
+          "name": "Ribbon Phoenix",
+          "source": "Top 25 Total Christmas Candies",
           "rarity": "Supreme",
           "clicks": "300%",
           "variants": [
@@ -13314,6 +13483,19 @@
           "slug": "powerful-cake",
           "name": "Powerful Cake",
           "source": "Top 1 Total Powerful Coins",
+          "rarity": "Ultimate",
+          "clicks": "500%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "blizzard-king",
+          "name": "Blizzard King",
+          "source": "Top 1 Total Christmas Candies",
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -19141,6 +19323,311 @@
           "slug": "powerful-turkey",
           "name": "Powerful Turkey",
           "source": "Thanksgiving 2026 Egg",
+          "rarity": "Ultimate",
+          "clicks": "400%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "christmas-candy",
+      "label": "Christmas Candies",
+      "pets": [
+        {
+          "slug": "snow-dog",
+          "name": "Snow Dog",
+          "source": "Snowman Egg",
+          "rarity": "Common",
+          "clicks": "2.4Qn",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "snow-bunny",
+          "name": "Snow Bunny",
+          "source": "Snowman Egg",
+          "rarity": "Uncommon",
+          "clicks": "3Qn",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "snow-fox",
+          "name": "Snow Fox",
+          "source": "Snowman Egg",
+          "rarity": "Rare",
+          "clicks": "6Qn",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "snow-golem",
+          "name": "Snow Golem",
+          "source": "Snowman Egg",
+          "rarity": "Epic",
+          "clicks": "9Qn",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "snowie",
+          "name": "Snowie",
+          "source": "Snowman Egg",
+          "rarity": "Legendary",
+          "clicks": "30Qn",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "ribbon-bunny",
+          "name": "Ribbon Bunny",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Rare",
+          "clicks": "40N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "frost-moose",
+          "name": "Frost Moose",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Epic",
+          "clicks": "64N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "christmas-mimic",
+          "name": "Christmas Mimic",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Legendary",
+          "clicks": "128N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "peppermint-butterfly",
+          "name": "Peppermint Butterfly",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Mythical",
+          "clicks": "576N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "santa-reindeer",
+          "name": "Santa Reindeer",
+          "source": "Reindeer F2P Exclusive Egg",
+          "rarity": "Epic",
+          "clicks": "1De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "frozen-reindeer",
+          "name": "Frozen Reindeer",
+          "source": "Reindeer F2P Exclusive Egg",
+          "rarity": "Legendary",
+          "clicks": "2De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "festive-wreath",
+          "name": "Festive Wreath",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Eternal",
+          "clicks": "3.2De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "cocoa-reindeer",
+          "name": "Cocoa Reindeer",
+          "source": "Reindeer F2P Exclusive Egg",
+          "rarity": "Mythical",
+          "clicks": "4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "lantern-reindeer",
+          "name": "Lantern Reindeer",
+          "source": "Reindeer F2P Exclusive Egg",
+          "rarity": "Eternal",
+          "clicks": "6De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "cocoa-beast",
+          "name": "Cocoa Beast",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Secret",
+          "clicks": "17.6De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "winter-shard",
+          "name": "Winter Shard",
+          "source": "Winter Stock Pack",
+          "rarity": "Exclusive",
+          "clicks": "60De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "christmas-wyvern",
+          "name": "Christmas Wyvern",
+          "source": "Christmas 2026 Egg",
+          "rarity": "Divine",
+          "clicks": "60.8De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "frozen-leviathan",
+          "name": "Frozen Leviathan",
+          "source": "Winter Rewards",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "yeti-bot",
+          "name": "Yeti Bot",
+          "source": "Discord Advent Rewards",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "aurora-reindeer",
+          "name": "Aurora Reindeer",
+          "source": "Reindeer F2P Exclusive Egg",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "gingerbread-tutel",
+          "name": "Gingerbread Tutel",
+          "source": "Winter Shop",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "dev-sleigh",
+          "name": "Dev Sleigh",
+          "source": "Reindeer F2P Exclusive Egg",
+          "rarity": "Ultimate",
+          "clicks": "400%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "christmas-powerful-tree",
+          "name": "Christmas Powerful Tree",
+          "source": "Christmas 2026 Egg",
           "rarity": "Ultimate",
           "clicks": "400%",
           "variants": [
