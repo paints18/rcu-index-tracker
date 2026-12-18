@@ -8,6 +8,7 @@
 import { loadSettings, saveSettings, applySettings } from "./settings-store.js";
 import { mountHelpModal } from "./help-modal.js";
 import { mountSettingsModal } from "./settings-modal.js";
+import { mountScreenshotModal } from "./screenshot-modal.js";
 import { mountUpdatesModal } from "./updates-modal.js";
 import { maybeShowWhatsNew } from "./whats-new.js";
 import { mountAboutModal } from "./about-modal.js";
@@ -2124,6 +2125,7 @@ async function boot() {
   mountSettingsModal({ getIndex: () => state.index, onChange: onSettingsChanged });
   mountUpdatesModal();
   mountAboutModal({ getIndex: () => state.index });
+  mountScreenshotModal({ getIndex: () => state.index });
   mountExportModal({
     getIndex: () => state.index,
     getProfileId: () => state.profileId,

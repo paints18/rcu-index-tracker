@@ -119,6 +119,7 @@ let indexPromise = null;
 /** Built on first open. */
 let ui = null;
 let filtersBuilt = false;
+const fieldControls = {}; // the single-choice dropdowns by prefs key
 let edited = false;
 const prefs = loadPrefs();
 
@@ -219,6 +220,7 @@ function buildDialog() {
       options.map((o) => ({ value: o.id, label: o.label })),
       prefs[key],
     );
+    fieldControls[key] = control;
     return field;
   };
 
@@ -535,6 +537,29 @@ export async function openExport() {
   if (!ui.dialog.open) return;
   renderFilters();
   render();
+}
+
+/**
+ * How a list reads: grouped by category or not, comma or slash between variants,
+ * abbreviated or not. Pets from screenshot shares these with Export pets, so a
+ * choice made in either is the one the other shows.
+ */
+export const LIST_STYLE_KEYS = ["showCategory", "separator", "abbreviate"];
+
+export function getListStyle() {
+  return { showCategory: prefs.showCategory, separator: prefs.separator, abbreviate: prefs.abbreviate };
+}
+
+export function setListStyle(key, value) {
+  if (!LIST_STYLE_KEYS.includes(key)) return;
+  prefs[key] = value;
+  savePrefs();
+  if (!ui) return; // not built yet: it reads the saved choice when it is
+  if (key === "showCategory") ui.shows.get(key).checked = value;
+  if (key === "abbreviate") ui.abbrInput.checked = value;
+  if (key === "separator") {
+    fieldControls.separator.setOptions(SEPARATORS.map((o) => ({ value: o.id, label: o.label })), value);
+  }
 }
 
 /**
