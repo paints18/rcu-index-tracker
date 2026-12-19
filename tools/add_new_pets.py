@@ -4,7 +4,7 @@
 One run does three things, in order:
 
   1. Adds pets the API has and the tracker does not.
-  2. Fills blank `clicks` on any pet (new or existing).
+  2. Fills blank `clicks` and a missing `currency` on any pet (new or existing).
   3. Downloads icons for pets that lack them and rewrites data/pet-images.json.
 
 It is a dry run unless you pass --write.
@@ -14,7 +14,7 @@ name, source, rarity, variants or position, or overwrite a `clicks` value that i
 filled in. Progress is stored per slug, so slugs are never regenerated, and
 everything you have entered by hand stays as it is. Before writing, the result is
 compared against the original and the run is aborted if anything but a blank
-`clicks` differs on an existing pet.
+`clicks` or a missing `currency` differs on an existing pet.
 
 New pets
 --------
@@ -25,9 +25,17 @@ pet gets:
   slug      the name, lowercased with hyphens (same rule as tools/xlsx_to_json.py)
   rarity    from the API
   variants  3 image slots -> normal, golden, toxic; 4 -> adds galaxy
+  added     the update given with --update, e.g. 92: the one update the pet came
+            out in, a key into the top-level `releases` table, which gets an entry
+            (date, optional title) for an update it does not have yet. The date is the update's Friday (see
+            release_day) unless --date says otherwise.
   clicks    see below
-  source    null: the API has no source, so you fill it in
-  tab       world 1-4 and exclusives as the API says; event pets by their currency
+  source    null: the API has no source, so you fill it in. The listing shows the
+            source from the hatch feed where one is known (tools/hatch_sources.py:
+            one live pull per run plus what local/hatch-sources.json collected),
+            and for the rest of a tab's new pets a guess marked "?" when the
+            tab's hatch-sourced pets agree. place_pets.py sets them.
+  tab     world 1-4 and exclusives as the API says; event pets by their currency
             (`special.name`), no currency -> no-currency
   position  appended to the end of the tab: the API has no order, so you move it
 
@@ -47,23 +55,23 @@ Existing values that disagree with the rule are listed and left alone.
 
 Icons
 -----
-150 px thumbnails from Roblox, scaled to 112 px and saved as WebP (quality 60) in
+420 px thumbnails from Roblox, scaled to 192 px and saved as WebP (quality 60) in
 assets/pets/<asset id>.webp, which needs Pillow. Files already there and valid are
 skipped; writes go through a temp file. data/pet-images.json maps slug ->
 [normal, golden, toxic, galaxy] asset ids, null where there is none. Blocked or not
 yet generated icons come back as null and are retried on the next run.
 
-Code assignment is not done here: .githooks/pre-commit runs tools/assign_codes.py
-when data/pets.json is committed.
-
 Run:  python tools/add_new_pets.py            (dry run)
-      python tools/add_new_pets.py --write
-Options: --api FILE (a saved API response), --skip-images, --root DIR (another copy
-of the repo layout, for testing)
+      python tools/add_new_pets.py --update 92 --title "Event name" --write
+--update N is required with --write when there are new pets (a pet comes out in one update). --title and --date only matter for an update that
+`releases` does not have yet.
+Options: --api FILE (a saved API response), --skip-images, --no-hatches (no hatch
+feed pull or listing), --root DIR (another copy of the repo layout, for testing)
 """
 
 import argparse
 import copy
+import datetime
 import json
 import math
 import os
@@ -77,7 +85,7 @@ from io import BytesIO
 from pathlib import Path
 
 API = "https://public-api.powerfulstudio.xyz/rcu/v1/directories/pets"
-THUMBS = "https://thumbnails.roblox.com/v1/assets?assetIds=%s&size=150x150&format=Png"
+THUMBS = "https://thumbnails.roblox.com/v1/assets?assetIds=%s&size=420x420&format=Png"
 BATCH = 100
 
 SUFFIXES = ["", "K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De"]
@@ -88,7 +96,12 @@ PERCENT_RARITIES = {"Supreme", "Ultimate"}
 CURRENCY_TAB = {"summerShells": "shells"}
 NO_CURRENCY_TAB = "no-currency"
 
-ICON_SIZE = 112
+# Updates come out every Friday at 7pm UTC, one a week, Update 1 on 2025-03-28.
+# Update 40 is the exception (a Sunday).
+FIRST_UPDATE_DAY = datetime.date(2025, 3, 28)
+UPDATE_DAY_EXCEPTIONS = {40: "2025-12-28"}
+
+ICON_SIZE = 192
 ICON_QUALITY = 60
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -176,6 +189,22 @@ def display_clicks(base):
     return format(Decimal(repr(shown)).normalize(), "f") + SUFFIXES[step]
 
 
+def humanize(camel):
+    """"fishCoins" -> "Fish Coins"."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", camel).title()
+
+
+def currency_of(entry):
+    """The event currency a pet gives, as {"name", "amount"} (amount as the game shows
+    it), or None for a pet with no currency."""
+    special = (entry.get("multipliers") or {}).get("special") or {}
+    amount = special.get("amount")
+    if not special.get("name") or not isinstance(amount, (int, float)) or amount <= 0:
+        return None
+    shown = display_clicks(float(amount))
+    return {"name": humanize(special["name"]), "amount": shown} if shown else None
+
+
 def display_percent(percent):
     return format(Decimal(repr(round(percent, 2))).normalize(), "f") + "%"
 
@@ -212,7 +241,35 @@ def tab_for(entry, tab_ids):
     return (tab, None) if tab in tab_ids else (None, "currency %r has no tab (add one, then rerun)" % currency)
 
 
-def find_new(data, entries, ignored):
+def release_day(number):
+    """The ISO day Update `number` came out."""
+    if number in UPDATE_DAY_EXCEPTIONS:
+        return UPDATE_DAY_EXCEPTIONS[number]
+    return (FIRST_UPDATE_DAY + datetime.timedelta(weeks=number - 1)).isoformat()
+
+
+def parse_update(text):
+    """'92' -> 92. Raises ValueError on anything else."""
+    number = int(str(text).strip())
+    if number < 1:
+        raise ValueError(text)
+    return number
+
+
+def add_release(data, number, title=None, date=None):
+    """Make sure data["releases"] has an entry for the update; an existing one is kept.
+    Returns True when one was added."""
+    releases = data.setdefault("releases", {})
+    if str(number) in releases:
+        return False
+    entry = {"date": date or release_day(number)}
+    if title:
+        entry["title"] = title
+    releases[str(number)] = entry
+    return True
+
+
+def find_new(data, entries, ignored, update=None):
     """New pet dicts appended to data in place. Returns (added, skipped)."""
     known = {norm(p["name"]) for c in data["categories"] for p in c["pets"]}
     slugs = {p["slug"] for c in data["categories"] for p in c["pets"]}
@@ -243,12 +300,51 @@ def find_new(data, entries, ignored):
             "source": None,
             "rarity": rarity,
             "clicks": None,
-            "variants": variant_ids[:slots],
         }
+        currency = currency_of(entry)
+        if currency:
+            pet["currency"] = currency
+        if update:
+            pet["added"] = update
+        pet["variants"] = variant_ids[:slots]
         tabs[tab]["pets"].append(pet)
         slugs.add(slug)
         added.append((tab, pet))
     return added, skipped
+
+
+def hatch_guesses(added, hatched):
+    """slug -> (source, kind) with kind "hatch" or "guess", for new pets only.
+
+    A guess is offered for a new pet the feed has not seen when every new pet in
+    the same tab that the feed has seen came from one source.
+    """
+    out, by_tab = {}, {}
+    for tab, pet in added:
+        hit = hatched.get(norm(pet["name"]))
+        if hit:
+            out[pet["slug"]] = (hit[0], "hatch")
+            by_tab.setdefault(tab, set()).add(hit[0])
+    for tab, pet in added:
+        found = by_tab.get(tab, set())
+        if pet["slug"] not in out and len(found) == 1:
+            out[pet["slug"]] = (next(iter(found)), "guess")
+    return out
+
+
+def hatch_column(added, hatched):
+    guesses = hatch_guesses(added, hatched)
+    column = {}
+    for _, pet in added:
+        source, kind = guesses.get(pet["slug"], (None, None))
+        hit = hatched.get(norm(pet["name"]))
+        if kind == "hatch":
+            column[pet["slug"]] = "%s (hatched %d)" % (source, hit[2])
+        elif kind == "guess":
+            column[pet["slug"]] = source + "?"
+        else:
+            column[pet["slug"]] = "-"
+    return column
 
 
 # --------------------------------------------------------------------------- #
@@ -274,6 +370,31 @@ def fill_clicks(data, by_name):
             pet["clicks"] = expected
             filled.append((category["id"], pet["name"], expected))
     return filled, disagree, problems
+
+
+def fill_currency(data, by_name):
+    """Add `currency` to pets that lack it. A value already there is never changed."""
+    filled, disagree = [], []
+    for category in data["categories"]:
+        for pet in category["pets"]:
+            entry = by_name.get(norm(pet["name"]))
+            currency = currency_of(entry) if entry is not None else None
+            if currency is None:
+                continue
+            if pet.get("currency"):
+                if pet["currency"] != currency:
+                    disagree.append((pet["name"], pet["currency"], currency))
+                continue
+            rebuilt = {}
+            for key, value in pet.items():
+                rebuilt[key] = value
+                if key == "clicks":
+                    rebuilt["currency"] = currency
+            rebuilt.setdefault("currency", currency)
+            pet.clear()
+            pet.update(rebuilt)
+            filled.append((category["id"], pet["name"], currency))
+    return filled, disagree
 
 
 # --------------------------------------------------------------------------- #
@@ -392,14 +513,21 @@ def fetch_icons(mapping, images_dir, write):
 def check_untouched(before, after):
     """Return a list of problems; empty means only allowed changes were made.
 
-    Allowed: pets appended at the end of a tab, and a blank `clicks` filled in.
+    Allowed: pets appended at the end of a tab, a blank `clicks` filled in, and a
+    `currency` added where there was none.
     """
     problems = []
     if [c["id"] for c in before["categories"]] != [c["id"] for c in after["categories"]]:
         problems.append("the tab list or its order changed")
         return problems
     for key in before:
-        if key != "categories" and before[key] != after.get(key):
+        if key == "categories":
+            continue
+        if key == "releases":
+            # Updates may be added; one that was there is never changed.
+            if any(after.get(key, {}).get(k) != v for k, v in before[key].items()):
+                problems.append("an existing release changed")
+        elif before[key] != after.get(key):
             problems.append("top-level %r changed" % key)
     for old, new in zip(before["categories"], after["categories"]):
         if {k: v for k, v in old.items() if k != "pets"} != {k: v for k, v in new.items() if k != "pets"}:
@@ -410,9 +538,13 @@ def check_untouched(before, after):
         for was, now in zip(old["pets"], new["pets"]):
             if was == now:
                 continue
-            rest_was = {k: v for k, v in was.items() if k != "clicks"}
-            rest_now = {k: v for k, v in now.items() if k != "clicks"}
-            if rest_was != rest_now or was.get("clicks"):
+            rest_was = {k: v for k, v in was.items() if k not in ("clicks", "currency")}
+            rest_now = {k: v for k, v in now.items() if k not in ("clicks", "currency")}
+            if (
+                rest_was != rest_now
+                or (was.get("clicks") and was["clicks"] != now.get("clicks"))
+                or (was.get("currency") and was["currency"] != now.get("currency"))
+            ):
                 problems.append("%s (%s) was changed" % (was["name"], old["id"]))
     return problems
 
@@ -426,6 +558,10 @@ def main():
     parser.add_argument("--write", action="store_true", help="apply the changes")
     parser.add_argument("--api", help="read this saved API response instead of fetching")
     parser.add_argument("--skip-images", action="store_true", help="do not download icons or touch pet-images.json")
+    parser.add_argument("--update", help="the update the new pets came out in, e.g. 92; required with --write when there are new pets")
+    parser.add_argument("--title", help='the update\'s name for `releases` (e.g. "Christmas Event Part 2"), only for an update not in it yet')
+    parser.add_argument("--date", help="the update's release day (YYYY-MM-DD) when it is not the usual Friday")
+    parser.add_argument("--no-hatches", action="store_true", help="do not pull or list hatch feed sources")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help=argparse.SUPPRESS)
     args = parser.parse_args()
 
@@ -452,8 +588,24 @@ def main():
         return 1
     before = copy.deepcopy(data)
 
-    added, skipped = find_new(data, entries, ignored_keys(root))
+    update = None
+    if args.update:
+        try:
+            update = parse_update(args.update)
+        except ValueError:
+            print("--update %r is not an update number (use e.g. 92)" % args.update, file=sys.stderr)
+            return 1
+    if args.date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
+        print("--date %r is not YYYY-MM-DD" % args.date, file=sys.stderr)
+        return 1
+
+    added, skipped = find_new(data, entries, ignored_keys(root), update)
+    if added and not update and args.write:
+        print("%d new pet(s) need --update N (the update they came out in); nothing written" % len(added), file=sys.stderr)
+        return 1
+    new_release = add_release(data, update, args.title, args.date) if added and update else False
     filled, disagree, problems = fill_clicks(data, by_name)
+    currency_filled, currency_disagree = fill_currency(data, by_name)
 
     bad = check_untouched(before, data)
     if bad:
@@ -466,10 +618,21 @@ def main():
 
     mode = "" if args.write else " (dry run, nothing written)"
     print("%d new pet(s)%s" % (len(added), mode))
+    hatched = {}
+    if added and not args.no_hatches:
+        import hatch_sources
+
+        hatched = hatch_sources.lookup(root, live=not args.api)
+    shown = hatch_column(added, hatched)
     for tab, pet in added:
-        print("  %-18s %-26s %-10s %-8s %s" % (tab, pet["name"], pet["rarity"], pet["clicks"] or "-", ",".join(v[0] for v in pet["variants"])))
+        print("  %-18s %-26s %-10s %-8s %-8s %s" % (tab, pet["name"], pet["rarity"], pet["clicks"] or "-", ",".join(v[0] for v in pet["variants"]), shown[pet["slug"]]))
+    if new_release:
+        print("  releases: added %s (%s)" % (update, data["releases"][str(update)]["date"]))
+    if added and not update:
+        print("  (no --update given: --write will stop until it is)")
     if added:
-        print("  (source is null and each is at the end of its tab: set the source and move it into place)")
+        print("  (source is null and each is at the end of its tab: place_pets.py sets the source and moves it into place;")
+        print("   the last column is the hatch feed's source, \"?\" a guess from the tab's other new pets, \"-\" unknown)")
     if skipped:
         print("not added (%d):" % len(skipped))
         for name, reason in skipped:
@@ -482,6 +645,16 @@ def main():
         print("  %-18s %-26s %s" % (tab, name, value))
     for name, reason in problems:
         print("  could not fill %s: %s" % (name, reason))
+    currency_filled = [f for f in currency_filled if f[1] not in new_names]
+    print("%d currency values added to existing pets" % len(currency_filled))
+    for tab, name, currency in currency_filled[:12]:
+        print("  %-18s %-26s %s %s" % (tab, name, currency["amount"], currency["name"]))
+    if len(currency_filled) > 12:
+        print("  ... and %d more" % (len(currency_filled) - 12))
+    if currency_disagree:
+        print("%d existing currency values differ from the API (left as they are):" % len(currency_disagree))
+        for name, have, expected in currency_disagree:
+            print("  %-26s has %s, API says %s" % (name, have, expected))
     if disagree:
         print("%d existing clicks differ from the rule (left as they are):" % len(disagree))
         for name, have, expected in disagree:

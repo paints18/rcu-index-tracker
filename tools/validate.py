@@ -10,15 +10,20 @@ It checks the things that would quietly corrupt people's saved progress:
   * every pet has a non-empty, unique slug
   * no slug has changed since the last accepted run (tools/slugs.lock)
   * variant ids are ones the file declares
-  * required fields are present and the right type
+  * required fields are present and the right type (`extraSources`, when present, is a
+    list of other sources and needs a main `source`)
   * `clicks` is null or a well-formed value ("1.5K", "250", "110%")
+  * `currency`, when present, is { name, amount } with a plain amount ("1.5", "30K")
+  * `releases` maps each update key to { date: YYYY-MM-DD, title?, label? }, and a pet's
+    `added` is the one key (an update number, or "launch") that exists in it (a pet without `added` is fine, a
+    new pet without one is a warning; the card shows "-")
   * data/pet-images.json is well formed and points at real WebP files (warnings only
     for pets with no entry, so a fresh weekly update does not fail CI before
     tools/add_new_pets.py has been run)
 
 Slug drift is the important one. Progress is stored per pet slug, so if a slug
 changes -- which happens if you rename a pet, because the agreed slug format is
-the pet name alone -- everyone who had that pet ticked silently loses it. This
+the pet name alone -- everyone who had that pet indexed silently loses it. This
 script makes that loud. Moving a pet between sources or categories is free.
 
 If a slug change is intentional, re-run with --accept to update the lock file.
@@ -37,6 +42,7 @@ DATA = ROOT / "data" / "pets.json"
 LOCK = ROOT / "tools" / "slugs.lock"
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 IMAGES_JSON = ROOT / "data" / "pet-images.json"
 IMAGES_DIR = ROOT / "assets" / "pets"
@@ -193,7 +199,22 @@ def main():
     if not isinstance(categories, list):
         sys.exit("error: `categories` must be a list")
 
+    releases = doc.get("releases", {})
+    if not isinstance(releases, dict):
+        errors.append("`releases` must be an object")
+        releases = {}
+    for key, release in releases.items():
+        if not isinstance(release, dict):
+            errors.append("releases[%r]: must be an object" % key)
+            continue
+        if not isinstance(release.get("date"), str) or not DATE_RE.match(release["date"]):
+            errors.append("releases[%r]: `date` %r is not YYYY-MM-DD" % (key, release.get("date")))
+        for field in ("title", "label"):
+            if field in release and not (isinstance(release[field], str) and release[field]):
+                errors.append("releases[%r]: `%s` must be a non-empty string" % (key, field))
+
     slugs = Counter()
+    unplaced = set()
     pet_variants = {}
     pet_count = 0
     tick_count = 0
@@ -237,9 +258,31 @@ def main():
 
             if pet.get("source") is not None and not isinstance(pet.get("source"), str):
                 errors.append("%s (%s): `source` must be a string or null" % (spot, slug))
+            extra = pet.get("extraSources")
+            if extra is not None:
+                if not isinstance(extra, list) or not all(isinstance(s, str) and s for s in extra):
+                    errors.append("%s (%s): `extraSources` must be a list of non-empty strings" % (spot, slug))
+                elif not pet.get("source"):
+                    errors.append("%s (%s): `extraSources` needs a main `source` too" % (spot, slug))
+                elif len(set(extra)) != len(extra) or pet["source"] in extra:
+                    errors.append("%s (%s): `extraSources` repeats a source" % (spot, slug))
             if not pet.get("rarity") or not isinstance(pet.get("rarity"), str):
                 errors.append("%s (%s): missing rarity" % (spot, slug))
 
+            currency = pet.get("currency")
+            if currency is not None:
+                if not isinstance(currency, dict) or not (isinstance(currency.get("name"), str) and currency["name"]):
+                    errors.append("%s (%s): `currency` must be an object with a `name`" % (spot, slug))
+                else:
+                    amount_error, _ = check_clicks(currency.get("amount"))
+                    if amount_error or str(currency.get("amount", "")).endswith("%"):
+                        errors.append("%s (%s): `currency.amount` %r is not a number with optional suffix" % (spot, slug, currency.get("amount")))
+            added_in = pet.get("added")
+            if added_in is None:
+                if isinstance(slug, str):
+                    unplaced.add(slug)
+            elif not isinstance(added_in, (int, float, str)) or isinstance(added_in, bool) or str(added_in) not in releases:
+                errors.append("%s (%s): `added` %r must be the one update the pet came out in, a key of `releases`" % (spot, slug, added_in))
             clicks_error, clicks_warning = check_clicks(pet.get("clicks"))
             if clicks_error:
                 errors.append("%s (%s): %s" % (spot, slug, clicks_error))
@@ -260,14 +303,14 @@ def main():
                     errors.append("%s (%s): duplicate variant ids" % (spot, slug))
                 if not variants:
                     warnings.append(
-                        "%s (%s): no variants -- nothing to tick" % (spot, slug)
+                        "%s (%s): no variants -- no variants to track" % (spot, slug)
                     )
 
     for slug, count in sorted(slugs.items()):
         if count > 1:
             errors.append(
                 "slug %r appears %d times -- two pets (in any category) would share "
-                "one checklist entry" % (slug, count)
+                "one index entry" % (slug, count)
             )
 
     image_errors, image_warnings = check_images(pet_variants)
@@ -290,6 +333,9 @@ def main():
             )
         added = sorted(current - locked)
         if added:
+            for slug in added:
+                if slug in unplaced:
+                    warnings.append("%s: new pet with no `added` (pass --update N to add_new_pets.py)" % slug)
             print("New pets since last accepted run: %d" % len(added))
             for slug in added[:10]:
                 print("  + %s" % slug)
@@ -305,8 +351,10 @@ def main():
             print("  - %s" % error, file=sys.stderr)
         return 1
 
+    if unplaced:
+        print("%d pet(s) have no `added`; their card shows \"-\" for the update and date." % len(unplaced))
     print(
-        "OK -- %d categories, %d pets, %d tickable boxes."
+        "OK -- %d categories, %d pets, %d variant entries."
         % (len(categories), pet_count, tick_count)
     )
 

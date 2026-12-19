@@ -20,3 +20,10 @@ local/
 # etc. Not part of the site, and settings.local.json carries local machine
 # paths that shouldn't end up in a public repo.
 .claude/
+
+# Wrangler dev cache and state from running the Worker locally.
+worker/.wrangler/
+
+# Intermediate output of a local script (local/sources/build-added.mjs); the site
+# reads `added` and `releases` from data/pets.json, not from this.
+data/pet-added.json
