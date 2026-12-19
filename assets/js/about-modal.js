@@ -32,12 +32,24 @@ function sections() {
       blocks: [
         stats,
         "This tracker is updated manually. New pets may take a while to add.",
-        "Progress is saved locally in your browser and never leaves your device. The optional API import is the one exception: it sends your Roblox username and access token through a proxy to the Powerful Studio API to read your index. The proxy does not store or log them, and they are kept in this browser so the profile can refresh.",
+        "Your profiles and progress stay in this browser. Only an import from the game sends anything out: your Roblox username and access token go through a proxy to the Powerful Studio API, which returns your index. The proxy doesn't store or log them. The token stays saved in this browser for refreshes.",
         "Made by **paints**. Ping me in the Powerful Studio Discord if a pet is missing or listed wrong, or if you have feedback for the tracker.",
         "Not affiliated with Rebirth Champions Ultimate or Roblox.",
       ],
     },
   ];
+}
+
+/**
+ * When the pet list last changed: the newest release day in pets.json, which
+ * every update adds to, else the file's own generatedAt. Null when neither parses.
+ */
+function lastUpdated(index) {
+  const days = Object.values(index.releases ?? {})
+    .map((release) => Date.parse(`${release?.date}T00:00:00Z`))
+    .filter(Number.isFinite);
+  const time = days.length ? Math.max(...days) : Date.parse(index.generatedAt ?? "");
+  return Number.isFinite(time) ? new Date(time) : null;
 }
 
 function renderStats(index) {
@@ -46,18 +58,18 @@ function renderStats(index) {
     return;
   }
 
-  const parts = [
-    `${index.totalPets.toLocaleString()} pets`,
-    `${index.totalTicks.toLocaleString()} variants`,
-  ];
+  // A pet here is one entry in the game's index, so each tier counts, as on the page.
+  const parts = [`${index.totalTicks.toLocaleString()} pets`];
 
-  const when = index.generatedAt ? new Date(index.generatedAt) : null;
-  if (when && !Number.isNaN(when.valueOf())) {
+  const when = lastUpdated(index);
+  if (when) {
+    // Release days are plain dates; formatting in UTC keeps the day the same everywhere.
     parts.push(
       `updated ${when.toLocaleDateString(undefined, {
         day: "numeric",
         month: "long",
         year: "numeric",
+        timeZone: "UTC",
       })}`,
     );
   }
