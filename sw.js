@@ -8,10 +8,12 @@
  * the cache indefinitely. Everything else is left alone and goes to the network as
  * usual.
  *
- * Bump CACHE if the icons are ever re-encoded under their existing names.
+ * Bump CACHE if the icons are ever re-encoded under their existing names. An icon
+ * is fetched past the browser's own HTTP cache (cache: "reload"), so a copy of an old
+ * encoding kept there cannot be stored in the new cache.
  */
 
-const CACHE = "rcu-icons-v1";
+const CACHE = "rcu-icons-v3";
 const ICON_PATH = "/assets/pets/";
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -39,7 +41,7 @@ self.addEventListener("fetch", (event) => {
       const hit = await cache.match(request);
       if (hit) return hit;
 
-      const response = await fetch(request);
+      const response = await fetch(request, { cache: "reload" });
       // Only a complete, successful response is worth keeping.
       if (response.ok && response.status === 200) event.waitUntil(cache.put(request, response.clone()));
       return response;
