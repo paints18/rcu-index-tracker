@@ -58,39 +58,23 @@ export const THEMES = [
 
 const THEME_IDS = new Set(THEMES.map((t) => t.id));
 
-/** How the grid draws a pet that is not indexed yet. */
-export const UNINDEXED_STYLES = [
-  { id: "dim", label: "Dimmed" },
-  { id: "silhouette", label: "Silhouette" },
-];
-
-export const DENSITIES = [
-  { id: "comfortable", label: "Comfortable" },
-  { id: "compact", label: "Compact" },
-];
-
 /**
  * Table columns that can be turned off, in table order. The pet name and the
- * variant tick columns are the point of the table, so they are not in here.
+ * variant columns are the point of the table, so they are not in here.
  */
 export const COLUMNS = [
   { id: "source", label: "Source" },
   { id: "rarity", label: "Rarity" },
   { id: "clicks", label: "Clicks" },
+  { id: "exists", label: "Exists" },
 ];
 
 export const DEFAULTS = {
   mode: "auto",
   theme: "periwinkle",
-  density: "comfortable",
-  unindexed: "dim",
   columns: Object.fromEntries(COLUMNS.map((c) => [c.id, true])),
   /** Put the active profile's name in the browser tab title. */
   profileInTitle: true,
-  /** The "ticks are locked" note under the profile name, once dismissed. */
-  lockNoteDismissed: false,
-  /** One-time hint about bulk edit; not a choice, just a "seen it" flag. */
-  bulkHintSeen: false,
   /** The one-time "sync from the game" dialog for visitors with no synced profile. */
   syncPromptSeen: false,
   /** Id of the newest changelog entry the "What's new" popup has already shown. */
@@ -116,7 +100,8 @@ function withDefaults(stored) {
   // fine and would otherwise spread into the settings as indexed keys).
   if (!stored || typeof stored !== "object" || Array.isArray(stored)) stored = {};
 
-  const { showClicks, accent, hideCompleted, defaultCategory, ...rest } = stored;
+  // Row density and the silhouette style were options once; they are gone, so a saved choice is dropped.
+  const { showClicks, accent, hideCompleted, defaultCategory, density, unindexed, ...rest } = stored;
   const storedColumns =
     stored.columns && typeof stored.columns === "object" && !Array.isArray(stored.columns)
       ? stored.columns
@@ -137,8 +122,6 @@ function withDefaults(stored) {
   }
   if (typeof rest.updatesSeenId !== "string") delete rest.updatesSeenId;
   if (!MODES.some((m) => m.id === rest.mode)) delete rest.mode;
-  if (!DENSITIES.some((d) => d.id === rest.density)) delete rest.density;
-  if (!UNINDEXED_STYLES.some((u) => u.id === rest.unindexed)) delete rest.unindexed;
   for (const c of COLUMNS) if (typeof columns[c.id] !== "boolean") columns[c.id] = true;
 
   // Accents became whole themes. The five accent ids that survived as themes
@@ -185,17 +168,6 @@ export function applySettings(settings = loadSettings()) {
 
   if (settings.theme && settings.theme !== "periwinkle") root.dataset.theme = settings.theme;
   else delete root.dataset.theme;
-
-  if (settings.density === "compact") root.dataset.density = "compact";
-  else delete root.dataset.density;
-
-  if (settings.unindexed === "silhouette") root.dataset.unindexed = "silhouette";
-  else delete root.dataset.unindexed;
-
-  // Bulk edit is always on; the attribute stays because the stylesheet keys off
-  // it (see [data-bulk="on"] in tailwind.css) rather than because it is still a
-  // choice.
-  root.dataset.bulk = "on";
 
   // One space-separated list rather than an attribute per column, matched in CSS
   // with `[data-hide-cols~="source"]`.

@@ -2,11 +2,6 @@ name: Build and deploy
 
 # Publishes the site to GitHub Pages from an explicit allowlist of files:
 # edit data/pets.json, push, and this publishes it.
-#
-# This also absorbs what codes.yml used to do. Merging the two matters: a commit
-# pushed by GITHUB_TOKEN does NOT trigger further workflow runs, so if code
-# assignment lived in its own workflow, the codes.json it committed would never
-# get deployed until the next unrelated push.
 
 on:
   push:
@@ -14,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # commit data/codes.json back
+  contents: read
   pages: write
   id-token: write
 
@@ -34,21 +29,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Assign codes to any new pets
-        run: python tools/assign_codes.py
-
-      - name: Commit updated ledger
-        run: |
-          if git diff --quiet -- data/codes.json; then
-            echo "No new pets to code."
-            exit 0
-          fi
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/codes.json
-          git commit -m "chore: assign codes to new pets"
-          git push
 
       # Explicit allowlist rather than an ignore list: a new private tool added
       # later is excluded by default instead of leaking because someone forgot
@@ -75,10 +55,11 @@ jobs:
           v="${GITHUB_SHA:0:8}"
           for f in _site/index.html _site/settings.html _site/updates.html; do
             [ -f "$f" ] || continue
-            sed -i -E "s#href=\"assets/styles\.css\"#href=\"assets/styles.css?v=$v\"#; s#href=\"assets/grid-view\.css\"#href=\"assets/grid-view.css?v=$v\"#;s#src=\"assets/js/main\.js\"#src=\"assets/js/main.js?v=$v\"#" "$f"
+            sed -i -E "s#href=\"assets/styles\.css\"#href=\"assets/styles.css?v=$v\"#; s#href=\"assets/grid-view\.css\"#href=\"assets/grid-view.css?v=$v\"#; s#href=\"assets/screenshot-modal\.css\"#href=\"assets/screenshot-modal.css?v=$v\"#; s#href=\"assets/pet-card\.css\"#href=\"assets/pet-card.css?v=$v\"#;s#src=\"assets/js/main\.js\"#src=\"assets/js/main.js?v=$v\"#" "$f"
           done
+          # Static imports, and import("./x.js") for modules loaded on demand.
           find _site/assets/js -name '*.js' -exec \
-            sed -i -E "s#from \"(\./[A-Za-z0-9_-]+\.js)\"#from \"\1?v=$v\"#" {} +
+            sed -i -E "s#from \"(\./[A-Za-z0-9_-]+\.js)\"#from \"\1?v=$v\"#; s#import\(\"(\./[A-Za-z0-9_-]+\.js)\"\)#import(\"\1?v=$v\")#" {} +
 
       - name: Verify the site is complete
         run: |

@@ -2,7 +2,7 @@
  * Settings, in a dialog.
  *
  * Settings used to be a page of their own. As a modal they open over whatever
- * you were looking at, so a theme or density change is judged against
+ * you were looking at, so a theme change is judged against
  * the actual table instead of an empty preferences page — and closing it puts
  * you back exactly where you were.
  *
@@ -16,8 +16,6 @@
 import {
   MODES,
   THEMES,
-  DENSITIES,
-  UNINDEXED_STYLES,
   COLUMNS,
   loadSettings,
   saveSettings,
@@ -27,6 +25,7 @@ import {
 import { Store, PROBE_KEY } from "./store.js";
 import { loadIndex, countProgress } from "./data.js";
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
+import { iconLabel } from "./icons.js";
 
 /** Old settings.html bookmarks land on the tracker with ?settings — see settings.html. */
 const OPEN_PARAM = "settings";
@@ -216,20 +215,6 @@ function buildDialog() {
     ),
   );
 
-  const densitySeg = el("div", "seg");
-  densitySeg.setAttribute("role", "group");
-  densitySeg.setAttribute("aria-label", "Row density");
-  tracker.append(
-    row("Row density", null, densitySeg),
-  );
-
-  const unindexedSeg = el("div", "seg");
-  unindexedSeg.setAttribute("role", "group");
-  unindexedSeg.setAttribute("aria-label", "Not-indexed pets in grid view");
-  tracker.append(
-    row("Not-indexed pets in grid view", null, unindexedSeg),
-  );
-
   const profileInTitle = checkbox("Show");
   tracker.append(
     row(
@@ -286,7 +271,8 @@ function buildDialog() {
     ),
   );
 
-  const eraseButton = button("btn btn-sm btn-danger", "Erase all data");
+  const eraseButton = button("btn btn-sm btn-danger");
+  iconLabel(eraseButton, "trash", "Erase all data");
   data.append(
     row(
       "Erase all data",
@@ -309,8 +295,6 @@ function buildDialog() {
     profileInTitle: profileInTitle.input,
     modeSeg,
     themeRow,
-    densitySeg,
-    unindexedSeg,
     profileList,
     resetButton,
     eraseButton,
@@ -383,8 +367,6 @@ function renderThemes() {
 
 function renderPreferences() {
   renderSegment(ui.modeSeg, MODES, settings.mode, (mode) => update({ mode }));
-  renderSegment(ui.densitySeg, DENSITIES, settings.density, (density) => update({ density }));
-  renderSegment(ui.unindexedSeg, UNINDEXED_STYLES, settings.unindexed, (unindexed) => update({ unindexed }));
   renderThemes();
 
   for (const [id, input] of ui.columns) input.checked = settings.columns?.[id] !== false;
@@ -397,7 +379,7 @@ function renderProfiles() {
 
   const profiles = store.listProfiles();
   if (!profiles.length) {
-    const note = el("p", "setting-hint pb-3", "No profiles yet. Create one from the tracker.");
+    const note = el("p", "setting-hint pb-3", "No profiles yet. Import one from the game.");
     container.append(note);
     return;
   }
@@ -408,24 +390,19 @@ function renderProfiles() {
       ? countProgress(index, progress).total
       : Object.values(progress).reduce((sum, v) => sum + v.length, 0);
 
-    const label = `${ticks.toLocaleString()} ticked ${ticks === 1 ? "box" : "boxes"}`;
-    const locked = store.isLocked(profile.id);
-    const lock = button("btn btn-sm btn-quiet", locked ? "Unlock" : "Lock");
-    lock.title = locked
-      ? "Allow ticks to be edited by hand"
-      : "Stop ticks being edited by hand";
-    lock.addEventListener("click", () => {
-      store.setLocked(profile.id, !locked);
-      renderProfiles();
-      toast(locked ? `Unlocked "${profile.name}".` : `Locked "${profile.name}".`);
-      host.onChange?.(settings);
-    });
-    const remove = button("btn btn-sm btn-quiet btn-danger", "Delete");
+    const pets = `${ticks.toLocaleString()} ${ticks === 1 ? "pet" : "pets"}`;
+    const label = `${pets} indexed`;
+    const player = store.getPlayerName(profile.id);
+    const hint = player && player.toLowerCase() !== profile.name.toLowerCase()
+      ? `${player} · ${label}`
+      : label;
+    const remove = button("btn btn-sm btn-quiet btn-danger");
+    iconLabel(remove, "trash", "Delete");
 
     remove.addEventListener("click", async () => {
       const ok = await confirmAction(
         `Delete "${profile.name}"?`,
-        `This erases ${label}. It cannot be undone.`,
+        `This erases its index of ${pets}. It cannot be undone.`,
         "Delete profile",
       );
       if (!ok) return;
@@ -437,8 +414,8 @@ function renderProfiles() {
     });
 
     const actions = el("div", "flex gap-2");
-    actions.append(lock, remove);
-    container.append(row(profile.name, locked ? `${label} · locked` : label, actions));
+    actions.append(remove);
+    container.append(row(profile.name, hint, actions));
   }
 }
 
@@ -492,7 +469,7 @@ async function eraseEverything() {
 
 /**
  * The profile list is the only thing here that needs pet data (to count each
- * profile's ticks). The tracker already has an index in memory and hands it over;
+ * profile's pets). The tracker already has an index in memory and hands it over;
  * anywhere else we fetch it once, after the dialog is on screen, and fill the
  * counts in when it lands.
  */
