@@ -1,19 +1,39 @@
-/* Pets from screenshot dialog. Kept out of the Tailwind build so adding it
+/* Scan screenshot dialog. Kept out of the Tailwind build so adding it
    needs no rebuild; it uses the theme's own variables (see styles/tailwind.css). */
 
 .shot-dialog {
-  max-width: min(1400px, 96vw);
+  /* "Not sure" and the note before losing fixes: amber, apart from the accent
+     the rest of the dialog uses for what is selected or active. */
+  --shot-warn: #f0a742;
+  max-width: min(1500px, 96vw);
   overflow-x: hidden;
   overflow-y: auto;
 }
-/* Wide: the heading stays at the top, the matches scroll on the left and the list
-   on the right never moves. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-mode="dark"]) .shot-dialog {
+    --shot-warn: #a85a00;
+  }
+}
+:root[data-mode="light"] .shot-dialog {
+  --shot-warn: #a85a00;
+}
+/* Wide: the heading stays at the top and the three columns under it scroll on
+   their own. */
 .shot-dialog[open] {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  height: min(88vh, 1000px);
-  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  height: min(90vh, 1000px);
+  max-height: 90vh;
   overflow: hidden;
+}
+/* Nothing read yet: just the drop zone and the tips, in a dialog that fits them. */
+.shot-dialog.is-empty {
+  max-width: min(720px, 96vw);
+}
+/* fit-content, not auto: a modal dialog is pinned top and bottom, so auto
+   stretches it to the full height allowed. */
+.shot-dialog.is-empty[open] {
+  height: fit-content;
 }
 .shot-dialog > form {
   position: absolute;
@@ -21,16 +41,61 @@
   right: 16px;
   margin: 0;
 }
+/* The title, and Start over at the far end, clear of the close button. */
+.shot-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 44px;
+}
+.shot-head h2 {
+  min-width: 0;
+  margin: 0;
+}
+.shot-head .btn {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Asks before closing or starting over throws away fixed tiles. */
+.shot-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 8px 10px 8px 12px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--shot-warn) 12%, var(--c-raised));
+  border: 1px solid var(--shot-warn);
+  border-radius: 10px;
+}
+.shot-confirm[hidden] {
+  display: none;
+}
+.shot-confirm-text {
+  flex: 1 1 220px;
+  margin: 0;
+}
+.shot-confirm-buttons {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
 
 .shot-drop {
   display: block;
-  margin-top: 14px;
   padding: 22px 16px;
   text-align: center;
   color: var(--c-muted);
   border: 2px dashed var(--c-border-hi);
   border-radius: 10px;
   cursor: pointer;
+}
+/* Once there is something to work on, the drop zone shrinks to one line. */
+.shot-drop.is-compact {
+  padding: 8px 16px;
+  font-size: 13px;
 }
 .shot-drop:hover,
 .shot-drop:focus-within,
@@ -59,6 +124,9 @@
   margin-top: 10px;
   color: var(--c-muted);
 }
+.shot-status:empty {
+  display: none;
+}
 .shot-status[data-kind="error"] {
   color: var(--c-danger);
 }
@@ -68,7 +136,11 @@
   font-size: 13px;
   color: var(--c-muted);
 }
-.shot-tips strong {
+.shot-tips summary,
+.shot-previews-box summary,
+.shot-leftout summary {
+  cursor: pointer;
+  font-weight: 600;
   color: var(--c-text);
 }
 .shot-tips ul {
@@ -80,11 +152,15 @@
   margin-top: 2px;
 }
 
+.shot-previews-box {
+  margin-top: 10px;
+  font-size: 13px;
+}
 .shot-previews {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 .shot-preview {
   margin: 0;
@@ -98,8 +174,8 @@
 }
 .shot-preview img {
   display: block;
-  max-width: 100%;
-  max-height: 210px;
+  width: 100%;
+  height: auto;
   border-radius: 8px;
   border: 1px solid var(--c-border-hi);
 }
@@ -159,44 +235,136 @@
   opacity: 1;
 }
 
-/* Matches on the left, the list on the right, which stays put while the matches scroll. */
+/* Screenshots | matches | list. Copy and Download have their own cell under
+   the list, so a narrow screen can stick them to the bottom. */
 .shot-layout {
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 20px;
+  grid-template-columns: 300px minmax(0, 1fr) 340px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "source matches list";
+  gap: 0 20px;
   min-height: 0;
+  margin-top: 14px;
 }
-.shot-left {
+.shot-source {
+  grid-area: source;
   min-width: 0;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 10px 8px 0;
+  padding-right: 6px;
+}
+/* The matches in their own box: the heading and the filter stay put and the
+   pets scroll under them. */
+.shot-matches {
+  grid-area: matches;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+}
+.shot-matches-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+}
+.shot-matches-scroll > .shot-list {
+  margin-top: 0;
 }
 .shot-right {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   min-height: 0;
-  margin-top: 14px;
 }
+/* As tall as the list needs, shrinking (the box scrolls) when the column is
+   too short, so the buttons always sit right under it. */
 .shot-result {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
 }
 .shot-result .section-title {
   margin-top: 0;
 }
+/* The Show toggles, shared with Export pet list. */
+.shot-show {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+/* As tall as the list (set from script), shrinking to fit the column. */
 .shot-result textarea {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   width: 100%;
-  min-height: 140px;
+  min-height: 96px;
+  margin-top: 8px;
   resize: none;
 }
-/* Narrow: one column, and the whole dialog scrolls. */
+.shot-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+.shot-foot-count {
+  display: none;
+  margin-left: auto;
+  color: var(--c-muted);
+}
+.shot-dialog.is-empty .shot-layout {
+  display: block;
+}
+.shot-dialog.is-empty .shot-source {
+  overflow: visible;
+  padding: 0;
+}
+.shot-dialog.is-empty .shot-matches,
+.shot-dialog.is-empty .shot-right {
+  display: none;
+}
+
+/* Medium: the screenshots in a row above the matches, the list beside both. */
+@media (max-width: 1199px) {
+  .shot-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "source list"
+      "matches list";
+  }
+  .shot-source {
+    overflow: visible;
+    padding: 0 0 12px;
+  }
+  .shot-previews {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .shot-preview img {
+    width: auto;
+    max-height: 120px;
+  }
+}
+
+/* Narrow: one column and the whole dialog scrolls; Copy and Download stay
+   stuck to the bottom so the list can be copied from anywhere. */
 @media (max-width: 900px) {
   .shot-dialog[open] {
     display: block;
-    height: auto;
-    max-height: 80vh;
+    height: fit-content;
+    max-height: calc(100dvh - 24px);
     overflow-x: hidden;
     overflow-y: auto;
   }
@@ -205,61 +373,299 @@
     float: right;
     margin: -8px -6px 0 0;
   }
+  .shot-head {
+    padding-right: 0;
+  }
   .shot-layout {
     display: block;
   }
-  .shot-left {
+  .shot-matches-scroll {
     overflow: visible;
-    padding: 0;
+  }
+  /* Its parts join the one column, so the buttons can stick to the bottom of
+     the whole dialog, not just of the list. */
+  .shot-right {
+    display: contents;
   }
   .shot-result {
-    height: auto;
+    margin-top: 16px;
   }
   .shot-result textarea {
     flex: none;
-    height: clamp(180px, 40vh, 420px);
+    max-height: 50vh;
+  }
+  .shot-actions {
+    position: sticky;
+    bottom: -22px;
+    z-index: 10;
+    margin: 12px -22px -22px;
+    padding: 12px 22px 22px;
+    background: var(--c-raised);
+    border-top: 1px solid var(--c-border);
+  }
+  .shot-foot-count {
+    display: inline;
   }
 }
-.shot-matches-title {
-  margin-top: 14px;
+.shot-matches-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 10px 12px 0;
 }
-.shot-matches-help {
-  margin: 2px 0 8px;
+.shot-summary {
+  margin: 0;
+  color: var(--c-muted);
+}
+.shot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--c-border);
+}
+.shot-selects {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.shot-filter {
+  padding: 3px 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--c-muted);
+  background: transparent;
+  border: 1px solid var(--c-border-hi);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.shot-filter:hover {
+  color: var(--c-text);
+}
+.shot-filter.is-active {
+  color: var(--c-text);
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent);
+}
+/* Nothing to check: off rather than a filter that would show an empty list. */
+.shot-filter:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.shot-filter:disabled:hover {
+  color: var(--c-muted);
+}
+.shot-leftout {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.shot-leftout p {
+  margin: 4px 0 0;
+}
+.shot-count {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--c-muted);
 }
 
+/* One row per pet; two columns when the pane is wide enough. */
 .shot-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  align-items: start;
   gap: 8px;
   margin-top: 8px;
 }
 
-.shot-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 6px 8px;
+/* Its width decides how the tile buttons fit (the @container rules below). */
+.shot-pet {
+  container-type: inline-size;
   min-width: 0;
-  padding: 6px;
   border: 1px solid var(--c-border);
   border-radius: 10px;
   background: var(--c-bg);
 }
-.shot-card.is-unsure {
+/* A pet with a tile to check: an amber stripe down its edge, not a full
+   outline, so a page of them stays calm. */
+.shot-pet.is-unsure {
+  box-shadow: inset 3px 0 0 var(--shot-warn);
+}
+/* A pet not in the index: dashed, like its tiles. */
+.shot-pet.is-left-out {
+  border-style: dashed;
+}
+.shot-pet-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  cursor: pointer;
+}
+.shot-pet-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: var(--c-raised);
+}
+.shot-pet-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+}
+.shot-pet-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.shot-pet-count {
+  font-size: 12px;
+  color: var(--c-muted);
+}
+.shot-pet-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--c-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.shot-pet-toggle:hover {
+  color: var(--c-text);
+  border-color: var(--c-border-hi);
+}
+.shot-pet-toggle svg {
+  transition: transform 0.15s;
+}
+.shot-pet.is-open .shot-pet-toggle svg {
+  transform: rotate(180deg);
+}
+
+/* A variant read for this pet: filled when it is in the list. */
+.shot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.shot-chip {
+  --chip: var(--c-border-hi);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--chip) 24%, transparent);
+  border: 1px solid var(--chip);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.shot-chip.v-normal { --chip: var(--c-normal); }
+.shot-chip.v-golden { --chip: var(--c-golden); }
+.shot-chip.v-toxic { --chip: var(--c-toxic); }
+.shot-chip.v-galaxy { --chip: var(--c-galaxy); }
+.shot-chip[aria-pressed="false"] {
+  color: var(--c-muted);
+  background: transparent;
+  border-style: dashed;
+}
+/* The check on a variant that is in the list. */
+.shot-chip .icon-check {
+  flex: none;
+  margin-left: -3px;
+  stroke-width: 3;
+}
+.shot-chip-count {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* The pet's tiles, when the row is open. */
+.shot-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+.shot-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--c-border);
+  border-radius: 9px;
+}
+.shot-list > .shot-tile {
+  background: var(--c-bg);
+}
+.shot-tile.is-open {
+  z-index: 5;
   border-color: var(--c-accent);
 }
-/* The tile as read, then the icon it was matched to. */
+.shot-tile.is-left-out {
+  border-style: dashed;
+}
+.shot-tile.is-off {
+  opacity: 0.6;
+}
+/* The tile itself is the button that opens the picker. */
+.shot-tile-hit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--c-text);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.shot-tile:hover {
+  border-color: var(--c-accent);
+}
+.shot-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 14px;
+}
+/* The tile as read, an arrow, then the icon it was matched to. */
 .shot-pair {
   display: flex;
   flex: none;
-  gap: 4px;
-  align-items: flex-start;
+  align-items: center;
+  gap: 3px;
+  color: var(--c-muted);
 }
 .shot-crop,
 .shot-icon {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 8px;
   object-fit: contain;
 }
@@ -267,46 +673,36 @@
   background: var(--c-raised);
   border: 1px solid var(--c-border);
 }
-.shot-main {
+/* Looks right, Change or Undo, kept together at the end of the row. */
+.shot-tile-actions {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  flex: 1 1 110px;
-  font-size: 14px;
-}
-.shot-check {
   flex: none;
-  margin-top: 2px;
-}
-.shot-card {
-  position: relative;
-}
-.shot-card.is-open {
-  z-index: 5;
-  border-color: var(--c-accent);
+  align-items: center;
+  gap: 6px;
 }
 .shot-change-button {
-  align-self: flex-start;
+  flex: none;
   font-size: 12px;
 }
-.shot-title {
+.shot-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 7px;
-  min-width: 0;
-}
-.shot-card.is-left-out {
-  border-style: dashed;
-}
-.shot-left-out {
-  font-size: 11px;
-  color: var(--c-muted);
 }
 .shot-unsure {
   font-size: 11px;
-  color: var(--c-accent);
+  font-weight: 600;
+  color: var(--shot-warn);
+}
+/* A tile fixed by hand, and what it was. */
+.shot-edited {
+  font-size: 11px;
+  color: var(--c-muted);
+}
+.shot-from {
+  font-size: 11px;
+  color: var(--c-muted);
 }
 .shot-name {
   min-width: 0;
@@ -344,6 +740,8 @@
   border: 1px solid var(--c-accent);
   border-radius: 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
 }
 .shot-change.to-top {
   top: auto;
@@ -361,11 +759,11 @@
 .shot-alt {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
   width: 100%;
-  padding: 2px 6px;
+  padding: 4px 8px 4px 4px;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
   color: var(--c-text);
   background: transparent;
@@ -373,21 +771,87 @@
   border-radius: 7px;
   cursor: pointer;
 }
-.shot-alt:hover {
+.shot-alt:hover,
+.shot-alt.is-active {
   border-color: var(--c-accent);
 }
+.shot-alt.is-active {
+  background: var(--c-accent-soft);
+}
+/* Big enough to compare with the tile above the picker. */
 .shot-alt img {
   flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: contain;
 }
-.shot-alt > span:first-of-type {
+.shot-alt-name {
   min-width: 0;
   flex: 1;
   overflow-wrap: anywhere;
+}
+.shot-alt-noicon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.shot-left-label {
+  flex: none;
+  font-size: 11px;
+  color: var(--c-muted);
 }
 .shot-search {
   width: 100%;
 }
 
+/* Phones: smaller pictures leave the tile's text and its Change button room.
+   The footer has no room for the count; it is still in the list's title. */
+@media (max-width: 479px) {
+  .shot-foot-count {
+    display: none;
+  }
+  /* Copy and Download share the footer's one line. */
+  .shot-actions {
+    flex-wrap: nowrap;
+  }
+  .shot-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .shot-actions .btn svg {
+    flex: none;
+  }
+  .shot-crop,
+  .shot-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .shot-tile-hit {
+    gap: 8px;
+  }
+}
+
+/* A card too narrow for "Looks right" with its words: just the check, square,
+   so the buttons stay on the tile's line. */
+@container (max-width: 460px) {
+  .shot-confirm-button {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+  .shot-confirm-button span {
+    display: none;
+  }
+}
+/* Narrower still (a phone): the buttons go under the tile, at the right. */
+@container (max-width: 300px) {
+  .shot-tile {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .shot-tile-hit {
+    flex-basis: 100%;
+  }
+}

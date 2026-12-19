@@ -1,7 +1,6 @@
 /**
  * Export: a list of what's missing (or what's caught), for pasting to whoever
- * you're trading or paying to help index — not the Backup dialog's portable
- * code, which nobody is meant to read.
+ * you're trading or paying to help index.
  *
  * Built here rather than in index.html for the same reason as the other
  * nav dialogs (see settings-modal.js): the DOM is only built when it is first opened.
@@ -16,7 +15,8 @@
 import { showDialog, mountTrigger } from "./modal.js";
 import { loadIndex, sourceOptions } from "./data.js";
 import { createMenu } from "./ui.js";
-import { buildExport, tsvToCsv, SEPARATORS } from "./export-format.js";
+import { buildExport, tsvToCsv } from "./export-format.js";
+import { iconLabel } from "./icons.js";
 
 const OPEN_PARAM = "export";
 const PREFS_KEY = "rcu:v1:export";
@@ -44,7 +44,6 @@ const FIELDS = [
   { key: "format", label: "Format", options: FORMATS },
   { key: "mode", label: "List", options: MODES },
   { key: "sheetLayout", label: "Spreadsheet layout", options: LAYOUTS },
-  { key: "separator", label: "Separator", options: SEPARATORS },
 ];
 
 /** What the list shows besides the pet's name, each a Show toggle. */
@@ -71,12 +70,13 @@ const DEFAULT_PREFS = {
   showSource: false,
   showRarity: false,
   sheetLayout: "single",
-  separator: "comma",
-  abbreviate: false,
 };
 
+/** Text lists always read "Golden/Toxic" in short form: N/G/T. Not an option. */
+const LIST_FORMAT = { separator: "slash", abbreviate: true };
+
 const LIST_KEYS = ["categories", "sources", "rarities", "excludedVariants"];
-const FLAG_KEYS = ["matchPage", "showCategory", "showSource", "showRarity", "abbreviate"];
+const FLAG_KEYS = ["matchPage", "showCategory", "showSource", "showRarity"];
 
 function loadPrefs() {
   const prefs = { ...DEFAULT_PREFS };
@@ -192,19 +192,19 @@ function buildMenu(id, label, config) {
 function buildDialog() {
   const dialog = document.createElement("dialog");
   dialog.className = "dialog";
-  dialog.setAttribute("aria-label", "Export pets");
+  dialog.setAttribute("aria-label", "Export pet list");
 
   const closeForm = document.createElement("form");
   closeForm.method = "dialog";
   closeForm.className = "float-right -mt-2 -mr-1.5";
   const close = el("button", "dialog-x", "×");
   close.type = "button";
-  close.setAttribute("aria-label", "Close export pets");
+  close.setAttribute("aria-label", "Close export pet list");
   close.addEventListener("click", () => dialog.close());
   closeForm.append(close);
 
-  const heading = el("h2", null, "Export pets");
-  const intro = el("p", "text-muted text-[13px]", "Build a list to copy, download or edit.");
+  const heading = el("h2", null, "Export pet list");
+  const intro = el("p", "text-muted text-[13px]", "Build a list of the pets you're missing or have indexed, ready to paste into an index service.");
 
   // The single-choice fields; a pick is saved and the preview rebuilt.
   const fieldFor = (key) => {
@@ -228,7 +228,7 @@ function buildDialog() {
   topGrid.append(fieldFor("format"), fieldFor("mode"));
 
   // What goes in: the page's own view, or picks made here.
-  const matchPage = checkbox("", prefs.matchPage, "text-sm flex gap-2 items-center mt-3");
+  const matchPage = checkbox("", prefs.matchPage, "text-sm flex gap-2 items-center");
   const matchPageText = matchPage.row.lastChild;
 
   const menus = {
@@ -250,28 +250,26 @@ function buildDialog() {
   pickGrid.append(...Object.values(menus).map((m) => m.field));
 
   // Filled in once the index is loaded; the variants are data.
-  const variantBox = el("div", "flex flex-wrap items-center gap-x-4 gap-y-1 mt-3");
-  const filtersReset = el("button", "linkish text-[13px] ml-auto", "Reset filters");
+  const variantBox = el("div", "flex flex-wrap items-center gap-1 mt-3");
+  const filtersReset = el("button", "btn btn-sm btn-quiet ml-auto", "Reset filters");
   filtersReset.type = "button";
+  const matchRow = el("div", "flex items-center justify-between gap-3 mt-3");
+  matchRow.append(matchPage.row, filtersReset);
+  // Where the tier pills end and the Show pills begin.
+  const tierEnd = el("span", "toggle-divider");
 
   // What it looks like.
-  const showBox = el("div", "flex flex-wrap items-center gap-x-4 gap-y-1 mt-3");
-  showBox.append(el("span", "text-muted text-[13px]", "Show"));
   const shows = new Map();
+  const showPills = [];
   for (const { key, label } of SHOW) {
-    const box = checkbox(label, prefs[key]);
+    const box = checkbox(label, prefs[key], "toggle-pill");
     shows.set(key, box.input);
-    showBox.append(box.row);
+    showPills.push(box.row);
   }
 
-  const more = el("details", "mt-3");
-  more.append(el("summary", "text-sm cursor-pointer", "More options"));
-  const moreBody = el("div", "grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3 mt-2");
+  // Only for the Spreadsheet format.
   const layoutField = fieldFor("sheetLayout");
-  const separatorField = fieldFor("separator");
-  const abbr = checkbox("Use abbreviations (N, G, T, Gal)", prefs.abbreviate, "text-sm flex gap-2 items-center sm:col-span-2");
-  moreBody.append(layoutField, separatorField, abbr.row);
-  more.append(moreBody);
+  layoutField.classList.add("mt-3");
 
   const meta = el("p", "text-muted text-[13px] mt-3");
   const textarea = document.createElement("textarea");
@@ -282,31 +280,37 @@ function buildDialog() {
 
   const editNote = el("p", "text-[13px] mt-1.5");
   editNote.hidden = true;
-  const revert = el("button", "linkish", "Revert edits");
+  const revert = el("button", "btn btn-sm btn-quiet", "Revert edits");
   revert.type = "button";
   editNote.append(revert);
 
-  const actions = el("div", "flex gap-2 mt-3");
-  const copyButton = el("button", "btn btn-primary", "Copy to clipboard");
+  const actions = el("div", "export-footer");
+  const copyButton = el("button", "btn btn-primary");
   copyButton.type = "button";
-  const downloadButton = el("button", "btn", "Download");
+  iconLabel(copyButton, "copy", "Copy to clipboard");
+  const downloadButton = el("button", "btn");
   downloadButton.type = "button";
-  actions.append(copyButton, downloadButton);
+  iconLabel(downloadButton, "download", "Download");
+  meta.className = "text-muted text-[13px] ml-auto text-right";
+  actions.append(copyButton, downloadButton, meta);
 
-  variantBox.append(el("span", "text-muted text-[13px]", "Variants"));
-  variantBox.append(filtersReset);
+  // Tier pills are added once the index is loaded, before the divider.
+  variantBox.append(
+    el("span", "text-muted text-[13px] mr-1.5", "Tiers"),
+    tierEnd,
+    el("span", "text-muted text-[13px] mr-1.5", "Show"),
+    ...showPills,
+  );
 
   dialog.append(
     closeForm,
     heading,
     intro,
     topGrid,
-    matchPage.row,
+    matchRow,
     pickGrid,
     variantBox,
-    showBox,
-    more,
-    meta,
+    layoutField,
     textarea,
     editNote,
     actions,
@@ -323,11 +327,9 @@ function buildDialog() {
     pickGrid,
     variantBox,
     filtersReset,
+    tierEnd,
     shows,
     layoutField,
-    separatorField,
-    abbrRow: abbr.row,
-    abbrInput: abbr.input,
     meta,
     textarea,
     editNote,
@@ -374,7 +376,6 @@ function syncFieldStates() {
   const sheet = isSheet();
   ui.pickGrid.hidden = prefs.matchPage;
   ui.layoutField.hidden = !sheet;
-  for (const node of [ui.separatorField, ui.abbrRow]) node.hidden = sheet;
   // A row per line: wrapping would make one pet look like several.
   ui.textarea.wrap = sheet ? "off" : "soft";
 
@@ -397,12 +398,10 @@ function render() {
   syncFieldStates();
   if (!index) return setPreview("", "Loading pet list…");
 
-  if (!host.getProfileId?.()) return setPreview("", "Create a profile first.");
-
   const mode = MODES.find((m) => m.id === prefs.mode);
   const { text, pets, variants } = buildExport({
     index,
-    prefs,
+    prefs: { ...prefs, ...LIST_FORMAT },
     progress: host.getProgress?.() ?? {},
     pagePets: pagePets(),
   });
@@ -411,7 +410,7 @@ function render() {
 
   setPreview(
     text,
-    `${pets.toLocaleString()} pet${pets === 1 ? "" : "s"} · ${variants.toLocaleString()} variant${variants === 1 ? "" : "s"} ${mode.noun}`,
+    `${variants.toLocaleString()} pet${variants === 1 ? "" : "s"} ${mode.noun}`,
   );
 }
 
@@ -440,7 +439,7 @@ function renderFilters() {
   filtersBuilt = true;
 
   for (const v of index.variants) {
-    const box = checkbox(v.label, !prefs.excludedVariants.includes(v.id));
+    const box = checkbox(v.label, !prefs.excludedVariants.includes(v.id), "toggle-pill");
     box.input.dataset.id = v.id;
     box.input.addEventListener("change", () => {
       prefs.excludedVariants = box.input.checked
@@ -449,7 +448,7 @@ function renderFilters() {
       savePrefs();
       render();
     });
-    ui.variantBox.insertBefore(box.row, ui.filtersReset);
+    ui.variantBox.insertBefore(box.row, ui.tierEnd);
   }
 }
 
@@ -486,7 +485,6 @@ function wire() {
       render();
     });
   flag(ui.matchPage, "matchPage");
-  flag(ui.abbrInput, "abbreviate");
   for (const [key, input] of ui.shows) flag(input, key);
 
   ui.filtersReset.addEventListener("click", resetFilters);
@@ -540,14 +538,16 @@ export async function openExport() {
 }
 
 /**
- * How a list reads: grouped by category or not, comma or slash between variants,
- * abbreviated or not. Pets from screenshot shares these with Export pets, so a
- * choice made in either is the one the other shows.
+ * How a list reads: the Show toggles (category headings, source, rarity). Scan
+ * screenshot shares them with Export pet list, so a choice made in either is the
+ * one the other shows. The tier names are always short and slash-separated
+ * (LIST_FORMAT).
  */
-export const LIST_STYLE_KEYS = ["showCategory", "separator", "abbreviate"];
+export const LIST_STYLE_KEYS = SHOW.map((s) => s.key);
+export const LIST_STYLE_TOGGLES = SHOW;
 
 export function getListStyle() {
-  return { showCategory: prefs.showCategory, separator: prefs.separator, abbreviate: prefs.abbreviate };
+  return { showCategory: prefs.showCategory, showSource: prefs.showSource, showRarity: prefs.showRarity, ...LIST_FORMAT };
 }
 
 export function setListStyle(key, value) {
@@ -555,20 +555,15 @@ export function setListStyle(key, value) {
   prefs[key] = value;
   savePrefs();
   if (!ui) return; // not built yet: it reads the saved choice when it is
-  if (key === "showCategory") ui.shows.get(key).checked = value;
-  if (key === "abbreviate") ui.abbrInput.checked = value;
-  if (key === "separator") {
-    fieldControls.separator.setOptions(SEPARATORS.map((o) => ({ value: o.id, label: o.label })), value);
-  }
+  ui.shows.get(key).checked = value;
 }
 
 /**
  * @param {object}   [options]
  * @param {Function} [options.getIndex] Returns an already-loaded pet index, or a
  *   falsy value to have the dialog fetch its own.
- * @param {Function} [options.getProfileId] Returns the active profile id, or a
- *   falsy value if no profile exists yet.
- * @param {Function} [options.getProgress] Returns the active profile's progress.
+ * @param {Function} [options.getProgress] Returns the active profile's progress
+ *   (empty without a profile, so every pet counts as missing).
  * @param {Function} [options.getActiveCategory] Returns the category currently
  *   showing on the table.
  * @param {Function} [options.filterPets] `(category) => pets[]`, the table's own

@@ -1,12 +1,13 @@
 /**
- * Turn a screenshot of the in-game pet panel into a list of pet names.
+ * Turn a screenshot of the in-game pet inventory into a list of pet names.
  *
  * Pick, drop or paste one or more screenshots. A model in this browser finds each
  * pet tile and guesses its pet and variant (see screenshot-model.js). The guesses
- * become a list in the same format as Export pets, ready to copy or download,
- * with each tile shown beside the icon it was matched to so a wrong match is easy
- * to spot, remove or change. Nothing is ticked and nothing is uploaded: this
- * never touches a profile.
+ * become a list in the same format as Export pet list, ready to copy or download.
+ * The matches are grouped by pet, one row each, with a chip per variant read that
+ * puts it in the list or takes it out. Opening a row shows its tiles, each beside
+ * the icon it was matched to, so a wrong match is easy to spot and change.
+ * Nothing is uploaded: this never touches a profile.
  *
  * The model files are large, so they are fetched on the first screenshot, not
  * when the dialog opens. Built on first open; `index.html?screenshot` opens it.
@@ -14,25 +15,27 @@
 
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
 import { el } from "./prose-dialog.js";
-import { buildExport, SEPARATORS } from "./export-format.js";
-import { createMenu } from "./ui.js";
-import { getListStyle, setListStyle } from "./export-modal.js";
+import { buildExport } from "./export-format.js";
+import { getListStyle, setListStyle, LIST_STYLE_TOGGLES } from "./export-modal.js";
+import { icon, iconLabel } from "./icons.js";
 
 const OPEN_PARAM = "screenshot";
 
-/** A guess below this is marked "Not sure" so it gets a look. */
-const SURE = 0.6;
-const MAX_SEARCH_RESULTS = 8;
-const MAX_ALTERNATIVES = 5;
+/**
+ * A guess below this is marked "Not sure" so it gets a look. 0.8 rather than
+ * 0.6: a tile cut off at the panel's edge can read 0.7 as the wrong pet, while
+ * on clean screenshots only about 1 tile in 90 falls between the two.
+ */
+const SURE = 0.8;
+const MAX_RESULTS = 5;
 const MAX_FILES = 12;
 
 const TIPS = [
-  "Take a screenshot of the in-game Pets panel with the tiles in view. A photo of a screen reads less well than a screenshot.",
-  "Leave a little space around the outer tiles. A tile cut off at the edge of the image can be missed.",
-  "Keep each whole tile visible, picture and percentage.",
+  "Take a screenshot of the inventory with the pets in view. A photo of a screen reads worse than a screenshot.",
+  "Leave some space around the outer pets. A pet cut off at the edge of the image can be missed.",
+  "Keep each whole pet visible, picture and percentage.",
   "Use sharp, full-size images. Small, blurry or heavily compressed ones are more likely to be misread.",
-  "Check each match against its tile before copying the list. Cards marked \"Not sure\" need the most care.",
-  "Pets the tracker leaves out are shown as \"Not in the index\" and are not added to the list.",
+  "Check each pet scanned correctly before copying the list.",
 ];
 
 /** Options from mountScreenshotModal(): `getIndex` returns the loaded pet index. */
@@ -44,6 +47,18 @@ let cards = [];
 let shots = []; // the uploaded screenshots, for the preview
 let nextId = 0;
 let busy = false;
+let filter = "all"; // "all", or "check" for the matches that need a look
+// Pets whose tiles are shown. A pet with a tile to check is open until it is
+// closed by hand, so those are kept apart.
+let openPets = new Set();
+let closedPets = new Set();
+// The order the pets are shown in, by slug. Set when screenshots are added or
+// removed (pets to check first); a fixed tile does not move anything, and the
+// pet it was changed to goes right after the one it came from.
+let groupOrder = [];
+let resort = true;
+// "close" or "restart" while the note asking to confirm it is showing.
+let confirming = null;
 
 /* ------------------------------------------------------------------ */
 /* what a guess means                                                  */
@@ -69,26 +84,49 @@ function variantLabel(id) {
 /* dialog                                                              */
 /* ------------------------------------------------------------------ */
 
-function checkbox(label, checked) {
-  const row = el("label", "text-sm flex gap-1.5 items-center");
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.checked = checked;
-  row.append(input, document.createTextNode(label));
-  return { row, input };
+/** The drop zone's text: full at first, one short line once there is something to work on. */
+function dropContent(compact) {
+  return [
+    el("strong", null, compact ? "Add more screenshots" : "Choose screenshots"),
+    " or drop them here. You can also paste with ",
+    el("kbd", null, "Ctrl+V"),
+    ".",
+  ];
 }
 
 function buildDialog() {
-  const dialog = createDialog("Pets from screenshot", "shot-dialog");
-  dialog.append(el("h2", null, "Pets from screenshot"));
+  const dialog = createDialog("Scan screenshot", "shot-dialog is-empty");
+  // Start over sits up here, away from Copy and Download: it clears everything.
+  const head = el("div", "shot-head");
+  const clear = el("button", "btn btn-sm btn-quiet");
+  clear.type = "button";
+  iconLabel(clear, "start-over", "Start over");
+  clear.hidden = true;
+  head.append(el("h2", null, "Scan screenshot"), clear);
+  dialog.append(head);
   dialog.append(
     el(
       "p",
       "text-muted text-[13px]",
-      "Add screenshots of your in-game pet panel to get a list of the pets in them. " +
-        "They are read in this browser and never uploaded.",
+      "Get a list of pet names from screenshots of your pet inventory. " +
+        "Screenshots stay in this browser and are never uploaded.",
     ),
   );
+
+  // Asks before closing or starting over would throw away tiles changed by hand.
+  // A note in the dialog rather than a second dialog on top of this one.
+  const confirmBar = el("div", "shot-confirm");
+  confirmBar.setAttribute("role", "alert");
+  confirmBar.hidden = true;
+  const confirmText = el("p", "shot-confirm-text");
+  const keep = el("button", "btn btn-sm", "Keep editing");
+  keep.type = "button";
+  const discard = el("button", "btn btn-sm btn-danger");
+  discard.type = "button";
+  const confirmButtons = el("span", "shot-confirm-buttons");
+  confirmButtons.append(keep, discard);
+  confirmBar.append(confirmText, confirmButtons);
+  dialog.append(confirmBar);
 
   const drop = el("label", "shot-drop");
   const input = el("input");
@@ -97,16 +135,13 @@ function buildDialog() {
   input.multiple = true;
   input.className = "sr-only";
   const dropText = el("span", "shot-drop-text");
-  dropText.append(
-    el("strong", null, "Choose screenshots"),
-    " or drop them here. You can also paste with ",
-    el("kbd", null, "Ctrl+V"),
-    ".",
-  );
+  dropText.append(...dropContent(false));
   drop.append(input, dropText);
 
-  const tips = el("div", "shot-tips");
-  tips.append(el("strong", null, "Tips for best results"));
+  // Open until a screenshot is added, then out of the way.
+  const tips = el("details", "shot-tips");
+  tips.open = true;
+  tips.append(el("summary", null, "Tips for best results"));
   const tipList = el("ul");
   for (const tip of TIPS) tipList.append(el("li", null, tip));
   tips.append(tipList);
@@ -117,60 +152,100 @@ function buildDialog() {
   // The list built from the matches. It sits beside them, so it stays in view while they scroll.
   const result = el("div", "shot-result");
   const resultTitle = el("h3", "section-title", "Your list");
-  const options = el("div", "flex flex-wrap items-center gap-x-4 gap-y-1");
-  // These three are Export pets' own settings, kept in step with it.
-  const category = checkbox("Group by category", true);
-  const abbreviate = checkbox("Use abbreviations (N, G, T, Gal)", false);
-  const separator = createMenu({ id: "shot-separator", ariaLabel: "Separator between variants", onChange: (value) => {
-    setListStyle("separator", value);
-    renderList();
-  } });
-  const separatorLabel = el("span", "text-muted text-[13px]", "Separator");
-  const separatorRow = el("div", "flex items-center gap-2");
-  separatorRow.append(separatorLabel, separator.element);
-  options.append(category.row, abbreviate.row, separatorRow);
+  const resultCount = el("span", "shot-count");
+  resultTitle.append(resultCount);
+  // What the list shows besides the names: the same toggles as Export pet list, and
+  // linked to them, so a choice made in either shows in the other.
+  const showRow = el("div", "shot-show");
+  showRow.append(el("span", "text-muted text-[13px] mr-1", "Show"));
+  const shows = new Map();
+  for (const { key, label } of LIST_STYLE_TOGGLES) {
+    const pill = el("label", "toggle-pill");
+    const box = el("input");
+    box.type = "checkbox";
+    box.addEventListener("change", () => {
+      setListStyle(key, box.checked);
+      renderList();
+    });
+    pill.append(box, document.createTextNode(label));
+    shows.set(key, box);
+    showRow.append(pill);
+  }
   const textarea = document.createElement("textarea");
   textarea.rows = 10;
   textarea.spellcheck = false;
-  textarea.className = "mt-2";
-  textarea.placeholder = "The list appears here once a screenshot is read.";
   textarea.setAttribute("aria-label", "Pet list (editable)");
-  const actions = el("div", "flex flex-wrap items-center gap-2 mt-3");
-  const copy = el("button", "btn btn-primary", "Copy to clipboard");
+  result.append(resultTitle, showRow, textarea);
+
+  // Copy and Download, right under the list. On a narrow screen they stay
+  // stuck to the bottom of the dialog while everything above scrolls.
+  const actions = el("div", "shot-actions");
+  const copy = el("button", "btn btn-primary");
   copy.type = "button";
-  const download = el("button", "btn", "Download");
+  const copyLabel = iconLabel(copy, "copy", "Copy to clipboard");
+  const download = el("button", "btn");
   download.type = "button";
-  const clear = el("button", "linkish text-[13px] ml-auto", "Start over");
-  clear.type = "button";
-  actions.append(copy, download, clear);
-  result.append(resultTitle, options, textarea, actions);
+  iconLabel(download, "download", "Download");
+  const footCount = el("span", "shot-foot-count text-[13px]");
+  actions.append(copy, download, footCount);
 
-  const matchesTitle = el("h3", "section-title shot-matches-title");
-  matchesTitle.hidden = true;
-  const matchesHelp = el(
-    "p",
-    "text-muted text-[13px] shot-matches-help",
-    "Each tile from your screenshot is shown next to the pet it was matched to. " +
-      "If they differ, press Change. Untick a tile to leave it out of the list. Pets that are not in the index are shown but cannot be in it.",
-  );
-  matchesHelp.hidden = true;
+  // "Matches" with the tile counts across from it, then the filter and
+  // select all / none. They stay put; the matches scroll under them.
+  const matchesHead = el("div", "shot-matches-head");
+  const matchesTitle = el("h3", "section-title shot-matches-title", "Matches");
+  const summary = el("p", "shot-summary text-[13px]");
+  matchesHead.append(matchesTitle, summary);
+  const toolbar = el("div", "shot-toolbar");
+  const filterAll = el("button", "shot-filter", "All");
+  const filterCheck = el("button", "shot-filter", "Needs checking");
+  for (const button of [filterAll, filterCheck]) button.type = "button";
+  const selectAll = el("button", "btn btn-sm btn-quiet", "Select all");
+  const selectNone = el("button", "btn btn-sm btn-quiet", "Select none");
+  for (const button of [selectAll, selectNone]) button.type = "button";
+  const selects = el("span", "shot-selects");
+  selects.append(selectAll, selectNone);
+  toolbar.append(filterAll, filterCheck, selects);
+
   const list = el("div", "shot-list");
+  // Pets the tracker has no box for; shown so a wrong match is still visible.
+  const leftOut = el("details", "shot-leftout");
+  leftOut.hidden = true;
+  const leftOutTitle = el("summary");
+  const leftOutNote = el("p", "text-muted text-[13px]", "These pets are not in the index, so they are not added to the list.");
+  const leftOutList = el("div", "shot-list");
+  leftOut.append(leftOutTitle, leftOutNote, leftOutList);
 
-  // The tiles come first so they can be checked before the list is copied.
-  // What was uploaded, with the tiles that were found outlined.
+  const matchesScroll = el("div", "shot-matches-scroll");
+  matchesScroll.append(list, leftOut);
+  const matches = el("section", "shot-matches");
+  matches.setAttribute("aria-label", "Matches");
+  matches.append(matchesHead, toolbar, matchesScroll);
+
+  // What was uploaded, with the tiles that were found outlined. In view beside
+  // the matches, so hovering a match shows where its tile is.
   const previews = el("div", "shot-previews");
-  previews.hidden = true;
+  const previewsBox = el("details", "shot-previews-box");
+  previewsBox.open = true;
+  const previewsTitle = el("summary");
+  previewsBox.append(previewsTitle, previews);
+  previewsBox.hidden = true;
 
+  // Screenshots | matches | list. Before anything is read, only the first.
   const layout = el("div", "shot-layout");
-  const left = el("div", "shot-left");
-  left.append(drop, tips, status, previews, matchesTitle, matchesHelp, list);
+  const source = el("div", "shot-source");
+  source.append(drop, tips, status, previewsBox);
   const right = el("div", "shot-right");
-  right.append(result);
-  layout.append(left, right);
+  right.append(result, actions);
+  layout.append(source, matches, right);
   dialog.append(layout);
 
   dialog.addEventListener("click", (event) => {
-    if (!event.target.closest(".shot-card.is-open")) closePicker();
+    if (!event.target.closest(".shot-tile.is-open")) closePicker();
+  });
+  // The list box grows with the list; a narrower dialog wraps lines differently.
+  textarea.addEventListener("input", fitList);
+  window.addEventListener("resize", () => {
+    if (dialog.open) fitList();
   });
 
   input.addEventListener("change", () => {
@@ -201,22 +276,38 @@ function buildDialog() {
     handleFiles(files);
   });
 
-  category.input.addEventListener("change", () => {
-    setListStyle("showCategory", category.input.checked);
-    renderList();
-  });
-  abbreviate.input.addEventListener("change", () => {
-    setListStyle("abbreviate", abbreviate.input.checked);
-    renderList();
-  });
+  filterAll.addEventListener("click", () => setFilter("all"));
+  filterCheck.addEventListener("click", () => setFilter("check"));
+  selectAll.addEventListener("click", () => selectEvery(true));
+  selectNone.addEventListener("click", () => selectEvery(false));
   copy.addEventListener("click", copyList);
   download.addEventListener("click", downloadList);
-  clear.addEventListener("click", reset);
+
+  // Closing and Start over clear everything. Screenshots take seconds to read
+  // again, so that alone needs no asking; tiles fixed by hand do. Every way out
+  // (the x, Escape, a click outside) asks once; doing it again goes ahead.
+  clear.addEventListener("click", () => {
+    if (!holdFor("restart")) reset();
+  });
+  dialog.querySelector(".dialog-x")?.addEventListener("click", (event) => {
+    if (holdFor("close")) event.preventDefault();
+  });
+  dialog.addEventListener("cancel", (event) => {
+    if (holdFor("close")) event.preventDefault();
+  });
+  keep.addEventListener("click", hideConfirm);
+  discard.addEventListener("click", () => {
+    const action = confirming;
+    hideConfirm();
+    if (action === "close") dialog.close();
+    else reset();
+  });
   dialog.addEventListener("close", reset);
 
   return {
-    dialog, left, drop, status, previews, result, textarea, copy, download, matchesTitle, matchesHelp, list,
-    category: category.input, abbreviate: abbreviate.input, separator,
+    dialog, layout, source, drop, dropText, tips, status, previews, previewsBox, previewsTitle, result, resultCount,
+    shows, textarea, copy, copyLabel, download, footCount, clear, matches, matchesScroll, summary, filterAll,
+    filterCheck, list, leftOut, leftOutTitle, leftOutList, confirmBar, confirmText, keep, discard,
   };
 }
 
@@ -225,8 +316,52 @@ function setStatus(text, kind = "") {
   ui.status.dataset.kind = kind;
 }
 
+/* ------------------------------------------------------------------ */
+/* asking before throwing fixes away                                   */
+/* ------------------------------------------------------------------ */
+
+/** Tiles changed by hand to another pet. A tile only confirmed as right is not counted: that is one click to redo. */
+function fixedCount() {
+  return cards.filter(isEdited).length;
+}
+
+/**
+ * True when `action` has to wait: there are fixes to lose and this is the first
+ * try. The note then asks; a second try (or its button) goes ahead.
+ */
+function holdFor(action) {
+  const fixes = fixedCount();
+  if (!fixes || confirming === action) {
+    hideConfirm();
+    return false;
+  }
+  confirming = action;
+  const what = plural(fixes, "match you fixed", "matches you fixed");
+  ui.confirmText.textContent =
+    action === "close"
+      ? `Closing clears the screenshots and the ${what}.`
+      : `Starting over clears the screenshots and the ${what}.`;
+  ui.discard.textContent = action === "close" ? "Close anyway" : "Start over";
+  ui.confirmBar.hidden = false;
+  ui.keep.focus({ preventScroll: true });
+  return true;
+}
+
+function hideConfirm() {
+  confirming = null;
+  if (ui) ui.confirmBar.hidden = true;
+}
+
 function reset() {
+  hideConfirm();
   cards = [];
+  filter = "all";
+  openPets = new Set();
+  closedPets = new Set();
+  groupOrder = [];
+  resort = true;
+  ui.tips.open = true;
+  ui.previewsBox.open = true;
   for (const shot of shots) URL.revokeObjectURL(shot.url);
   shots = [];
   renderPreviews();
@@ -251,55 +386,76 @@ async function handleFiles(files) {
   try {
     if (!model) {
       setStatus("Loading the screenshot reader (about 24 MB the first time)…");
-      model = await import("./screenshot-model.js");
-      models = await model.loadModels();
+      try {
+        model = await import("./screenshot-model.js");
+        models = await model.loadModels();
+      } catch (error) {
+        console.warn("Screenshot reader failed to load:", error);
+        model = null;
+        models = null;
+        setStatus("Could not load the screenshot reader. Check your connection and try again.", "error");
+        return;
+      }
     }
     const used = images.slice(0, MAX_FILES);
     let found = 0;
+    // A file the browser cannot decode is reported by name; the others are still read.
+    const unreadable = [];
     for (let i = 0; i < used.length; i += 1) {
+      const name = used[i].name || `screenshot ${i + 1}`;
       setStatus(`Reading screenshot ${i + 1} of ${used.length}…`);
       // Let the status paint: reading blocks the page for a second or two.
       await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-      const { tiles, width, height } = await model.readScreenshot(used[i]);
+      let read;
+      try {
+        read = await model.readScreenshot(used[i]);
+      } catch (error) {
+        console.warn(`Could not read ${name}:`, error);
+        unreadable.push(name);
+        continue;
+      }
+      const { tiles, width, height } = read;
       found += tiles.length;
-      const shot = { url: URL.createObjectURL(used[i]), name: used[i].name || `screenshot ${i + 1}`, width, height, boxes: new Map() };
+      const shot = { url: URL.createObjectURL(used[i]), name, width, height, boxes: new Map() };
       shots.push(shot);
       for (const tile of tiles) cards.push(newCard(tile, shot));
+      resort = true;
       renderPreviews();
       render();
     }
     const skipped = images.length - used.length;
-    setStatus(
-      found
-        ? `Found ${found} ${found === 1 ? "tile" : "tiles"}.${skipped ? ` Only the first ${MAX_FILES} screenshots were read.` : ""}`
-        : "No pet tiles found. Use a screenshot of the pet panel with the tiles in view.",
-      found ? "" : "error",
-    );
-  } catch (error) {
-    console.warn("Screenshot reading failed:", error);
-    model = null;
-    models = null;
-    setStatus("Could not load the screenshot reader. Check your connection and try again.", "error");
+    if (found) ui.tips.open = false;
+    if (unreadable.length) {
+      setStatus(`Could not read ${unreadable.join(", ")}. Use a PNG, JPEG or WebP screenshot.`, "error");
+    } else {
+      setStatus(
+        found
+          ? skipped ? `Only the first ${MAX_FILES} screenshots were read.` : ""
+          : "No pets found. Use a screenshot of the pet inventory with the pets in view.",
+        found ? "" : "error",
+      );
+    }
   } finally {
     busy = false;
     ui.drop.classList.remove("is-busy");
   }
 }
 
-/** A tile starts ticked, so it is in the list, when its pet can be in the list. */
+/** A tile starts checked, so it is in the list, when its pet can be in the list. */
 function newCard(tile, shot) {
   const guess = tile.guesses[0];
-  return { id: nextId++, tile, shot, guess, open: false, checked: resolve(guess).status === "ok" };
+  // `original` is what the reader said, for Undo after a fix.
+  return { id: nextId++, tile, shot, guess, original: guess, open: false, confirmed: false, checked: resolve(guess).status === "ok" };
 }
 
 /* ------------------------------------------------------------------ */
 /* the list                                                            */
 /* ------------------------------------------------------------------ */
 
-/** The text, built by the same code as Export pets so the two read alike. */
+/** The text, built by the same code as Export pet list so the two read alike. */
 function listText() {
   const index = host.getIndex?.();
-  if (!index) return "";
+  if (!index) return { text: "", pets: 0 };
   const progress = {};
   for (const card of cards) {
     const verdict = resolve(card.guess);
@@ -317,13 +473,14 @@ function listText() {
     rarities: [],
     excludedVariants: [],
     showCategory: style.showCategory,
-    showSource: false,
-    showRarity: false,
+    showSource: style.showSource,
+    showRarity: style.showRarity,
     sheetLayout: "single",
     separator: style.separator,
     abbreviate: style.abbreviate,
   };
-  return buildExport({ index, progress, prefs, pagePets: null }).text;
+  const { text, pets } = buildExport({ index, progress, prefs, pagePets: null });
+  return { text, pets: pets ?? 0 };
 }
 
 function render() {
@@ -333,10 +490,59 @@ function render() {
 }
 
 function renderList() {
-  const text = listText();
+  const { text, pets } = listText();
   ui.textarea.value = text;
   ui.copy.disabled = !text;
   ui.download.disabled = !text;
+  const count = pets ? plural(pets, "pet", "pets") : "";
+  ui.resultCount.textContent = count;
+  ui.footCount.textContent = count;
+  ui.clear.hidden = !shots.length && !cards.length;
+  // Nothing read yet: only the drop zone and tips, in a smaller dialog.
+  ui.dialog.classList.toggle("is-empty", !shots.length && !cards.length);
+  fitList();
+  renderSummary();
+}
+
+/** The list box is as tall as the list, up to the room there is; empty, it keeps a few lines. */
+function fitList() {
+  const area = ui.textarea;
+  area.style.height = "auto";
+  const border = area.offsetHeight - area.clientHeight;
+  area.style.height = `${area.scrollHeight + border}px`;
+}
+
+/** A card the reader is not sure about and nobody has confirmed. */
+function isUnsure(card) {
+  return !card.confirmed && card.guess.p < SURE && resolve(card.guess).status === "ok";
+}
+
+function plural(n, one, many) {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
+}
+
+/** How many were found, how many are out, how many need a look. */
+function renderSummary() {
+  const leftOut = cards.filter((c) => resolve(c.guess).status !== "ok").length;
+  const check = cards.filter(isUnsure).length;
+  const parts = [`${cards.length.toLocaleString()} found`];
+  if (leftOut) parts.push(`${leftOut.toLocaleString()} not in the index`);
+  if (check) parts.push(`${check.toLocaleString()} to check`);
+  ui.summary.textContent = parts.join(" · ");
+  ui.filterCheck.textContent = `Needs checking (${check})`;
+  // Nothing to check: the filter would show an empty list, so it is off.
+  ui.filterCheck.disabled = check === 0;
+  if (!check && filter === "check") filter = "all";
+}
+
+function setFilter(next) {
+  filter = next;
+  keepScroll(renderCards);
+}
+
+function selectEvery(on) {
+  for (const card of cards) card.checked = on && resolve(card.guess).status === "ok";
+  render();
 }
 
 async function copyList() {
@@ -344,14 +550,14 @@ async function copyList() {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    ui.copy.textContent = "Copied";
+    ui.copyLabel.textContent = "Copied";
   } catch {
     // The Clipboard API needs a secure context; selecting the text is the fallback.
     ui.textarea.select();
-    ui.copy.textContent = "Press Ctrl+C";
+    ui.copyLabel.textContent = "Press Ctrl+C";
   }
   setTimeout(() => {
-    ui.copy.textContent = "Copy to clipboard";
+    ui.copyLabel.textContent = "Copy to clipboard";
   }, 1800);
 }
 
@@ -378,7 +584,10 @@ function downloadList() {
 
 /** Each uploaded screenshot with a box over every tile that was found. */
 function renderPreviews() {
-  ui.previews.hidden = shots.length === 0;
+  ui.previewsBox.hidden = shots.length === 0;
+  ui.previewsTitle.textContent = `${plural(shots.length, "screenshot", "screenshots")}`;
+  ui.drop.classList.toggle("is-compact", shots.length > 0);
+  ui.dropText.replaceChildren(...dropContent(shots.length > 0));
   ui.previews.replaceChildren(
     ...shots.map((shot) => {
       const frame = el("figure", "shot-preview");
@@ -400,11 +609,11 @@ function renderPreviews() {
       picture.append(image, layer);
       const drop = el("button", "shot-remove-shot", "×");
       drop.type = "button";
-      drop.title = "Remove this screenshot and its tiles";
+      drop.title = "Remove this screenshot and its matches";
       drop.setAttribute("aria-label", `Remove screenshot ${shot.name}`);
       drop.addEventListener("click", () => removeShot(shot));
       picture.append(drop);
-      frame.append(picture, el("figcaption", null, `${shot.name} - ${cards.filter((c) => c.shot === shot).length} tiles`));
+      frame.append(picture, el("figcaption", null, `${shot.name} - ${cards.filter((c) => c.shot === shot).length} found`));
       return frame;
     }),
   );
@@ -415,11 +624,10 @@ function removeShot(shot) {
   cards = cards.filter((card) => card.shot !== shot);
   shots = shots.filter((other) => other !== shot);
   URL.revokeObjectURL(shot.url);
+  resort = true;
   renderPreviews();
   render();
-  if (!shots.length) return setStatus("");
-  const tiles = cards.length;
-  setStatus(`${tiles} ${tiles === 1 ? "tile" : "tiles"} from ${shots.length} ${shots.length === 1 ? "screenshot" : "screenshots"}.`);
+  setStatus("");
 }
 
 /** A box matches its card: dimmed when the tile is not in the list. */
@@ -433,124 +641,436 @@ function highlightBox(card, on) {
   card.shot?.boxes.get(card.id)?.classList.toggle("is-active", on);
 }
 
-function renderCards() {
-  ui.list.replaceChildren(...cards.map(renderCard));
-  ui.matchesTitle.hidden = ui.matchesHelp.hidden = cards.length === 0;
-  ui.matchesTitle.textContent = `Matches (${cards.length})`;
+/** The pets in the list, one entry per pet, with the tiles read as it. */
+function petGroups(list) {
+  const groups = new Map();
+  for (const card of list) {
+    const { slug } = resolve(card.guess);
+    let group = groups.get(slug);
+    if (!group) groups.set(slug, (group = { slug, name: card.guess.name, cards: [] }));
+    group.cards.push(card);
+  }
+  return [...groups.values()];
 }
 
-function renderCard(card) {
+function isPetOpen(group) {
+  if (filter === "check" || group.cards.some((c) => c.open)) return true;
+  if (openPets.has(group.slug)) return true;
+  return group.cards.some(isUnsure) && !closedPets.has(group.slug);
+}
+
+function togglePet(group) {
+  const open = isPetOpen(group);
+  if (open) {
+    openPets.delete(group.slug);
+    closedPets.add(group.slug);
+  } else {
+    closedPets.delete(group.slug);
+    openPets.add(group.slug);
+  }
+  keepScroll(renderCards);
+}
+
+/** Re-render without the matches jumping. */
+function keepScroll(fn) {
+  const box = scroller();
+  const at = box.scrollTop;
+  fn();
+  box.scrollTop = at;
+}
+
+function renderCards() {
+  const inIndex = cards.filter((c) => resolve(c.guess).status === "ok");
+  const notIn = cards.filter((c) => resolve(c.guess).status !== "ok");
+  // Pets with a tile to check come first; otherwise the order they were read in.
+  // That order is only worked out again when screenshots come or go, so fixing a
+  // tile never moves a pet out from under the pointer.
+  const groups = petGroups(inIndex);
+  if (resort) {
+    const pending = (group) => (group.cards.some(isUnsure) ? 0 : 1);
+    groupOrder = [...groups].sort((a, b) => pending(a) - pending(b)).map((g) => g.slug);
+    resort = false;
+  }
+  for (const group of groups) if (!groupOrder.includes(group.slug)) groupOrder.push(group.slug);
+  const bySlug = new Map(groups.map((g) => [g.slug, g]));
+  const shown = groupOrder.map((slug) => bySlug.get(slug)).filter(Boolean);
+  const visible = filter === "check" ? shown.filter((g) => g.cards.some(isUnsure)) : shown;
+
+  ui.list.replaceChildren(...visible.map(renderPet));
+  ui.leftOut.hidden = notIn.length === 0;
+  ui.leftOutTitle.textContent = `Not in the index (${notIn.length})`;
+  ui.leftOutList.replaceChildren(...leftOutGroups(notIn).map(renderLeftOutPet));
+
+  ui.filterAll.classList.toggle("is-active", filter === "all");
+  ui.filterCheck.classList.toggle("is-active", filter === "check");
+  ui.filterAll.setAttribute("aria-pressed", String(filter === "all"));
+  ui.filterCheck.setAttribute("aria-pressed", String(filter === "check"));
+  renderSummary();
+}
+
+/**
+ * One row per pet: its picture and name, a chip per variant read (with how many
+ * tiles), and its tiles underneath when opened. A chip puts that variant in the
+ * list or takes it out.
+ */
+function renderPet(group) {
+  const index = host.getIndex?.();
+  const order = index?.variants.map((v) => v.id) ?? [];
+  const byVariant = new Map();
+  for (const card of group.cards) {
+    const { variant } = resolve(card.guess);
+    if (!byVariant.has(variant)) byVariant.set(variant, []);
+    byVariant.get(variant).push(card);
+  }
+  const variants = [...byVariant.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const open = isPetOpen(group);
+  const unsure = group.cards.filter(isUnsure).length;
+
+  const row = el("div", "shot-pet");
+  if (unsure) row.classList.add("is-unsure");
+  if (open) row.classList.add("is-open");
+
+  const first = byVariant.get(variants[0])[0];
+  const picture = el("img", "shot-pet-icon");
+  picture.alt = "";
+  if (first.guess.icon) picture.src = first.guess.icon;
+
+  const main = el("div", "shot-pet-main");
+  const title = el("div", "shot-pet-title");
+  title.append(el("span", "shot-name", group.name));
+  // A count only when there is more than one tile to count.
+  if (group.cards.length > 1) title.append(el("span", "shot-pet-count", `${group.cards.length.toLocaleString()} found`));
+  // Open, the tiles' own check and Change buttons already say which need a
+  // look; closed, the count says so.
+  if (unsure && !open) title.append(el("span", "shot-unsure", `${unsure} not sure`));
+  const edited = group.cards.filter(isEdited).length;
+  if (edited) title.append(el("span", "shot-edited", `${edited} fixed`));
+  const chips = el("div", "shot-chips");
+  for (const variant of variants) {
+    const tiles = byVariant.get(variant);
+    const on = tiles.some((c) => c.checked);
+    const chip = el("button", `shot-chip v-${variant}`);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(on));
+    chip.title = on ? "In the list. Click to leave it out." : "Left out. Click to add it to the list.";
+    // A check on a variant that is in the list, so the pill reads as a toggle.
+    if (on) chip.append(icon("check", 12));
+    chip.append(el("span", null, variantLabel(variant)));
+    if (tiles.length > 1) chip.append(el("span", "shot-chip-count", String(tiles.length)));
+    chip.addEventListener("click", () => {
+      for (const card of tiles) card.checked = !on;
+      renderList();
+      for (const card of tiles) syncBox(card);
+      keepScroll(renderCards);
+    });
+    chips.append(chip);
+  }
+  main.append(title, chips);
+
+  const toggle = el("button", "shot-pet-toggle");
+  toggle.type = "button";
+  toggle.append(icon("chevron-down", 18));
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", `${open ? "Hide" : "Show"} the matches read as ${group.name}`);
+  toggle.addEventListener("click", () => togglePet(group));
+
+  const top = el("div", "shot-pet-top");
+  top.append(picture, main, toggle);
+  // The whole row opens and closes, not only the arrow; the chips keep their own click.
+  top.addEventListener("click", (event) => {
+    if (event.target.closest("button")) return;
+    togglePet(group);
+  });
+  row.append(top);
+
+  if (open) {
+    const tiles = el("div", "shot-tiles");
+    const sorted = [...group.cards].sort((a, b) => (isUnsure(b) ? 1 : 0) - (isUnsure(a) ? 1 : 0));
+    tiles.append(...sorted.map((card) => renderTile(card)));
+    row.append(tiles);
+  }
+  for (const [type, on] of [["mouseenter", true], ["mouseleave", false]]) {
+    top.addEventListener(type, () => group.cards.forEach((card) => highlightBox(card, on)));
+  }
+  return row;
+}
+
+/**
+ * The pets not in the index, one entry per pet like the list above. Keyed apart
+ * from the list's slugs so opening one never opens a pet in the list.
+ */
+function leftOutGroups(list) {
+  const groups = new Map();
+  for (const card of list) {
+    const slug = card.guess.key.replace(/^ignored:/, "").split("|")[0];
+    const key = `left:${slug}`;
+    let group = groups.get(key);
+    if (!group) groups.set(key, (group = { slug: key, name: card.guess.name.replace(/ \(ignored\)$/, ""), cards: [] }));
+    group.cards.push(card);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * A pet not in the index: its first tile's crop (these pets have no picture of
+ * their own), its name and tile count, and its tiles underneath when opened.
+ */
+function renderLeftOutPet(group) {
+  const open = isPetOpen(group);
+  const unsure = group.cards.filter(isUnsure).length;
+  const row = el("div", "shot-pet is-left-out");
+  if (unsure) row.classList.add("is-unsure");
+  if (open) row.classList.add("is-open");
+
+  const source = group.cards[0].tile.crop;
+  const picture = el("canvas", "shot-pet-icon");
+  picture.width = source.width;
+  picture.height = source.height;
+  picture.getContext("2d").drawImage(source, 0, 0);
+  picture.setAttribute("aria-hidden", "true");
+
+  const main = el("div", "shot-pet-main");
+  const title = el("div", "shot-pet-title");
+  title.append(el("span", "shot-name", group.name));
+  if (group.cards.length > 1) title.append(el("span", "shot-pet-count", `${group.cards.length.toLocaleString()} found`));
+  if (unsure && !open) title.append(el("span", "shot-unsure", `${unsure} not sure`));
+  const edited = group.cards.filter(isEdited).length;
+  if (edited) title.append(el("span", "shot-edited", `${edited} fixed`));
+  main.append(title);
+
+  const toggle = el("button", "shot-pet-toggle");
+  toggle.type = "button";
+  toggle.append(icon("chevron-down", 18));
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", `${open ? "Hide" : "Show"} the matches read as ${group.name}`);
+  toggle.addEventListener("click", () => togglePet(group));
+
+  const top = el("div", "shot-pet-top");
+  top.append(picture, main, toggle);
+  top.addEventListener("click", (event) => {
+    if (event.target.closest("button")) return;
+    togglePet(group);
+  });
+  row.append(top);
+
+  if (open) {
+    const tiles = el("div", "shot-tiles");
+    const sorted = [...group.cards].sort((a, b) => (isUnsure(b) ? 1 : 0) - (isUnsure(a) ? 1 : 0));
+    tiles.append(...sorted.map((card) => renderTile(card)));
+    row.append(tiles);
+  }
+  for (const [type, on] of [["mouseenter", true], ["mouseleave", false]]) {
+    top.addEventListener(type, () => group.cards.forEach((card) => highlightBox(card, on)));
+  }
+  return row;
+}
+
+/** "Igor Turkey (Toxic)", or the bare name for a pet the tracker leaves out. */
+function describe(guess) {
+  if (guess.key.startsWith("ignored:")) return guess.name.replace(/ \(ignored\)$/, "");
+  return guess.variant ? `${guess.name} (${variantLabel(guess.variant)})` : guess.name;
+}
+
+/** A tile changed by hand to something other than what the reader said. */
+function isEdited(card) {
+  return card.confirmed && card.guess.key !== card.original.key;
+}
+
+/**
+ * One tile: the crop from the screenshot, an arrow, and the picture it was
+ * matched to. Clicking it opens the picker; a tile the reader is not sure about
+ * also shows a Change button, so it stands out. A tile not in the index shows
+ * only its crop: it has no picture to match against, and its pet's row names it.
+ */
+function renderTile(card) {
   const verdict = resolve(card.guess);
-  const row = el("div", "shot-card");
-  if (card.guess.p < SURE) row.classList.add("is-unsure");
+  const row = el("div", "shot-tile");
+  row.dataset.card = String(card.id);
+  const unsure = isUnsure(card);
+  if (unsure) row.classList.add("is-unsure");
+  if (verdict.status !== "ok") row.classList.add("is-left-out");
+  if (verdict.status === "ok" && !card.checked) row.classList.add("is-off");
+
+  const hit = el("button", "shot-tile-hit");
+  hit.type = "button";
+  hit.setAttribute("aria-expanded", String(card.open));
+  const ignored = verdict.status === "ignored";
+  const name = ignored ? card.guess.name.replace(/ \(ignored\)$/, "") : card.guess.name;
+  const variant = card.guess.variant && !ignored ? variantLabel(card.guess.variant) : "";
+  hit.setAttribute("aria-label", `Change this match: ${name}${variant ? `, ${variant}` : ""}`);
 
   const crop = card.tile.crop;
   crop.className = "shot-crop";
   crop.setAttribute("aria-hidden", "true");
-  const pair = el("div", "shot-pair");
+  const pair = el("span", "shot-pair");
   pair.append(crop);
-  if (card.guess.icon) {
-    const icon = el("img", "shot-icon");
-    icon.src = card.guess.icon;
-    icon.alt = `${card.guess.name}, ${variantLabel(card.guess.variant)}`;
-    icon.title = "The pet this was matched to";
-    pair.append(icon);
+  // A pet not in the index has no picture of its own to show the crop against.
+  if (verdict.status === "ok" || card.guess.icon) {
+    pair.append(icon("arrow-right", 14));
+    const matched = el(card.guess.icon ? "img" : "span", "shot-icon");
+    if (card.guess.icon) {
+      matched.src = card.guess.icon;
+      matched.alt = "";
+    }
+    pair.append(matched);
   }
 
-  const main = el("div", "shot-main");
-  const title = el("div", "shot-title");
-  const ignored = verdict.status === "ignored";
-  title.append(el("span", "shot-name", ignored ? card.guess.name.replace(/ \(ignored\)$/, "") : card.guess.name));
-  if (!ignored) title.append(el("span", `shot-variant v-${card.guess.variant}`, variantLabel(card.guess.variant)));
-  main.append(title);
-  // Pets the tracker has no box for are shown so a wrong match is still visible,
-  // but they never reach the list.
-  if (verdict.status !== "ok") {
-    row.classList.add("is-left-out");
-    main.append(el("span", "shot-left-out", "Not in the index, so it is not in the list."));
-  }
-  if (card.guess.p < SURE) main.append(el("span", "shot-unsure", "Not sure - compare the two pictures"));
-
-  const change = el("button", "linkish shot-change-button");
-  change.type = "button";
-  change.textContent = card.open ? "Done" : "Change";
-  change.setAttribute("aria-expanded", String(card.open));
-  change.addEventListener("click", (event) => {
-    event.stopPropagation(); // the card is rebuilt below, so the dialog could not tell it was inside
-    const opening = !card.open;
-    // One picker at a time, and it floats over the grid so nothing below it moves.
-    for (const other of cards) other.open = false;
-    card.open = opening;
-    const box = scroller();
-    const at = box.scrollTop;
-    renderCards();
-    box.scrollTop = at;
-    if (opening) showPicker(card);
+  const text = el("span", "shot-tile-text");
+  const meta = el("span", "shot-meta");
+  if (variant) meta.append(el("span", `shot-variant v-${card.guess.variant}`, variant));
+  const edited = isEdited(card);
+  if (edited) meta.append(el("span", "shot-edited", `Fixed, was ${describe(card.original)}`));
+  if (shots.length > 1) meta.append(el("span", "shot-from", card.shot.name));
+  text.append(meta);
+  hit.append(pair, text);
+  hit.addEventListener("click", (event) => {
+    event.stopPropagation(); // the tile is rebuilt below, so the dialog could not tell it was inside
+    togglePicker(card);
   });
-  main.append(change);
+  row.append(hit);
+
+  // The buttons stay together at the end of the row, so they never split
+  // across two lines.
+  const actions = el("span", "shot-tile-actions");
+  // Not sure but right: one click says so, without going through the picker.
+  // In a narrow card it shows only its check (see the CSS).
+  if (unsure && !card.open) {
+    const confirm = el("button", "btn btn-sm shot-change-button shot-confirm-button");
+    confirm.type = "button";
+    iconLabel(confirm, "check", "Looks right");
+    confirm.title = "Looks right";
+    confirm.setAttribute("aria-label", `Looks right: this match is ${describe(card.guess)}`);
+    confirm.addEventListener("click", (event) => {
+      event.stopPropagation();
+      confirmTile(card);
+    });
+    actions.append(confirm);
+  }
+  if (unsure || card.open) {
+    const change = el("button", "btn btn-sm shot-change-button", card.open ? "Done" : "Change");
+    change.type = "button";
+    change.setAttribute("aria-expanded", String(card.open));
+    change.addEventListener("click", (event) => {
+      event.stopPropagation();
+      togglePicker(card);
+    });
+    actions.append(change);
+  } else if (edited) {
+    const undo = el("button", "btn btn-sm btn-quiet shot-change-button", "Undo");
+    undo.type = "button";
+    undo.setAttribute("aria-label", `Undo: set this match back to ${card.original.name}`);
+    undo.addEventListener("click", (event) => {
+      event.stopPropagation();
+      undoFix(card);
+    });
+    actions.append(undo);
+  }
+  if (actions.childElementCount) row.append(actions);
   if (card.open) {
     row.classList.add("is-open");
     row.append(renderChange(card));
   }
 
-  // Ticked tiles are in the list. A pet that is not in the index cannot be.
-  const pick = el("input", "shot-check");
-  pick.type = "checkbox";
-  pick.checked = card.checked && verdict.status === "ok";
-  pick.disabled = verdict.status !== "ok";
-  pick.setAttribute("aria-label", `Include ${card.guess.name} in the list`);
-  pick.addEventListener("change", () => {
-    card.checked = pick.checked;
-    renderList();
-    syncBox(card);
-  });
   row.addEventListener("mouseenter", () => highlightBox(card, true));
   row.addEventListener("mouseleave", () => highlightBox(card, false));
   row.addEventListener("focusin", () => highlightBox(card, true));
   row.addEventListener("focusout", () => highlightBox(card, false));
-
-  row.append(pick, pair, main);
   return row;
 }
 
-/** Other likely pets for this tile, plus a name search for when it is not among them. */
+/** One picker at a time; it floats over the list so nothing below it moves. */
+function togglePicker(card) {
+  const opening = !card.open;
+  for (const other of cards) other.open = false;
+  card.open = opening;
+  keepScroll(renderCards);
+  if (opening) showPicker(card);
+}
+
+/** What the tile could be: the reader's close matches until something is typed, then the best name matches. */
 function renderChange(card) {
   const panel = el("div", "shot-change");
 
-  const alternatives = el("div", "shot-alts");
-  const options = card.tile.guesses.filter((option) => !option.key.startsWith("ignored:"));
-  for (const option of options.slice(0, MAX_ALTERNATIVES)) alternatives.append(optionButton(card, option));
-  panel.append(alternatives);
-
   const search = el("input", "shot-search");
   search.type = "search";
-  search.placeholder = "Or search by name";
+  search.placeholder = "Search by name";
   search.setAttribute("aria-label", "Search for the right pet");
   search.autocomplete = "off";
   search.spellcheck = false;
-  const results = el("div", "shot-alts");
+
+  const list = el("div", "shot-alts");
+  const suggestions = card.tile.guesses.filter((option) => !option.key.startsWith("ignored:")).slice(0, MAX_RESULTS);
+  let active = 0;
+
+  const show = (options) => {
+    list.replaceChildren(...options.map((option) => optionButton(card, option)));
+    if (!options.length) list.append(el("span", "text-muted text-[13px]", "No pet by that name in the tracker."));
+    active = 0;
+    mark();
+  };
+  const mark = () => {
+    [...list.querySelectorAll(".shot-alt")].forEach((row, i) => {
+      row.classList.toggle("is-active", i === active);
+      if (i === active) row.scrollIntoView({ block: "nearest" });
+    });
+  };
+  const rows = () => [...list.querySelectorAll(".shot-alt")];
+
   search.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
-    results.replaceChildren();
-    if (query.length < 2) return;
-    const matches = models.pets
-      .filter((pet) => !pet.key.startsWith("ignored:") && pet.name.toLowerCase().includes(query))
-      .slice(0, MAX_SEARCH_RESULTS);
-    for (const pet of matches) results.append(optionButton(card, { ...pet, p: 1 }));
-    if (!matches.length) results.append(el("span", "text-muted text-[13px]", "No pet by that name."));
+    show(query.length < 1 ? suggestions : searchPets(query, card.tile.sims));
   });
-  panel.append(search, results);
+  search.addEventListener("keydown", (event) => {
+    const count = rows().length;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (count) active = (active + (event.key === "ArrowDown" ? 1 : -1) + count) % count;
+      mark();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      rows()[active]?.click();
+    }
+  });
+
+  panel.append(search, list);
+  show(suggestions);
   return panel;
 }
 
-/** What scrolls the matches: the left pane when it has its own scroll, else the dialog. */
+/**
+ * Pets whose name has the typed text in it, the ones that look most like this
+ * tile first: "ca" on a cat tile gives the cats before Cave Bat. A name typed in
+ * full still comes first. `sims` is how close the tile is to every pet, in the
+ * model's pet order; without it, a name that starts with the text ranks first.
+ */
+function searchPets(query, sims) {
+  const scored = [];
+  models.pets.forEach((pet, j) => {
+    const name = pet.name.replace(/ \(ignored\)$/, "").toLowerCase();
+    const at = name.indexOf(query);
+    if (at < 0) return;
+    let rank = name === query ? 0 : sims ? 1 : at === 0 ? 1 : name[at - 1] === " " ? 2 : 3;
+    // Pets the tracker leaves out go after the rest: their fingerprints are
+    // averages that sit close to almost every tile, so they would crowd the
+    // top by look alone (see IGNORED_MARGIN in screenshot-model.js).
+    if (rank > 0 && pet.key.startsWith("ignored:")) rank += 10;
+    scored.push({ pet: { ...pet, p: 1 }, rank, look: sims ? sims[j] : 0 });
+  });
+  // A stable sort, so pets alike in both keep the model's order (tiers together).
+  return scored
+    .sort((a, b) => a.rank - b.rank || b.look - a.look)
+    .slice(0, MAX_RESULTS)
+    .map((entry) => entry.pet);
+}
+
+/** What scrolls the matches: their own box when it has a scroll, else the dialog. */
 function scroller() {
-  return getComputedStyle(ui.left).overflowY === "auto" ? ui.left : ui.dialog;
+  return getComputedStyle(ui.matchesScroll).overflowY === "auto" ? ui.matchesScroll : ui.dialog;
 }
 
 /** Keeps the floating picker inside the dialog, and in view. */
 function showPicker(card) {
-  const row = [...ui.list.children].find((r) => r.classList.contains("is-open"));
+  const row = ui.dialog.querySelector(".shot-tile.is-open");
   const panel = row?.querySelector(".shot-change");
   if (!panel) return;
   // Never scroll the page for it: open sideways or upward where the room is instead.
@@ -565,29 +1085,83 @@ function showPicker(card) {
 function closePicker() {
   if (!cards.some((c) => c.open)) return;
   for (const c of cards) c.open = false;
-  const box = scroller();
-  const at = box.scrollTop;
-  renderCards();
-  box.scrollTop = at;
+  keepScroll(renderCards);
+}
+
+/**
+ * Sets what the tile is, and closes the picker. The pet it now belongs to goes
+ * right after the one it came from and opens, so the fixed tile (with its Undo)
+ * is still under the pointer.
+ */
+function choose(card, option) {
+  const from = resolve(card.guess).slug;
+  card.guess = option;
+  card.confirmed = true;
+  const to = resolve(option);
+  card.checked = to.status === "ok";
+  card.open = false;
+  hideConfirm();
+  if (to.status === "ok") {
+    if (!groupOrder.includes(to.slug)) {
+      const at = groupOrder.indexOf(from);
+      groupOrder.splice(at < 0 ? groupOrder.length : at + 1, 0, to.slug);
+    }
+    if (to.slug !== from) {
+      closedPets.delete(to.slug);
+      openPets.add(to.slug);
+    }
+  }
+  keepScroll(render);
+  showTile(card);
+}
+
+/** Scrolls the matches just enough to bring a tile into view. */
+function showTile(card) {
+  ui.matchesScroll.querySelector(`[data-card="${card.id}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+/** The reader's guess is right: no longer "Not sure", and nothing moves. */
+function confirmTile(card) {
+  card.confirmed = true;
+  keepScroll(render);
+}
+
+/** Back to what the reader said. */
+function undoFix(card) {
+  card.guess = card.original;
+  card.confirmed = false;
+  const back = resolve(card.guess);
+  card.checked = back.status === "ok";
+  if (back.status === "ok") {
+    closedPets.delete(back.slug);
+    openPets.add(back.slug);
+  }
+  hideConfirm();
+  keepScroll(render);
+  showTile(card);
 }
 
 function optionButton(card, option) {
   const button = el("button", "shot-alt");
   button.type = "button";
+  // A pet without a picture keeps its place in the row.
   if (option.icon) {
     const icon = el("img");
     icon.src = option.icon;
     icon.alt = "";
     icon.loading = "lazy";
     button.append(icon);
+  } else {
+    button.append(el("span", "shot-alt-noicon"));
   }
-  button.append(el("span", null, option.name), el("span", `shot-variant v-${option.variant}`, variantLabel(option.variant)));
-  button.addEventListener("click", () => {
-    card.guess = option;
-    card.checked = resolve(option).status === "ok";
-    card.open = false;
-    render();
-  });
+  const left = option.key.startsWith("ignored:");
+  button.append(
+    el("span", "shot-alt-name", left ? option.name.replace(/ \(ignored\)$/, "") : option.name),
+    left
+      ? el("span", "shot-left-label", "Not in the index")
+      : el("span", `shot-variant v-${option.variant}`, variantLabel(option.variant)),
+  );
+  button.addEventListener("click", () => choose(card, option));
   return button;
 }
 
@@ -595,17 +1169,11 @@ function optionButton(card, option) {
 /* mounting                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Show Export pets' current list options. */
-function syncListStyle() {
-  const style = getListStyle();
-  ui.category.checked = style.showCategory;
-  ui.abbreviate.checked = style.abbreviate;
-  ui.separator.setOptions(SEPARATORS.map((o) => ({ value: o.id, label: o.label })), style.separator);
-}
-
 export function openScreenshotImport() {
   if (!ui) ui = buildDialog();
-  syncListStyle();
+  // Export pet list may have changed the shared Show toggles since.
+  const style = getListStyle();
+  for (const [key, box] of ui.shows) box.checked = Boolean(style[key]);
   reset();
   showDialog(ui.dialog);
 }

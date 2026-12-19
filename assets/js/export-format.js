@@ -21,19 +21,21 @@ export const SEPARATORS = [
  * better than deriving codes from the label (e.g. Golden and Galaxy both
  * start with G).
  */
-const ABBREVIATIONS = { normal: "N", golden: "G", toxic: "T", galaxy: "Gal" };
+export const ABBREVIATIONS = { normal: "N", golden: "G", toxic: "T", galaxy: "Gal" };
 
 /**
- * What a spreadsheet cell holds. A caught variant gets a tick; a missing one is
- * left blank, so the sheet reads as a filled-in checklist; and a variant the pet
- * does not have gets a dash, so "no such variant" is not mistaken for "not caught
- * yet".
+ * What a spreadsheet cell holds. An indexed variant gets a tick; a missing one is
+ * left blank; and a tier the pet does not have gets a dash, so "no such tier" is
+ * not mistaken for "not indexed yet".
  */
 const CAUGHT_MARK = "✓";
 const NOT_AVAILABLE = "-";
 
 /** A pet with no usable source ("-" is the data's placeholder for none). */
 const hasSource = (pet) => Boolean(pet.source) && pet.source !== "-";
+
+/** Every source of the pet, main first, joined for one cell or one label. */
+const sourcesText = (pet) => pet.sources.filter((s) => s !== "-").join(" / ");
 
 /**
  * `[{ id, label, pets }]`, one per category with pets left, in the index's order.
@@ -59,7 +61,7 @@ function scopedGroups({ index, prefs, pagePets }) {
       id: c.id,
       label: c.label,
       pets: c.pets.filter(
-        (p) => (!sources.size || sources.has(p.source)) && (!rarities.size || rarities.has(p.rarity ?? "")),
+        (p) => (!sources.size || p.sources.some((s) => sources.has(s))) && (!rarities.size || rarities.has(p.rarity ?? "")),
       ),
     }))
     .filter((g) => g.pets.length);
@@ -140,7 +142,7 @@ export function tsvToCsv(text) {
 function petLabel(pet, prefs) {
   const bits = [];
   if (prefs.showRarity && pet.rarity) bits.push(pet.rarity);
-  if (prefs.showSource && hasSource(pet)) bits.push(pet.source);
+  if (prefs.showSource && hasSource(pet)) bits.push(sourcesText(pet));
   return bits.length ? `${pet.name} (${bits.join(", ")})` : pet.name;
 }
 
@@ -194,7 +196,7 @@ function sheetRows(entries, { index, progress, prefs }, { category }) {
     rows.push([
       ...(category ? [worldOf.get(pet.categoryId)] : []),
       pet.name,
-      ...(prefs.showSource ? [hasSource(pet) ? pet.source : ""] : []),
+      ...(prefs.showSource ? [hasSource(pet) ? sourcesText(pet) : ""] : []),
       ...(prefs.showRarity ? [pet.rarity ?? ""] : []),
       ...columns.map((v) => {
         if (!pet.variants.includes(v.id)) return NOT_AVAILABLE;

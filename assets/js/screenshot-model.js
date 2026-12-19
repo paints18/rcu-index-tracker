@@ -1,5 +1,5 @@
 /**
- * Read a screenshot of the in-game pet panel: find each pet tile, then work out
+ * Read a screenshot of the in-game pet inventory: find each pet tile, then work out
  * which pet and variant it shows.
  *
  * Two small neural networks do this, both run in the browser with ONNX Runtime
@@ -150,13 +150,16 @@ async function findTiles(models, bitmap) {
   return kept;
 }
 
-/** Best `TOP` fingerprints for each embedding, with a calibrated probability. */
+/**
+ * Best `TOP` fingerprints for each embedding, with a calibrated probability, and
+ * the similarity to every pet (for ranking a name search by look).
+ */
 function nearest(models, embeddings, count) {
   const { prints, dim, pets, scale } = models;
   const total = pets.length;
   const result = [];
   for (let i = 0; i < count; i += 1) {
-    const sims = new Float32Array(total);
+    const sims = new Float32Array(total); // indexed like `pets`
     let best = -Infinity;
     for (let j = 0; j < total; j += 1) {
       let dot = 0;
@@ -177,14 +180,14 @@ function nearest(models, embeddings, count) {
         order.unshift(real);
       }
     }
-    result.push(order.map((j) => ({ ...pets[j], p: Math.exp(scale * (sims[j] - best)) / sum })));
+    result.push({ guesses: order.map((j) => ({ ...pets[j], p: Math.exp(scale * (sims[j] - best)) / sum })), sims });
   }
   return result;
 }
 
 /**
  * @param {Blob} file An image file.
- * @returns {Promise<{width: number, height: number, tiles: Array<{box: number[], crop: HTMLCanvasElement, guesses: Array}>}>}
+ * @returns {Promise<{width: number, height: number, tiles: Array<{box: number[], crop: HTMLCanvasElement, guesses: Array, sims: Float32Array}>}>}
  *   Tiles come in reading order (rows top to bottom, then left to right).
  *   Each guess is `{key, name, variant, icon, p}`; `key` is `"slug|variant"`, or
  *   `"ignored:slug|variant"` for a pet the tracker leaves out.
@@ -209,15 +212,15 @@ export async function readScreenshot(file) {
       return view;
     });
 
-    let guesses = [];
+    let read = [];
     if (boxes.length) {
       const { emb } = await models.embedder.run({
         tiles: new models.ort.Tensor("float32", batch, [boxes.length, 3, TILE_PX, TILE_PX]),
       });
-      guesses = nearest(models, emb.data, boxes.length);
+      read = nearest(models, emb.data, boxes.length);
     }
 
-    const tiles = boxes.map((box, i) => ({ box: box.slice(1), crop: crops[i], guesses: guesses[i] }));
+    const tiles = boxes.map((box, i) => ({ box: box.slice(1), crop: crops[i], ...read[i] }));
     // Reading order. Tiles in a row differ by a few pixels in y, so rows are
     // grouped by half a tile before sorting across.
     tiles.sort((a, b) => {
