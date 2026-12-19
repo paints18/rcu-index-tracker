@@ -1,3 +1,15 @@
 name = "rcu-index-proxy"
 main = "index.js"
 compatibility_date = "2026-09-01"
+
+# Shared copy of the leaderboard (see the /leaderboard route in index.js).
+[[kv_namespaces]]
+binding = "BOARD"
+id = "99506e69614d4f72a33547ad16f47014"
+
+# The leaderboard is refreshed only here, never by a visit (*/10). The exist
+# counts (normal and shiny) are swept once a day: every 4 minutes a run checks
+# the next few dozen counters (see index.js). EXIST_CRON in index.js must match
+# the second entry exactly.
+[triggers]
+crons = ["*/10 * * * *", "*/4 * * * *"]
