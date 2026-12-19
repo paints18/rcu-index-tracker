@@ -55,7 +55,9 @@ document.addEventListener("click", (event) => {
     event.clientX <= rect.right &&
     event.clientY >= rect.top &&
     event.clientY <= rect.bottom;
-  if (!inside) dialog.close();
+  // Sent as a cancelable "cancel" first, like Escape, so a dialog with work to
+  // lose can ask before it goes.
+  if (!inside && dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
 });
 
 /** Attributes already wired, so a second mount on the same page is a no-op. */

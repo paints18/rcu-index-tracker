@@ -303,8 +303,6 @@
   --tint-amt: 6%;
 }
 
-:root[data-density="compact"] { --row-py: 3px; }
-
 @theme inline {
   --color-bg: var(--c-bg);
   --color-raised: var(--c-raised);
@@ -421,7 +419,6 @@
   /* ---------- layout primitives ---------- */
 
   .wrap { @apply max-w-[1180px] mx-auto px-4; }
-  .prose-col { @apply max-w-[820px]; }
 
   .card { @apply bg-raised border border-edge rounded-[10px] p-4; }
 
@@ -456,6 +453,9 @@
     padding-left: var(--select-pad-x);
     padding-right: var(--select-pad-right);
   }
+  /* The small menu beside the Grid and List buttons: their height and type. */
+  .select-wrap.compact > .select-btn { @apply py-1 text-[13px]; }
+  .select-wrap.compact > .select-sizer { @apply text-[13px]; }
   .select-btn:disabled { @apply opacity-50 cursor-not-allowed; }
   .select-btn:focus-visible { @apply outline-2 outline-accent outline-offset-1; }
 
@@ -538,6 +538,10 @@
      actually cannot be undone. */
   .btn-danger-solid { @apply bg-danger border-danger text-on-danger hover:brightness-110; }
   .btn-sm { @apply px-2.5 py-1 text-[13px]; }
+  /* The Sort by direction button: an arrow that turns over while the order is descending. */
+  .sort-dir { @apply self-stretch inline-grid; }
+  .sort-dir > span { grid-area: 1 / 1; }
+  .sort-dir:not(.is-desc) > [data-dir="desc"], .sort-dir.is-desc > [data-dir="asc"] { @apply invisible; }
 
   .linkish {
     @apply bg-transparent border-0 p-0 font-[inherit] text-accent underline cursor-pointer;
@@ -554,10 +558,12 @@
      component class. Fixed height is the point: it is what makes the header
      identical on every page, and keeps --header-h stable. */
   .site-header-inner {
-    @apply max-w-[1180px] mx-auto px-4 flex items-center gap-4 h-14;
+    @apply max-w-[1180px] mx-auto px-4 flex items-center gap-4 h-14 max-[420px]:gap-2 max-[380px]:px-3;
   }
 
-  .brand { @apply font-semibold text-[17px] tracking-tight no-underline text-ink truncate; }
+  /* On a phone the nav's padding and the logo's size give way, so the name
+     still fits whole down to about 360px wide. */
+  .brand { @apply font-semibold text-[17px] tracking-tight no-underline text-ink truncate max-[420px]:text-[15px] max-[380px]:text-[14px]; }
 
   .site-nav { @apply flex gap-1 ml-auto shrink-0; }
 
@@ -565,7 +571,7 @@
      the button chrome too — otherwise Settings would sit a pixel off from its
      neighbours and lose the pointer cursor. */
   .nav-link {
-    @apply text-[13px] text-muted px-2.5 py-1.5 rounded-md no-underline
+    @apply text-[13px] text-muted px-2.5 max-[420px]:px-1.5 py-1.5 rounded-md no-underline
            hover:text-ink hover:bg-input
            font-[inherit] leading-normal bg-transparent border-0 cursor-pointer;
   }
@@ -591,12 +597,143 @@
      Long names truncate rather than wrap — the pane's height is budgeted against
      the progress beside it, and a two-line name would stretch the whole card. */
   .profile-name { @apply text-[22px] font-semibold leading-tight truncate; }
-  /* A fixed 2x2 grid rather than flex-wrap: four buttons is one too many for a
-     single row at this column's width, and flex-wrap left the fourth stranded
-     alone on its own line. Two even rows reads as intentional at any width and
-     stays that way regardless of how long a label gets. */
-  .profile-actions { @apply grid grid-cols-2 gap-1.5 pt-2.5; }
+  .profile-player { @apply text-muted text-[13px] truncate; }
+  /* The linked player's avatar beside the name, the height of name and player. */
+  .profile-head { @apply flex items-center gap-3 min-w-0; }
+  .profile-avatar { @apply block w-11 h-11 shrink-0 rounded-full bg-input border border-edge object-cover; }
+  .profile-avatar[hidden] { @apply hidden; }
+  /* Under the name, together, so the pane is as tall as the progress beside it
+     instead of a short row floating in the middle of it. */
+  .profile-actions { @apply grid grid-flow-col auto-cols-fr gap-1.5 pt-3; }
+  .profile-actions .btn { @apply justify-center gap-1.5; }
   .status-progress { @apply min-w-0 border-t border-edge pt-3.5; }
+
+  /* The list builders are the tracker's main output: a card of its own. Text
+     left and the two buttons right when there is room; below the breakpoint the
+     buttons drop under the text as two equal columns, with a real gap. */
+  .index-tools { @apply grid gap-3.5 items-center; grid-template-columns: minmax(0, 1fr); }
+  .index-tools-text { @apply flex flex-col gap-1 min-w-0; }
+  .index-tools-actions { @apply grid grid-cols-2 gap-2; }
+  .index-tools-actions .btn { @apply justify-center; }
+  /* A line under each button saying what it does, shown only beside the
+     leaderboard, where the card has the height for it. */
+  .tool-hint { @apply hidden; }
+  /* Side by side, "Scan screenshot" no longer fits its button below this. */
+  @media (max-width: 359px) {
+    .index-tools-actions { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 720px) {
+    .index-tools { grid-template-columns: minmax(0, 1fr) auto; @apply gap-5; }
+    .index-tools-actions { @apply flex; }
+  }
+
+  /* Indexing tools and the leaderboard: stacked, then side by side, the
+     leaderboard getting the larger share since its rows hold names. Side by
+     side, the Indexing tools buttons stack under the text, each with a line
+     saying what it does, and share the height the leaderboard leaves over. */
+  .tools-row { @apply grid gap-3.5; grid-template-columns: minmax(0, 1fr); }
+  /* From here the Indexing tools text fits on two lines at 40%; any narrower
+     and a third line would make the card taller than the leaderboard. */
+  @media (min-width: 1080px) {
+    .tools-row { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    /* The buttons take whatever height the leaderboard leaves over, shared
+       equally, so there is no gap between the text and them at any width. */
+    .tools-row .index-tools { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; @apply gap-3.5; }
+    .tools-row .index-tools-actions { @apply grid self-stretch; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+    .tools-row .index-tools-actions .btn { @apply justify-start text-left gap-2.5 py-1.5; }
+    .tools-row .tool-label { @apply flex flex-col min-w-0; }
+    .tools-row .tool-hint { @apply block text-[12px] font-normal opacity-80 whitespace-normal; }
+  }
+
+  /* ---------- leaderboard ---------- */
+
+  /* Title, the active profile's rank chip, See all. Narrow, the chip takes a
+     line of its own under the title so See all stays beside it. */
+  .lb-head {
+    @apply grid items-center gap-x-3 gap-y-2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title button" "chip chip";
+  }
+  .lb-head h2 { grid-area: title; }
+  .lb-head .btn { grid-area: button; }
+  .lb-chip {
+    grid-area: chip;
+    @apply justify-self-start inline-flex items-center max-w-full min-w-0 m-0 rounded-full
+           border border-accent/40 bg-accent/10 text-accent text-[12px] font-semibold
+           pl-2.5 pr-2.5 py-0.5 tabular-nums whitespace-nowrap;
+  }
+  .lb-chip:has(.lb-avatar) { @apply pl-0.5; }
+  .lb-chip[hidden] { @apply hidden; }
+  .lb-chip .lb-avatar { @apply w-5 h-5 mr-1.5 shrink-0; }
+  /* A long profile name is capped and cut, with the whole name on hover. */
+  .lb-chip-name { @apply truncate min-w-0 max-w-56; }
+  .lb-chip-rest { @apply shrink-0 whitespace-pre; }
+  .lb-chip-dim { @apply shrink-0 whitespace-pre font-normal opacity-80; }
+  .lb-list { @apply flex flex-col gap-0.5 mt-2.5 p-0 list-none; }
+  /* Rank, avatar, name, count, share. The name column takes what is left and
+     wraps rather than cutting a name short. */
+  .lb-row {
+    @apply grid items-center gap-2.5 rounded-md px-1.5 py-1 tabular-nums;
+    grid-template-columns: 1.75rem auto minmax(0, 1fr) 3.25rem 3.5rem;
+  }
+  .lb-row.is-you { @apply bg-accent-soft; }
+  .lb-rank { @apply justify-self-center text-[13px] font-semibold text-muted; }
+  .lb-row[data-medal] .lb-rank {
+    @apply grid place-items-center w-6 h-6 rounded-full text-[12px] text-black;
+  }
+  .lb-row[data-medal="1"] .lb-rank { background: #f2c94c; }
+  .lb-row[data-medal="2"] .lb-rank { background: #c3c8cf; }
+  .lb-row[data-medal="3"] .lb-rank { background: #d99a62; }
+  .lb-avatar { @apply block w-7 h-7 rounded-full bg-input border border-edge object-cover; }
+  .lb-full .lb-avatar { @apply w-8 h-8; }
+  .lb-who { @apply flex flex-wrap items-center gap-x-1.5 min-w-0; }
+  .lb-name { @apply font-medium min-w-0 [overflow-wrap:anywhere]; }
+  .lb-you-tag { @apply text-[11px] font-semibold uppercase tracking-[0.05em] text-accent; }
+  .lb-score { display: contents; }
+  .lb-value { @apply text-right; }
+  .lb-share { @apply text-right text-[13px] text-muted; }
+  .lb-note { @apply py-1 text-[13px] text-muted; }
+  .lb-you-line { @apply mt-2 text-[13px] text-muted; }
+  .lb-you-line strong { @apply font-semibold text-ink; }
+  .lb-dialog .lb-you-line { @apply mt-0 mb-2; }
+  /* The card's rows are tighter than the dialog's. */
+  .lb-top .lb-row { @apply py-0.5; }
+  /* In the card the "You" tag marks your row; only See all highlights it. */
+  .lb-top .lb-row.is-you { @apply bg-transparent; }
+  .lb-top .lb-avatar { @apply w-6 h-6; }
+  /* The card's ten rows go in two columns of five, down then across, once the
+     card is wide enough for two names side by side. While the columns are
+     narrow the card leaves out the share (See all has it), so names fit on one
+     line; it comes back when there is room. */
+  .leaderboard-card { container-type: inline-size; }
+  @container (min-width: 30rem) {
+    .lb-head { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title chip button"; }
+    .lb-chip { @apply justify-self-end; }
+  }
+  @container (min-width: 34rem) {
+    .lb-top {
+      @apply grid gap-x-4 gap-y-0.5;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(5, auto);
+      grid-auto-flow: column;
+    }
+    .lb-top .lb-row { @apply gap-2; grid-template-columns: 1.5rem auto minmax(0, 1fr) auto; }
+    .lb-top .lb-share { @apply hidden; }
+  }
+  @container (min-width: 50rem) {
+    .lb-top .lb-row { grid-template-columns: 1.5rem auto minmax(0, 1fr) auto 3rem; }
+    .lb-top .lb-share { @apply block; }
+  }
+  /* Phones: tighter columns, smaller avatars, and the share under the count
+     leave the names more room. */
+  @media (max-width: 479px) {
+    .lb-row { @apply gap-1.5 px-1; grid-template-columns: 1.5rem auto minmax(0, 1fr) auto; }
+    .lb-score { @apply flex flex-col items-end leading-tight; }
+    .lb-share { @apply text-[12px]; }
+    .lb-avatar, .lb-full .lb-avatar { @apply w-6 h-6; }
+    /* The card's ten rows stay one line each; See all has the share. */
+    .lb-top .lb-share { @apply hidden; }
+  }
 
   /* The floor only has to fit two buttons per row now, not four — comfortable
      well below this. The breakpoint itself is still about where the remainder
@@ -605,12 +742,23 @@
   @media (min-width: 940px) {
     .status-bar {
       @apply gap-5;
-      grid-template-columns: minmax(292px, 1fr) minmax(0, 3fr);
+      grid-template-columns: minmax(220px, 1fr) minmax(0, 4fr);
     }
     .status-progress { @apply border-t-0 border-l pt-0 pl-5; }
   }
 
+  /* No profile: the card is one line, the name on the left and the way to make a
+     profile on the right, instead of an empty progress pane. */
+  .status-bar.is-guest { grid-template-columns: minmax(0, 1fr); }
+  .is-guest .status-profile .field-label { @apply hidden; }
+  .is-guest .status-profile { @apply flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2; }
+  .is-guest .profile-actions { @apply pt-0; }
+  .is-guest .profile-name { @apply text-base font-medium text-muted; }
+
   /* ---------- progress ---------- */
+
+  /* The overall share beside the count, the number most people look for first. */
+  .summary-pct { @apply text-[15px] font-semibold ml-1.5; }
 
   .bar { @apply h-2 bg-input rounded-full overflow-hidden border border-edge my-2.5 mb-3.5; }
   /* The theme's second colour — the same one a finished row is tinted with, so
@@ -633,6 +781,9 @@
   }
   .vs-label { @apply text-[11.5px] text-muted uppercase tracking-[0.05em] font-semibold; }
   .vs-value { @apply text-[15px] tabular-nums; }
+  /* Share and what is left, under the count: the two things the count alone
+     makes you work out. */
+  .vs-meta { @apply text-[12px] text-muted tabular-nums; }
 
   /* ---------- category nav ---------- */
 
@@ -661,6 +812,9 @@
   .table-scroll.sticky-head {
     overflow: auto;
     overscroll-behavior: contain;
+    /* Keep the scrollbar's room even when a search leaves too few rows to need it, or the
+       name column would grow and shrink by that much as you type. */
+    scrollbar-gutter: stable;
   }
 
   /* `separate` rather than `collapse`: a sticky header keeps its borders only in a
@@ -700,7 +854,25 @@
   }
 
   .col-name { @apply font-medium; }
-  .col-source, .col-rarity, .col-clicks { @apply text-muted text-[13px]; }
+
+  /* The pet's picture before its name. 22px against the row's 20px line, pulled
+     in by a pixel top and bottom so the rows keep their height. An empty slot of
+     the same size stands in when a pet has no image, so the names stay in line. */
+  .pet-icon {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin: -1px 8px -1px 0;
+    vertical-align: top;
+    object-fit: contain;
+    border-radius: 5px;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  /* The head's width samples stand in for name cells, so they carry the icon's
+     width too; otherwise the long names would widen the column past them. */
+  .col-name > .head-stack > .col-sizer { padding-left: 30px; }
+  .col-source, .col-rarity, .col-clicks, .col-exists { @apply text-muted text-[13px]; }
 
   /* A sortable header. The label is a bare button in the header's own type, and
      the arrow hangs off its right edge (into the column's padding) so adding it
@@ -720,13 +892,53 @@
     border-top-width: 0;
   }
   .sort-btn:hover::after { @apply opacity-40; }
-  th[aria-sort] .sort-btn { @apply text-ink; }
-  th[aria-sort] .sort-btn::after { @apply opacity-100; }
+  /* The column the list is sorted by is lit, with its arrow. For Exists that is the name:
+     its tier labels are only marked (underlined) when one of them is the sort. */
+  th[aria-sort] > .head-stack > .sort-btn,
+  th[aria-sort] .exists-head > .sort-btn { @apply text-ink; }
+  th[aria-sort] > .head-stack > .sort-btn::after,
+  th[aria-sort] .exists-head > .sort-btn::after { @apply opacity-100; }
+  th[aria-sort="descending"] .sort-btn::after { transform: rotate(180deg); }
+  /* A number column: right-aligned, header included, so the gap to the Exists counts beside it
+     is the same on every row. The sort arrow hangs into the column's right padding. */
   .col-clicks { @apply tabular-nums; }
+  .pet-table :is(th, td).col-clicks { @apply text-right; }
+  .col-clicks > .head-stack { @apply justify-items-end; }
+
+  /* The same two lines as a tier's header (see .vhead-text): the name, then a smaller line
+     under it, with the same sizes and leading so both rows land at the same height as the
+     tier headers beside them. The word is centred over the five slots. */
+  .exists-head { @apply inline-flex flex-col items-center gap-0.5 leading-tight; }
+  /* The labels are set small, but on the rows' 13px grid so the slots line up with the counts. */
+  .exists-heads { @apply text-[13px]; }
+  .exists-heads > .sort-btn { @apply text-[10.5px] font-semibold tracking-normal text-center; }
+  .exists-heads > .sort-btn::after { @apply hidden; }
+  .exists-heads > .sort-btn:hover { @apply underline underline-offset-2; }
+  .exists-heads > .is-sorted { @apply underline underline-offset-2; }
+
+  /* Exists: one fixed-width slot per tier column the category shows (--slots,
+     set in ui.js), so the short counts line up from row to row. A slot holds at
+     most "888K" or "8.88M". Each count and header label is centred in its slot,
+     like the tier headers beside it. Tinted like the tier's header. */
+  .exists-slots {
+    @apply inline-grid tabular-nums gap-x-1.5 text-center;
+    /* The Rainbow slot has a fixed minimum width too (room for "1.2K"), so the column is
+       the same width whether or not a pet on screen has a count there. The table has
+       almost no spare width at its widest, so these are as tight as the counts allow. */
+    grid-template-columns: repeat(var(--slots, 4), 3em) minmax(2.25em, auto);
+  }
+  .exists-slots > [data-variant] { color: var(--vc); }
+  .exists-slots > [data-variant="rainbow"] {
+    background: linear-gradient(90deg, #ff5f6d, #ffc371, #7bed9f, #4aa8ff, #b388ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
   /* Every width sample and the label share one grid cell, so the column is as
-     wide as the widest of them (see textHead). */
-  .head-stack { @apply grid justify-items-start; }
+     wide as the widest of them (see textHead). The label is centred in the cell,
+     so it sits at the same height in every column whatever the samples' size. */
+  .head-stack { @apply grid items-center justify-items-start; }
   .head-stack > * { grid-area: 1 / 1; }
 
   /* Hidden, but still taking up its width — that is the whole job, and the
@@ -774,43 +986,35 @@
      name column holding all the slack in the table. The wider gutter here is
      that slack being handed back: the name column is the only thing that can pay
      for it, and it has the most to spare. */
-  .pet-table :is(th, td):is(.col-source, .col-rarity, .col-clicks) { @apply w-px px-5; }
+  .pet-table :is(th, td):is(.col-source, .col-rarity, .col-clicks, .col-exists) { @apply w-px px-5; }
+  /* The tier columns bring their own left room (see .col-tiers-start), so Exists does not
+     need a full gutter on its right as well. */
+  .pet-table :is(th, td).col-exists { @apply pl-4 pr-3; }
 
   /* Written as `:is(th, td).col-variant` rather than plain `.col-variant`: the
      `.pet-table :is(th, td)` rule above scores (0,1,1) and would otherwise win,
      leaving the checkboxes left-aligned under centred headers.
 
-     Much narrower side padding than the text columns because these already
-     carry their own: the header reserves a checkbox width on both sides (see
-     .vhead) and the count reserves more on top of that, so ~40px already
-     separates one column's label from the next column's checkbox before any
-     padding is added. Kept symmetric — uneven padding would push the label off
-     the centre line the row ticks sit on. */
+     Narrow side padding: the count already reserves width (see COUNT_WIDTH in
+     ui.js). Kept symmetric so the label stays on the column's centre line. */
   .pet-table :is(th, td).col-variant { @apply text-center w-px px-1.5; }
+  /* The one vertical rule in the table: it sets the tiers apart from the pet's
+     details, with room either side. */
+  .pet-table :is(th, td).col-tiers-start {
+    @apply pl-5;
+    border-left: 1px solid var(--c-border);
+  }
+  .pet-table :is(th, td).col-tiers-end { @apply pr-5; }
 
   /* Optional columns, switched off in Settings. `~=` matches one id inside the
      space-separated list written by applySettings(). */
   :root[data-hide-cols~="source"] .col-source,
   :root[data-hide-cols~="rarity"] .col-rarity,
-  :root[data-hide-cols~="clicks"] .col-clicks { @apply hidden; }
+  :root[data-hide-cols~="clicks"] .col-clicks,
+  :root[data-hide-cols~="exists"] .col-exists { @apply hidden; }
 
-  /* The bulk checkbox sits BESIDE the name/count stack, not above it: stacked, it
-     spent a whole extra line of header height on a control that is 17px tall, and
-     the head stood off the table for no reason.
-
-     The catch is centring. The label has to stay on the column's centre line,
-     because that is the line the row ticks below it sit on, and a checkbox added
-     to one side alone shoves it half its own width off. So the row reserves the
-     same width again on the right — an empty mirror of the tick — and the text
-     lands back on the centre line with the ticks. One number, --vhead-tick,
-     drives the box and its mirror so the two can never drift apart. */
-  .vhead {
-    --vhead-tick: 17px;
-    --vhead-gap: 0.25rem;
-    @apply inline-flex flex-row items-center leading-tight;
-    gap: var(--vhead-gap);
-    padding-right: calc(var(--vhead-tick) + var(--vhead-gap));
-  }
+  /* A variant's header: its name over the count of pets shown. */
+  .vhead { @apply inline-flex flex-row items-center leading-tight; }
   .vhead-text { @apply inline-flex flex-col items-center gap-0.5 leading-tight; }
   .vhead-name { color: var(--vc, var(--c-muted)); }
   /* Both counts share one grid cell, so the box is as wide as the hidden one
@@ -825,25 +1029,16 @@
   .vhead-count-max { @apply invisible; }
   .vhead-count-now { @apply justify-self-center; }
 
-  .tick { @apply inline-flex cursor-pointer p-[3px]; }
+  /* Display only: ticks come from the game sync, never from clicks. */
+  .tick { @apply inline-flex p-[3px] pointer-events-none; }
 
   /* Tinted even when unchecked, so the four variant columns stay tellable apart
      at a glance instead of reading as one grey field. */
   .tick input {
-    @apply appearance-none w-[19px] h-[19px] m-0 rounded-[5px] cursor-pointer relative
+    @apply appearance-none w-[19px] h-[19px] m-0 rounded-[5px] relative
            border-[1.5px] transition-colors;
     border-color: color-mix(in srgb, var(--vc, var(--c-border-hi)) var(--tick-edge), var(--c-border-hi));
     background-color: color-mix(in srgb, var(--vc, var(--c-input)) var(--tick-tint), var(--c-input));
-  }
-  /* A locked profile is read-only: the boxes are dimmed. */
-  .tick input:disabled,
-  .tick input[aria-disabled="true"] { @apply opacity-40 cursor-not-allowed; }
-  .tick:has(input:disabled),
-  .tick:has(input[aria-disabled="true"]) { @apply cursor-not-allowed; }
-
-  .tick:hover input {
-    border-color: color-mix(in srgb, var(--vc, var(--c-border-hi)) 80%, var(--c-border-hi));
-    background-color: color-mix(in srgb, var(--vc, var(--c-input)) calc(var(--tick-tint) * 2), var(--c-input));
   }
   .tick input:checked {
     background-color: var(--vc, var(--c-accent));
@@ -859,62 +1054,6 @@
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.4 3.4L13 4.8'/%3E%3C/svg%3E") no-repeat center / 11px;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.4 3.4L13 4.8'/%3E%3C/svg%3E") no-repeat center / 11px;
   }
-  .tick input:focus-visible { @apply outline-2 outline-accent outline-offset-2; }
-
-  /* ---------- bulk edit ---------- */
-
-  /* Turning bulk edit on must not move the table. `visibility: hidden` rather
-     than `display: none` keeps the cell exactly the size it already was, so the
-     mode flips with no reflow at all — the checkbox simply fades in where the
-     space was already reserved for it.
-
-     It gives up nothing in return: like `display: none`, visibility-hidden
-     content is out of the tab order and out of the accessibility tree, so the
-     control is still genuinely unreachable when the mode is off.
-
-     Only the head checkbox is reserved this way. The All column is NOT hidden
-     with the mode — reserving a whole column left a 76px void between Clicks and
-     Normal, and a per-pet "I have all of these" tick is worth having whether or
-     not you are working in bulk. */
-  :root:not([data-bulk="on"]) .vhead-tick { @apply invisible; }
-
-  /* The bulk control for a column sits at the head of that column, so the
-     mapping is spatial and needs no legend, and the count beside it is the same
-     number the click will move. Sized just under a row tick: it is a header
-     control, not a fifth row of boxes. */
-  .vhead-tick { @apply p-0 shrink-0; }
-  .vhead-tick input { width: var(--vhead-tick); height: var(--vhead-tick); }
-
-  .pet-table :is(th, td).col-all {
-    @apply text-center w-px px-1.5;
-    /* The one vertical rule in the table: this column summarises the columns to
-       its right rather than being another one of them. */
-    border-right: 1px solid var(--c-border);
-  }
-
-  /* Round and accent-coloured rather than variant-coloured, so it cannot be
-     mistaken for a fifth variant tick at a glance. It carries no data-variant, so
-     .tick's colour-mix rules above already fall back to the neutral input
-     colours; only the checked and mixed states need saying. */
-  .tick-all input { @apply rounded-full; }
-  .tick-all input:checked {
-    background-color: var(--c-accent);
-    border-color: var(--c-accent);
-  }
-  .tick-all input:indeterminate {
-    background-color: var(--c-accent-soft);
-    border-color: var(--c-accent);
-  }
-  /* "Some but not all": a bar, not a tick. Drawn rather than masked — one
-     rectangle does not need an SVG. */
-  .tick-all input:indeterminate::after {
-    content: "";
-    @apply absolute left-1/2 top-1/2 w-[9px] h-[2px] -translate-x-1/2 -translate-y-1/2 rounded-full;
-    background-color: var(--c-accent);
-  }
-
-  /* Nothing left to act on in this column under the current filter. */
-  .vhead-tick input:disabled { @apply opacity-40 cursor-default; }
 
   /* A mode button, not an action: it has to read as ON at a glance, so pressed
      gets the accent treatment the active category pill uses. */
@@ -932,6 +1071,27 @@
            w-[calc(100%-2rem)] max-w-[620px] max-h-[80vh] backdrop:bg-black/55;
   }
   .dialog h2 { @apply text-lg mb-1.5; }
+  /* A long address (the access-token page) breaks at any character rather than
+     running past the edge of a narrow screen. */
+  .dialog a { @apply [overflow-wrap:anywhere]; }
+
+  /* A checkbox drawn as a pill: the box itself is hidden, the pill is the state. */
+  .toggle-pill {
+    @apply text-[13px] bg-transparent text-muted border border-edge-hi rounded-full px-2.5 py-[3px]
+           cursor-pointer select-none hover:text-ink;
+  }
+  .toggle-pill input { @apply sr-only; }
+  .toggle-pill:has(input:checked) { @apply bg-accent-soft border-accent text-ink; }
+  .toggle-pill:has(input:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+  .toggle-divider { @apply w-px h-[18px] bg-edge-hi mx-1; }
+
+  /* Export pet list: the buttons and counts stay on screen while the preview scrolls.
+     Bleeds over the dialog's padding so the list never shows through beside it. */
+  .export-footer {
+    @apply sticky z-10 flex items-center gap-2 bg-raised border-t border-edge
+           -mx-[22px] px-[22px] pt-3 pb-[22px] -mb-[22px] mt-3;
+    bottom: -22px;
+  }
   .dialog-x {
     @apply bg-transparent border-0 text-muted text-2xl leading-none cursor-pointer px-2 py-1;
   }
@@ -949,6 +1109,7 @@
   }
   .profile-row.is-active { @apply bg-accent-soft border-accent; }
   .profile-row-name { @apply font-medium truncate; }
+  .profile-row-user { @apply font-normal text-muted text-[13px]; }
   .profile-row-count { @apply text-muted text-[13px] tabular-nums shrink-0; }
 
   .tabs { @apply flex gap-1 mb-4 border-b border-edge; }

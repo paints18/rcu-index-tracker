@@ -70,32 +70,12 @@
   transition: filter 0.12s ease;
 }
 
-/* Not indexed: by default the icon is dimmed (darkened, colour kept) on the same
-   rarity tile as an indexed pet; Settings can switch it to a solid black silhouette
-   ([data-unindexed="silhouette"]). Hover or keyboard focus lifts either one
-   enough to tell what it is. */
+/* Not indexed: the icon is dimmed (darkened, colour kept) on the same rarity tile
+   as an indexed pet, which is the only difference between the two. Hover or keyboard focus lifts it enough to tell what it is. */
 .gv-tile:not(.is-caught) img { filter: brightness(0.3); }
-.gv-tile:not(.is-caught):hover img,
-.gv-tile:not(.is-caught):focus-visible img { filter: brightness(0.75); }
-
-[data-unindexed="silhouette"] .gv-tile:not(.is-caught) img { filter: brightness(0); }
-[data-unindexed="silhouette"] .gv-tile:not(.is-caught):hover img,
-[data-unindexed="silhouette"] .gv-tile:not(.is-caught):focus-visible img { filter: brightness(0.45); }
-
-.gv-tile.is-caught::before {
-  content: "★";
-  position: absolute;
-  top: 1px;
-  left: 3px;
-  z-index: 1;
-  font-size: 13px;
-  line-height: 1;
-  color: #ffc83d;
-  text-shadow: 0 0 2px #000, 0 1px 1px #000;
-}
+.gv-tile:not(.is-caught):hover img { filter: brightness(0.75); }
 
 .gv-tile:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
-.gv-tile:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 1px; }
 
 .gv-fallback {
   display: flex;
@@ -110,19 +90,28 @@
   overflow-wrap: anywhere;
 }
 
-.gv-tile[data-rarity="common"]     { --rc: #7bc96f; }
-.gv-tile[data-rarity="uncommon"]   { --rc: #5fd3b0; }
-.gv-tile[data-rarity="rare"]       { --rc: #5aa9f0; }
-.gv-tile[data-rarity="epic"]       { --rc: #a77bf0; }
-.gv-tile[data-rarity="legendary"]  { --rc: #f2c14e; }
-.gv-tile[data-rarity="mythical"]   { --rc: #f06ec8; }
-.gv-tile[data-rarity="eternal"]    { --rc: #4dd0e1; }
-.gv-tile[data-rarity="secret"]     { --rc: #9aa3b5; }
-.gv-tile[data-rarity="divine"]     { --rc: #ffe27a; }
-.gv-tile[data-rarity="ultimate"]   { --rc: #ff8a65; }
-.gv-tile[data-rarity="supreme"]    { --rc: #ff7fa8; }
-.gv-tile[data-rarity="exclusive"]  { --rc: #ffa95c; }
-.gv-tile[data-rarity="mysterious"] { --rc: #8d7fe0; }
+.gv-tile[data-rarity="common"]     { --rc: #808080; }
+.gv-tile[data-rarity="uncommon"]   { --rc: #21cd25; }
+.gv-tile[data-rarity="rare"]       { --rc: #f95484; }
+.gv-tile[data-rarity="epic"]       { --rc: #ce4df6; }
+.gv-tile[data-rarity="legendary"]  { --rc: #36b3f5; }
+.gv-tile[data-rarity="mythical"]   { --rc: #fcb40f; }
+.gv-tile[data-rarity="eternal"]    { --rc: #6a6ae0; }
+.gv-tile[data-rarity="secret"]     { --rc: #e4395c; }
+.gv-tile[data-rarity="divine"]     { --rc: #fbcb54; }
+.gv-tile[data-rarity="ultimate"]   { --rc: #4bd8b5; }
+.gv-tile[data-rarity="supreme"]    { --rc: #fc9c72; }
+.gv-tile[data-rarity="exclusive"]  { --rc: #e651e2; }
+.gv-tile[data-rarity="mysterious"] { --rc: #9907b5; }
+
+/* Ultimate is the game's rainbow rarity (the same gradient as the list's Rainbow counts and the pet card). */
+.gv-tile[data-rarity="ultimate"] {
+  --rainbow: linear-gradient(135deg, #ff5f6d, #ffc371, #7bed9f, #4aa8ff, #b388ff);
+  border-color: transparent;
+  background:
+    linear-gradient(color-mix(in srgb, var(--c-raised) 72%, transparent), color-mix(in srgb, var(--c-raised) 72%, transparent)) padding-box,
+    var(--rainbow) border-box;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .gv-tile, .gv-tile img { transition: none; }
@@ -152,6 +141,14 @@
   font-weight: 800;
   color: color-mix(in srgb, var(--rc, #9aa3b5) 78%, var(--c-text));
 }
+.gv-tip-rarity[data-rarity="ultimate"] {
+  width: fit-content; /* so the gradient spans the word, not the whole card */
+  margin-inline: auto;
+  background: linear-gradient(90deg, #ff5f6d, #ffc371, #7bed9f, #4aa8ff, #b388ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .gv-tip-rule { margin: 7px 0; border: 0; height: 2px; border-radius: 1px; background: var(--c-border); }
 .gv-tip-row {
   display: flex;
@@ -163,10 +160,8 @@
 }
 .gv-tip-row svg { flex: none; }
 
-/* Locked profile (imported from the API): tiles still show the state and the
-   hover card, but do not react to clicks. */
-:root[data-ticks-locked] .gv-tile { cursor: not-allowed; }
-:root[data-ticks-locked] .gv-tile:hover { transform: none; box-shadow: none; }
+/* Tiles show the state and the hover card; a click opens the pet card (pet-card.css). */
+.gv-tile:hover { transform: none; box-shadow: none; }
 
 /* The list view is a window onto the table the same height as the grid's panel, so
    the filters stay on screen in either view. The grid's panel is at most 640px wide,

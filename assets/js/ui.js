@@ -1,5 +1,8 @@
 /** Pure rendering helpers. These build DOM; main.js owns state and events. */
 
+import { moreSourcesText } from "./data.js";
+import { existCount, existCountsLoaded } from "./exist-counts.js";
+
 /**
  * Tag an element with the variant it represents. The stylesheet maps
  * `[data-variant="golden"]` to the right colour, so palette names live in CSS
@@ -11,14 +14,6 @@ function tagVariant(node, variantId) {
   return node;
 }
 
-/**
- * Shift-click is the one gesture here with no visible affordance, so it is
- * advertised on every box it works on. The bulk bar used to explain it in a
- * standing paragraph; a tooltip on the control itself says it where and when it
- * is relevant instead, and costs no space at all.
- */
-const SHIFT_HINT = "shift-click to fill every row back to your last click";
-
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -29,6 +24,34 @@ function el(tag, className, text) {
 export function percent(done, total) {
   if (!total) return 0;
   return Math.round((done / total) * 100);
+}
+
+/**
+ * A tier's share to one decimal, never rounded up to 100 while pets are still
+ * missing (1522 of 1523 reads 99.9%, not 100%).
+ */
+export function tierPercent(done, total) {
+  if (!total) return 0;
+  return Math.floor((done / total) * 1000) / 10;
+}
+
+/**
+ * How long ago a linked profile was last imported or refreshed, coarse on
+ * purpose: "Synced 3 min ago", "Synced 2 hours ago", "Synced yesterday".
+ * Empty for a profile that has never synced.
+ */
+export function syncedAgo(iso, now = Date.now()) {
+  const time = Date.parse(iso ?? "");
+  if (!Number.isFinite(time)) return "";
+  const minutes = Math.max(0, Math.floor((now - time) / 60000));
+  if (minutes < 1) return "Synced just now";
+  if (minutes < 60) return `Synced ${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `Synced ${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "Synced yesterday";
+  if (days < 30) return `Synced ${days} days ago`;
+  return `Synced ${new Date(time).toLocaleDateString()}`;
 }
 
 /* ---------- fitting text to a fixed column ---------- */
@@ -68,8 +91,7 @@ const measured = new Map();
  * Widths are cached forever, keyed by column and string, which is what keeps
  * this off the path of a filter keystroke: every value is measured once and
  * re-rendered from cache after that. Nothing that would change a width changes
- * while the page is open — the density setting moves row padding, not type —
- * and browser zoom scales the ruler and the value together, so the RATIO these
+ * while the page is open, and browser zoom scales the ruler and the value together, so the RATIO these
  * are used for survives it either way.
  */
 function measure(text, column) {
@@ -102,7 +124,7 @@ function measure(text, column) {
  *
  * The scale is measured against the very samples that set the width, so a fitted
  * value lands at the column's own width by construction; it does not depend on
- * the viewport, the density setting, or how much slack the table happens to have.
+ * the viewport or how much slack the table happens to have.
  * Rounded down, since text width tracks font size closely but not exactly, and
  * the rounding has to fall on the safe side of the column edge.
  *
@@ -132,6 +154,18 @@ function fitScale(text, samples, column) {
  * value obvious in the inspector, and the size is inline because it is a
  * different number for every value.
  */
+/**
+ * The Source cell: the main source, then "+N" for a pet with more (hover for the full
+ * list). The sizer rows are measured with the "+N" included, so it fits like the name.
+ */
+function sourceCell(pet, samples) {
+  const main = pet.source && pet.source !== "-" ? pet.source : "—";
+  const more = moreSourcesText(pet);
+  const cell = textCell("source", more ? `${main} ${more}` : main, samples);
+  if (more) cell.title = pet.sources.join(", ");
+  return cell;
+}
+
 function textCell(column, value, samples) {
   const cell = el("td", `col-${column}`);
   const scale = fitScale(value, samples, column);
@@ -144,6 +178,21 @@ function textCell(column, value, samples) {
     cell.append(fitted);
   }
   return cell;
+}
+
+/**
+ * The small pet picture at the start of a name cell. Lazy, so a long category
+ * only fetches the icons scrolled into view.
+ */
+function petIcon(src) {
+  if (!src) return el("span", "pet-icon");
+  const img = el("img", "pet-icon");
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.draggable = false;
+  img.src = src;
+  return img;
 }
 
 /* ---------- category nav ---------- */
@@ -164,7 +213,7 @@ export function renderCategoryNav(index, perCategory, activeId) {
       button.append(el("span", "pill-count", "pending"));
     } else {
       const done = perCategory.get(cat.id) ?? 0;
-      button.append(el("span", "pill-count", `${done}/${cat.totalTicks}`));
+      button.append(el("span", "pill-count", `${done.toLocaleString()}/${cat.totalTicks.toLocaleString()}`));
     }
 
     if (cat.id === activeId) {
@@ -187,7 +236,12 @@ export function renderVariantSummary(variants, doneByVariant, totalByVariant) {
 
     const item = tagVariant(el("li"), variant.id);
     item.append(el("div", "vs-label", variant.label));
-    item.append(el("div", "vs-value", `${done} / ${total}`));
+    item.append(el("div", "vs-value", `${done.toLocaleString()} / ${total.toLocaleString()}`));
+    // How far through the tier, and what is left of it.
+    const missing = total - done;
+    item.append(el("div", "vs-meta", missing > 0
+      ? `${tierPercent(done, total)}% \u00b7 ${missing.toLocaleString()} missing`
+      : "Complete"));
     fragment.append(item);
   }
   return fragment;
@@ -197,11 +251,9 @@ export function renderVariantSummary(variants, doneByVariant, totalByVariant) {
 
 /**
  * @typedef {object} HeadCounts Everything the head says, measured over the rows
- *   currently on screen — which is also exactly what its checkboxes act on.
+ *   currently on screen.
  * @property {Map<string, number>} done Boxes caught, per variant.
  * @property {Map<string, number>} total Boxes that exist, per variant.
- * @property {number} full Pets with every variant they have caught.
- * @property {number} pets How many pets are in scope.
  */
 
 /**
@@ -209,7 +261,7 @@ export function renderVariantSummary(variants, doneByVariant, totalByVariant) {
  *
  * Read it as a width, not as a number — the two halves are different lengths
  * because the total is the only thing that has to fit and the rest is chosen for
- * looks. This string IS the width of a tick column, and it is deliberately wider
+ * looks. This string IS the width of a variant column, and it is deliberately wider
  * than any count can be: nine digits is orders of magnitude past what the data
  * can reach (the whole index is 2,498 boxes, and one column of one category is a
  * fraction of that), so no count can outgrow it and start resizing its column
@@ -217,26 +269,22 @@ export function renderVariantSummary(variants, doneByVariant, totalByVariant) {
  * the label sits in, and the reason it is not crammed against the checkbox.
  * Give or take a digit is a spacing decision, not a correctness one.
  *
- * Fixed rather than each column's own widest value, so every tick column
+ * Fixed rather than each column's own widest value, so every variant column
  * reserves the same width and they stay uniform with each other.
  */
 const COUNT_WIDTH = "0000/00000";
 
+/** Boxes only display what the game says: out of the tab order, not editable. */
+function readOnly(input) {
+  input.tabIndex = -1;
+  input.setAttribute("aria-readonly", "true");
+  input.addEventListener("click", (event) => event.preventDefault());
+}
+
 /**
- * Build a header cell that doubles as a bulk control.
+ * Build a variant's header cell: its name and the count of pets shown.
  *
- * The checkbox lives in the column it acts on, so nothing has to explain the
- * mapping — this is the select-all-in-a-table idiom, and the count beside it is
- * the same number the click will move.
- *
- * It sits to the LEFT of the name/count stack rather than above it: stacked, it
- * cost a whole extra line of header height for a 17px control. The stylesheet
- * reserves the same width again on the right so the label stays on the column's
- * centre line — the line the row ticks below it sit on (see .vhead). That space
- * is reserved whether or not bulk edit is on, so turning the mode on never
- * pushes the table around.
- *
- * @param {string} columnId A variant id, or "*" for the roll-up column.
+ * @param {string} columnId The variant id.
  */
 function headCell(className, columnId, label, variantId) {
   const cell = el("th", className);
@@ -245,11 +293,7 @@ function headCell(className, columnId, label, variantId) {
   const wrap = el("span", "vhead");
   if (variantId) tagVariant(wrap, variantId);
 
-  const tick = el("label", `tick vhead-tick${variantId ? "" : " tick-all"}`);
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.dataset.bulkColumn = columnId;
-  tick.append(input);
+  wrap.dataset.column = columnId;
 
   const text = el("span", "vhead-text");
   text.append(el("span", "vhead-name", label));
@@ -261,7 +305,6 @@ function headCell(className, columnId, label, variantId) {
   count.append(el("span", "vhead-count-now"));
   text.append(count);
 
-  wrap.append(tick);
   wrap.append(text);
   cell.append(wrap);
   return cell;
@@ -283,9 +326,9 @@ function headCell(className, columnId, label, variantId) {
  * .col-sizer's own font rules.
  *
  * @param {string[]} samples Candidates for the widest value (see widestValues).
- * @param {string} [sortKey] Makes the label a button that sorts the list by this
- *   column (only Source does). Its arrow is drawn outside the label's box (see
- *   .sort-btn), so a sortable header is exactly as wide as a plain one.
+ * @param {string} [sortKey] Makes the label a button that sets Sort by to this column
+ *   (see main.js). Its arrow is drawn outside the label's box (see .sort-btn), so a
+ *   sortable header is exactly as wide as a plain one.
  */
 function textHead(className, label, samples = [], sortKey = null) {
   const cell = el("th", className);
@@ -296,7 +339,6 @@ function textHead(className, label, samples = [], sortKey = null) {
     const button = el("button", "sort-btn", label);
     button.type = "button";
     button.dataset.sort = sortKey;
-    button.title = `Sort by ${label.toLowerCase()}`;
     stack.append(button);
   } else {
     stack.append(el("span", null, label));
@@ -307,25 +349,60 @@ function textHead(className, label, samples = [], sortKey = null) {
   return cell;
 }
 
+/** The short names over the Exists counts, one per tier column and then Rainbow. */
+const TIER_ABBREVIATIONS = { normal: "N", golden: "G", toxic: "T", galaxy: "GAL", rainbow: "R" };
+
+/**
+ * The Exists header: its name, and under it a short label over each count (N G T GAL R),
+ * laid out on the same grid as the counts in the rows. The name sorts by the total of every
+ * count and each label by its own tier (see the Sort by menu); the label of the tier the
+ * list is sorted by is marked (see syncSortHeads).
+ *
+ * @param {{id: string, label: string}[]} tiers The category's tier columns.
+ */
+function existsHead(tiers) {
+  const cell = el("th", "col-exists");
+  cell.scope = "col";
+  const wrap = el("span", "exists-head");
+  const name = el("button", "sort-btn", "Exists");
+  name.type = "button";
+  name.dataset.sort = "total";
+  wrap.append(name);
+  const labels = el("span", "exists-slots exists-heads");
+  labels.style.setProperty("--slots", tiers.length);
+  for (const tier of [...tiers, { id: "rainbow", label: "Rainbow" }]) {
+    const slot = tagVariant(el("button", "sort-btn", TIER_ABBREVIATIONS[tier.id] ?? tier.label.slice(0, 1)), tier.id);
+    slot.type = "button";
+    slot.dataset.sort = tier.id;
+    labels.append(slot);
+  }
+  wrap.append(labels);
+  cell.append(wrap);
+  return cell;
+}
+
+/** The first and last tier columns carry the side room and the divider; see .col-tiers-start. */
+function tierColumnClass(i, count) {
+  return `col-variant${i === 0 ? " col-tiers-start" : ""}${i === count - 1 ? " col-tiers-end" : ""}`;
+}
+
 export function renderTableHead(variants, category, counts, widest = {}) {
   const row = el("tr");
-  row.append(textHead("col-name", "Pet", widest.name));
+  row.append(textHead("col-name", "Pet Name", widest.name, "name"));
   row.append(textHead("col-source", "Source", widest.source, "source"));
-  row.append(textHead("col-rarity", "Rarity", widest.rarity));
-  row.append(textHead("col-clicks", "Clicks", widest.clicks));
+  row.append(textHead("col-rarity", "Rarity", widest.rarity, "rarity"));
+  row.append(textHead("col-clicks", "Clicks", widest.clicks, "clicks"));
 
   // Only show variant columns that at least one pet in this category has. Note
   // this is the CATEGORY, not the filtered scope: columns appearing and
   // vanishing as you type in the search box would be far more disorienting than
   // a column that is briefly empty.
   const used = usedVariants(variants, category);
+  row.append(existsHead(used));
 
-  // The roll-up column comes first of the tick columns — on a narrow viewport
-  // the table scrolls sideways, and a far-right control would be off screen.
-  row.append(headCell("col-all", "*", "All", null));
-  for (const variant of used) {
-    row.append(headCell("col-variant", variant.id, variant.label, variant.id));
-  }
+  used.forEach((variant, i) => {
+    row.append(headCell(tierColumnClass(i, used.length), variant.id, variant.label, variant.id));
+  });
 
   const head = document.createDocumentFragment();
   head.append(row);
@@ -336,32 +413,17 @@ export function renderTableHead(variants, category, counts, widest = {}) {
 /**
  * Bring an already-rendered head in line with the current scope.
  *
- * Updated in place rather than rebuilt for the same reason rows are (see
- * syncRow), plus one of its own: replacing the head would destroy the very
- * checkbox the user just clicked, losing keyboard focus mid-way through the
- * common "Normal, then Golden, then Toxic" run.
- *
- * Each checkbox reads its own column's counts, so the tri-state needs no extra
- * bookkeeping: full column checked, partial column mixed, empty column clear.
- * A column with nothing in scope is disabled — there is nothing for it to do.
+ * Updated in place rather than rebuilt, for the same reason rows are (see syncRow).
  */
 export function syncTableHead(headRow, used, counts) {
-  const setBox = (input, done, total) => {
-    if (!input) return;
-    input.checked = total > 0 && done === total;
-    input.indeterminate = done > 0 && done < total;
-    input.disabled = total === 0;
-  };
-  const cellFor = (columnId) =>
-    headRow.querySelector(`input[data-bulk-column="${columnId}"]`)?.closest(".vhead");
+  const cellFor = (columnId) => headRow.querySelector(`.vhead[data-column="${columnId}"]`);
 
   /**
    * Write a count that cannot resize its own column.
    *
    * "0/138" is narrower than "138/138", and these columns are sized by their
-   * content, so a count left to its own width dragged the whole table sideways
-   * as you filled a column — the one thing a bulk click must not do, since the
-   * next click in the run is aimed at the header you are already pointing at.
+   * content, so a count left to its own width would drag the table sideways as
+   * the filters change.
    *
    * Only the live half is written here. The width is held open by COUNT_WIDTH,
    * hidden in the same grid cell and already in place, which measures the space
@@ -371,32 +433,10 @@ export function syncTableHead(headRow, used, counts) {
     wrap.querySelector(".vhead-count-now").textContent = `${done}/${total}`;
   };
 
-  // Both the label and the tooltip name the scope out loud, because "shown" is
-  // the one thing the layout cannot say on its own once a filter narrows the
-  // table — and the verb tells you which way this click will go.
-  const describe = (input, what, done, total) => {
-    const verb = total > 0 && done === total ? "Clear" : "Mark";
-    input.setAttribute("aria-label", `${verb} ${what}`);
-    input.title = total === 0 ? `Nothing shown in this column` : `${verb} ${what}`;
-  };
-
-  const allWrap = cellFor("*");
-  if (allWrap) {
-    setCount(allWrap, counts.full, counts.pets);
-    const input = allWrap.querySelector("input");
-    setBox(input, counts.full, counts.pets);
-    describe(input, `every variant of all ${counts.pets} pets shown`, counts.full, counts.pets);
-  }
-
   for (const variant of used) {
     const wrap = cellFor(variant.id);
     if (!wrap) continue;
-    const done = counts.done.get(variant.id) ?? 0;
-    const total = counts.total.get(variant.id) ?? 0;
-    setCount(wrap, done, total);
-    const input = wrap.querySelector("input");
-    setBox(input, done, total);
-    describe(input, `all ${total} ${variant.label} boxes shown`, done, total);
+    setCount(wrap, counts.done.get(variant.id) ?? 0, counts.total.get(variant.id) ?? 0);
   }
 }
 
@@ -408,12 +448,73 @@ export function usedVariants(variants, category) {
   return variants.filter((v) => present.has(v.id));
 }
 
+/* ---------- Exists column ---------- */
+
+const shortCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumSignificantDigits: 3 });
+/** Rarities the game keeps no exist counter for. */
+const NO_COUNTER_RARITIES = new Set(["Common", "Uncommon", "Rare", "Epic"]);
+
+/**
+ * Fill a pet's Exists cell from the loaded counts (see exist-counts.js).
+ *
+ * Empty until the counts have loaded, and always for a pet below Legendary (the
+ * game keeps no counter for it). After that, "—" for a pet with no counts yet;
+ * otherwise one slot per tier column the category shows plus one for Rainbow, so
+ * the counts line up from row to row: a
+ * short count tinted like the tier, "—" for a tier the pet has but the game keeps
+ * no count for, and blank for a tier the pet does not have. A count is the normal
+ * and the shiny pets together.
+ *
+ * @param {{id: string, label: string}[]} tiers The category's tier columns (see usedVariants).
+ */
+export function fillExistsCell(cell, pet, tiers) {
+  cell.replaceChildren();
+  if (!existCountsLoaded()) return;
+  // The game keeps no counter below Legendary, so those cells stay blank, not "—".
+  if (NO_COUNTER_RARITIES.has(pet.rarity)) return;
+
+  // Rainbow is not a column of the table (it cannot be indexed), but it has a count.
+  // Every pet gets its slot so the counts line up; only a pet with a Galaxy tier has a
+  // Rainbow one, and never a Supreme or Ultimate.
+  const rainbow = {
+    id: "rainbow",
+    label: "Rainbow",
+    has: pet.variants.includes("galaxy") && !String(pet.clicks ?? "").trim().endsWith("%"),
+  };
+  const shown = [...tiers.map((tier) => ({ ...tier, has: pet.variants.includes(tier.id) })), rainbow];
+  const counts = shown.map((tier) => (tier.has ? existCount(pet.slug, tier.id) : null));
+  if (counts.every((count) => count == null)) {
+    cell.textContent = "—";
+    return;
+  }
+
+  const slots = el("span", "exists-slots");
+  // The tier slots have a fixed width; the Rainbow one after them is as wide as its content.
+  slots.style.setProperty("--slots", tiers.length);
+  shown.forEach((tier, i) => {
+    const count = counts[i];
+    slots.append(tagVariant(el("span", null, !tier.has ? "" : count == null ? "—" : shortCount.format(count)), tier.id));
+  });
+  cell.append(slots);
+}
+
+/** Fill every Exists cell already in the table, once the counts arrive. */
+export function fillExistsCells(tbody, lookup, tiers) {
+  for (const row of tbody.querySelectorAll("tr[data-slug]")) {
+    const pet = lookup(row.dataset.slug);
+    const cell = row.querySelector("td.col-exists");
+    if (pet && cell) fillExistsCell(cell, pet, tiers);
+  }
+}
+
 /**
  * @param {object} [widest] The per-column width samples (see widestValues). The
  *   rows are measured against the same samples the head is sized by, so a value
  *   too long for its column shrinks instead of widening it.
+ * @param {(pet: object) => string|null} [iconFor] A pet's icon URL, drawn left of
+ *   its name. A pet with none keeps an empty slot, so the names stay in line.
  */
-export function renderRows(pets, progress, usedVariantList, widest = {}) {
+export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor = () => null) {
   const fragment = document.createDocumentFragment();
 
   for (const pet of pets) {
@@ -421,27 +522,18 @@ export function renderRows(pets, progress, usedVariantList, widest = {}) {
     const row = el("tr");
     row.dataset.slug = pet.slug;
 
-    row.append(textCell("name", pet.name, widest.name));
-    row.append(textCell("source", pet.source && pet.source !== "-" ? pet.source : "—", widest.source));
+    const name = textCell("name", pet.name, widest.name);
+    name.prepend(petIcon(iconFor(pet)));
+    row.append(name);
+    row.append(sourceCell(pet, widest.source));
     row.append(textCell("rarity", pet.rarity ?? "—", widest.rarity));
     row.append(textCell("clicks", pet.clicks ?? "—", widest.clicks));
+    const exists = el("td", "col-exists");
+    fillExistsCell(exists, pet, usedVariantList);
+    row.append(exists);
 
-    // The roll-up box: one click for every variant this pet actually has.
-    // Deliberately carries no data-variant — that absence is what marks it as
-    // the roll-up, both for the stylesheet and for the click handler in main.js.
-    const allCell = el("td", "col-all");
-    const allLabel = el("label", "tick tick-all");
-    const allInput = document.createElement("input");
-    allInput.type = "checkbox";
-    allInput.dataset.slug = pet.slug;
-    allInput.setAttribute("aria-label", `Every variant of ${pet.name}`);
-    allInput.title = `Every variant of ${pet.name} — ${SHIFT_HINT}`;
-    allLabel.append(allInput);
-    allCell.append(allLabel);
-    row.append(allCell);
-
-    for (const variant of usedVariantList) {
-      const cell = el("td", "col-variant");
+    usedVariantList.forEach((variant, i) => {
+      const cell = el("td", tierColumnClass(i, usedVariantList.length));
 
       // A cell is left empty when the variant does not exist for this pet, which
       // is different from an unchecked box ("exists but not caught").
@@ -453,13 +545,13 @@ export function renderRows(pets, progress, usedVariantList, widest = {}) {
         input.dataset.slug = pet.slug;
         input.dataset.variant = variant.id;
         input.setAttribute("aria-label", `${variant.label} ${pet.name}`);
-        input.title = `${variant.label} ${pet.name} — ${SHIFT_HINT}`;
+        readOnly(input);
 
         label.append(input);
         cell.append(label);
       }
       row.append(cell);
-    }
+    });
 
     // One code path decides what a row looks like, at build time and after every
     // in-place edit, so the two can never drift apart.
@@ -470,8 +562,8 @@ export function renderRows(pets, progress, usedVariantList, widest = {}) {
 }
 
 /**
- * Bring an already-rendered row in line with progress: the variant boxes, the
- * roll-up (including its mixed state), and the completion tint.
+ * Bring an already-rendered row in line with progress: the variant boxes and the
+ * completion tint.
  *
  * This is what lets a range fill touch two hundred rows without rebuilding the
  * table under the pointer. It re-asserts every box from stored progress rather
@@ -486,16 +578,8 @@ export function syncRow(row, pet, caught) {
   const owned = pet.variants.filter((v) => caught.has(v)).length;
   const complete = pet.variants.length > 0 && owned === pet.variants.length;
 
-  for (const input of row.querySelectorAll("input[data-slug]")) {
-    if (input.dataset.variant) {
-      input.checked = caught.has(input.dataset.variant);
-    } else {
-      // `indeterminate` is a property, never an attribute, and deliberately not
-      // aria-checked="mixed" — that conflicts with a native checkbox's implicit
-      // state and screen readers announce the mix from the property already.
-      input.checked = complete;
-      input.indeterminate = owned > 0 && !complete;
-    }
+  for (const input of row.querySelectorAll("input[data-variant]")) {
+    input.checked = caught.has(input.dataset.variant);
   }
   row.classList.toggle("is-complete", complete);
 }

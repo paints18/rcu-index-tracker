@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/grid-view.css">
 <link rel="stylesheet" href="assets/screenshot-modal.css">
+<link rel="stylesheet" href="assets/pet-card.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥚</text></svg>">
 <!-- Applies the saved theme before first paint. Mirrors applySettings() in
      assets/js/settings-store.js; kept inline because a module would load too
@@ -21,11 +22,9 @@
     if (s.mode && s.mode !== "auto") r.dataset.mode = s.mode;
     var theme = s.theme || s.accent; // accents became themes; ids carried over
     if (theme && theme !== "periwinkle") r.dataset.theme = theme;
-    if (s.density === "compact") r.dataset.density = "compact";
-    if (s.unindexed === "silhouette") r.dataset.unindexed = "silhouette";
     var cols = s.columns || (s.showClicks === false ? { clicks: false } : {});
     if (cols.source == null && cols.egg === false) cols.source = false; // Source was the Egg column
-    var hide = ["source", "rarity", "clicks"].filter(function (c) { return cols[c] === false; });
+    var hide = ["source", "rarity", "clicks", "exists"].filter(function (c) { return cols[c] === false; });
     if (hide.length) r.dataset.hideCols = hide.join(" ");
   } catch (e) {}
 })();
@@ -33,7 +32,7 @@
 </head>
 <body>
 
-<a class="sr-only focus:not-sr-only focus:absolute focus:left-0 focus:top-0 focus:z-50 focus:bg-accent focus:text-on-accent focus:px-4 focus:py-2.5" href="#pet-table">Skip to checklist</a>
+<a class="sr-only focus:not-sr-only focus:absolute focus:left-0 focus:top-0 focus:z-50 focus:bg-accent focus:text-on-accent focus:px-4 focus:py-2.5" href="#pet-table">Skip to pet list</a>
 
 <header class="site-header" id="site-header">
   <div class="site-header-inner">
@@ -58,36 +57,8 @@
     <!-- <p class="page-sub"></p> -->
   </div>
 
-  <!-- First run: no profiles exist yet. Importing from the game is the route; a
-       manual profile is a text link under it that swaps the card over. -->
-  <section class="card prose-col mx-auto my-12" id="onboard" hidden>
-    <h2 class="text-xl mb-2 font-semibold">Get started</h2>
-
-    <div class="mt-4" id="onboard-panel-api">
-      <p class="text-muted text-[13px] mb-3">Import from game fills in your checklist from your in-game index.</p>
-      <div id="onboard-api-form"></div>
-      <p class="text-muted text-[13px] mt-4">Rather not?
-        <button type="button" class="linkish" id="onboard-show-manual">Set up manually</button></p>
-    </div>
-
-    <div class="mt-4 flex flex-col gap-3" id="onboard-panel-manual" hidden>
-      <p class="text-muted text-[13px]">Start with an empty profile and tick pets yourself.
-         The checkbox at the top of each column fills in what you already have.
-         <button type="button" class="linkish" id="onboard-show-api">Import from game instead</button></p>
-      <label class="field max-w-[360px]">
-        <span class="field-label">Profile name</span>
-        <input type="text" id="onboard-name" maxlength="40" placeholder="e.g. paints"
-               autocomplete="off" spellcheck="false">
-      </label>
-      <div class="flex flex-wrap items-center gap-3">
-        <button type="button" class="btn btn-primary" id="onboard-manual">Create profile</button>
-        <button type="button" class="linkish text-[13px]" id="onboard-import">Import a backup code</button>
-      </div>
-    </div>
-  </section>
-
   <!-- Main app -->
-  <div id="app" hidden>
+  <div id="app">
 
     <!-- Profile controls and overall progress share one card: the profile names
          whose numbers these are, so the two belong on one line rather than in
@@ -96,13 +67,23 @@
     <section class="card status-bar mb-3.5" aria-label="Profile and overall progress">
       <div class="status-profile">
         <p class="field-label">Profile</p>
-        <!-- The active profile is a heading, not a menu. Picking a different one
-             is rare enough to live behind Switch, which is also where New is —
-             creating and choosing are the same errand. -->
-        <div class="flex items-center justify-between gap-3 min-w-0">
-          <p class="profile-name min-w-0" id="profile-name">&mdash;</p>
-          <!-- Shown only for a profile linked to the API. -->
-          <button type="button" class="btn btn-quiet btn-sm shrink-0" id="api-refresh" hidden
+        <!-- The active profile is a heading, not a menu. Choosing, editing and
+             adding a profile all live behind the one Profiles button. -->
+        <div class="profile-head">
+          <!-- The linked player's Roblox avatar, from the last import or refresh. -->
+          <img class="profile-avatar" id="profile-avatar" alt="" width="44" height="44"
+               referrerpolicy="no-referrer" hidden>
+          <div class="min-w-0">
+            <p class="profile-name" id="profile-name">&mdash;</p>
+            <!-- The linked player, when the profile is not named after them,
+                 and how long ago the profile last synced. -->
+            <p class="profile-player" id="profile-player" hidden></p>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <!-- The only sync control. On a profile linked to the game it refreshes;
+               on one that is not linked yet it opens the connect form. -->
+          <button type="button" class="btn btn-quiet btn-sm" id="api-refresh" hidden
                   aria-label="Refresh from game" title="Refresh from game">
             <svg class="block motion-reduce:animate-none" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -110,38 +91,9 @@
               <path d="M21 3v5h-5"/>
               <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
               <path d="M8 16H3v5"/>
-            </svg></button>
-          <!-- The same slot, for a profile that is not linked to the API yet: the
-               way in for anyone who set up by hand and never saw the import. -->
-          <button type="button" class="btn btn-quiet btn-sm shrink-0" id="api-sync" hidden
-                  aria-haspopup="dialog">
-            <svg class="block shrink-0" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-              <path d="M21 3v5h-5"/>
-              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
-              <path d="M8 16H3v5"/>
-            </svg>Sync from game</button>
-        </div>
-        <p class="text-muted text-[12px]" id="lock-note" hidden>
-          Ticks are locked on this profile. Unlock it in Settings &gt; Your data.
-          <button type="button" class="linkish" id="lock-note-dismiss">Dismiss</button></p>
-        <div class="profile-actions">
+            </svg>Refresh</button>
           <button type="button" class="btn btn-quiet btn-sm" id="profile-switch"
-                  aria-haspopup="dialog">Switch profile</button>
-          <!-- Delete lives inside this dialog now, not as its own button in this
-               row — see the note by the Delete button in #rename-dialog. -->
-          <button type="button" class="btn btn-quiet btn-sm" id="profile-edit"
-                  aria-haspopup="dialog">Edit profile</button>
-          <!-- Backup and Export are neighbors on purpose: both get a copy of this
-               profile's data out, just in different shapes (a portable code vs a
-               human-readable list). -->
-          <button type="button" class="btn btn-quiet btn-sm" id="open-backup"
-                  aria-haspopup="dialog">Backup/Import</button>
-          <button type="button" class="btn btn-quiet btn-sm" data-open-export
-                  aria-haspopup="dialog">Export pets</button>
-          <button type="button" class="btn btn-quiet btn-sm" data-open-screenshot
-                  aria-haspopup="dialog">Screenshot to list</button>
+                  aria-haspopup="dialog">Profiles</button>
         </div>
       </div>
 
@@ -149,7 +101,8 @@
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="section-title" id="summary-title">Overall</h2>
           <p><strong class="text-[22px] tabular-nums" id="summary-value">0</strong>
-             <span class="text-muted tabular-nums" id="summary-total">/ 0</span></p>
+             <span class="text-muted tabular-nums" id="summary-total">/ 0</span>
+             <span class="summary-pct tabular-nums" id="summary-pct">0%</span></p>
         </div>
         <div class="bar" role="img" aria-labelledby="summary-title" id="summary-bar-wrap">
           <div class="bar-fill" id="summary-bar"></div>
@@ -158,6 +111,38 @@
       </div>
     </section>
 
+    <!-- Indexing tools and the leaderboard share a row on wide screens and stack
+         below that. -->
+    <div class="tools-row mb-3.5">
+    <!-- The tracker's main output, so it has a card of its own instead of
+         sitting among the profile buttons. -->
+    <section class="card index-tools" aria-label="Indexing tools">
+      <div class="index-tools-text">
+        <h2 class="section-title">Indexing tools</h2>
+        <p class="text-muted text-[13px]">Export a list of the pets you're missing or have indexed, or read pet names
+          from a screenshot, ready to paste into an index service.</p>
+      </div>
+      <div class="index-tools-actions">
+        <button type="button" class="btn btn-primary" data-open-export
+                aria-haspopup="dialog" aria-label="Export pet list" aria-describedby="export-hint"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg><span class="tool-label">Export pet list<span class="tool-hint" id="export-hint">Missing or indexed pets, as text or a spreadsheet</span></span></button>
+        <button type="button" class="btn" data-open-screenshot
+                aria-haspopup="dialog" aria-label="Scan screenshot" aria-describedby="scan-hint"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg><span class="tool-label">Scan screenshot<span class="tool-hint" id="scan-hint">Read pets from in-game inventory screenshots</span></span></button>
+      </div>
+    </section>
+
+    <!-- The game's top players; filled in by leaderboard.js. -->
+    <section class="card leaderboard-card" aria-label="Index leaderboard" data-leaderboard-card>
+      <div class="lb-head">
+        <h2 class="section-title">Index leaderboard</h2>
+        <!-- The active profile's rank; filled in by leaderboard.js. -->
+        <p class="lb-chip" data-lb-chip hidden></p>
+        <button type="button" class="btn btn-quiet btn-sm" data-open-leaderboard
+                aria-haspopup="dialog">See all</button>
+      </div>
+      <ol class="lb-list lb-top"></ol>
+    </section>
+    </div>
+
     <nav class="flex flex-wrap gap-1.5 mb-3.5" id="cat-nav" aria-label="Categories"></nav>
 
     <!-- Heads everything below it, not just the table: the filters narrow what
@@ -165,9 +150,30 @@
     <div class="flex flex-wrap items-baseline gap-3 mb-2">
       <h2 class="text-[17px] font-semibold" id="cat-title">World 1</h2>
       <p class="text-muted text-[13px] tabular-nums" id="cat-count"></p>
-      <div class="ml-auto flex gap-1.5" role="group" aria-label="View">
-        <button type="button" class="btn btn-sm btn-toggle" id="view-grid" data-view="grid" aria-pressed="true">Grid view</button>
-        <button type="button" class="btn btn-sm btn-toggle" id="view-list" data-view="list" aria-pressed="false">List view</button>
+      <p class="text-muted text-[13px]">Click a pet to see more details</p>
+      <div class="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        <!-- How the list is ordered. A view choice rather than a filter, so it lives beside the
+             view buttons and Clear filters leaves it alone. List only: the grid keeps the
+             in-game order, so the whole control is hidden there. The direction button sits
+             beside the menu, so the pair reads "Sort by: Clicks, Ascending". Both words are
+             drawn and the unused one hidden, so the button keeps one width. -->
+        <div class="flex items-center gap-1.5" id="sort-group">
+          <span class="text-muted text-[13px]" id="sort-label">Sort by</span>
+          <div class="select-wrap menu compact">
+            <button type="button" class="select-btn" id="filter-sort"
+                    aria-labelledby="sort-label filter-sort"
+                    aria-haspopup="listbox" aria-expanded="false"></button>
+            <span class="select-sizer" id="sort-sizer"></span>
+            <div class="menu-panel" id="sort-panel" hidden></div>
+          </div>
+          <button type="button" class="btn btn-sm sort-dir" id="sort-dir">
+          <span data-dir="asc">Ascending</span><span data-dir="desc">Descending</span>
+        </button>
+        </div>
+        <div class="flex gap-1.5" role="group" aria-label="View">
+          <button type="button" class="btn btn-sm btn-toggle" id="view-grid" data-view="grid" aria-pressed="true"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Grid view</button>
+          <button type="button" class="btn btn-sm btn-toggle" id="view-list" data-view="list" aria-pressed="false"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/></svg>List view</button>
+        </div>
       </div>
     </div>
 
@@ -179,7 +185,7 @@
       </label>
       <!-- All four menus are buttons opening a list the page draws itself (see
            mountMenu in ui.js) instead of native selects, so they open the same
-           way in every browser, and Source and Rarity can be checklists.
+           way in every browser, and Source and Rarity can be multi-selects.
 
            The menus hold one category's sources and rarities, so left to themselves
            they are a different width in every world and the whole filter row
@@ -196,7 +202,7 @@
           <div class="menu-panel" id="source-panel" hidden></div>
         </div>
       </div>
-      <!-- Several rarities can be ticked at once; nothing ticked means every rarity. -->
+      <!-- Several rarities can be picked at once; none picked means every rarity. -->
       <div class="field">
         <span class="field-label" id="rarity-label">Rarity</span>
         <div class="select-wrap menu">
@@ -217,12 +223,12 @@
           <div class="menu-panel" id="status-panel" hidden></div>
         </div>
       </div>
-      <!-- Which variants are still unticked, not how far along the pet is overall
+      <!-- Which variants are still missing, not how far along the pet is overall
            — a separate axis from Status on purpose, so the two combine (e.g.
            Incomplete + Missing Golden) instead of one dropdown trying to hold
-           both. A checklist: a pet matches while it is missing any ticked
+           both. A multi-select: a pet matches while it is missing any picked
            variant. Options are only the variants the active category actually
-           has, same as the tick columns; see usedVariants in ui.js.
+           has, same as the variant columns; see usedVariants in ui.js.
 
            Its placeholder is "No filter" rather than "All variants" — it
            reads fine paired with a neutral label like Source or Rarity, but
@@ -242,11 +248,6 @@
         </div>
       </div>
       <button type="button" class="btn btn-quiet" id="filter-reset">Clear filters</button>
-
-      <!-- Always present, enabled only when there is something to roll back:
-           appearing and vanishing made the row of buttons jump. Steps back
-           through everything done since the page was loaded. -->
-      <button type="button" class="btn btn-quiet ml-auto" id="bulk-undo" disabled>Undo</button>
     </section>
 
     <!-- Both views live in one wrapper so they can share a height: the list is a
@@ -259,17 +260,9 @@
       <div class="gv-variants">
         <span class="btn btn-sm btn-toggle">Normal</span><span class="btn btn-sm btn-toggle">Golden</span><span class="btn btn-sm btn-toggle">Toxic</span><span class="btn btn-sm btn-toggle">Galaxy</span>
       </div>
-      <p class="gv-count">Normal collected (000/0000)</p>
+      <p class="gv-count">Normal indexed (000/0000)</p>
     </div>
-    <section aria-label="Pet checklist" id="list-view" hidden>
-      <!-- Shown only while the active profile has no ticks at all, so it retires
-           itself the moment anyone does anything; Dismiss makes that permanent. -->
-      <p class="text-muted text-[13px] flex flex-wrap items-center gap-2 mb-2" id="bulk-hint" hidden>
-        <span>Every column has a checkbox at the
-              top that fills in each pet shown. Narrow the list with the filters
-              first, or shift-click two boxes in the same column to fill in the rows between them.</span>
-        <button type="button" class="linkish" id="bulk-hint-dismiss">Dismiss</button>
-      </p>
+    <section aria-label="Pet list" id="list-view" hidden>
       <div class="table-scroll sticky-head">
         <table class="pet-table" id="pet-table">
           <thead id="pet-thead"></thead>
@@ -279,11 +272,10 @@
       <p class="py-7 px-3 text-center text-muted" id="empty-state" hidden>No pets match the current filters.</p>
     </section>
 
-    <!-- Alternative to the checklist above: the in-game index layout. Tiles are
-         buttons; clicking one toggles that pet's tick for the chosen variant. -->
+    <!-- Alternative to the list above: the in-game index layout, one variant at a time. -->
     <section aria-label="Pet index grid" id="grid-view">
       <div class="gv-bar">
-        <div class="gv-variants" id="gv-variants" role="group" aria-label="Variant"></div>
+        <div class="gv-variants" id="gv-variants" role="group" aria-label="Tier"></div>
         <p class="gv-count" id="gv-count"></p>
       </div>
       <!-- A fixed window onto the grid, like the game's index panel: a set number
@@ -305,59 +297,21 @@
 
 <!-- Switching and creating are one dialog because they are one errand: you come
      here to work on a different profile, and sometimes that profile does not
-     exist yet. Each row carries its own tick count, which is the only reliable
+     exist yet. Each row carries its own pet count, which is the only reliable
      way to tell two similarly named profiles apart. -->
 <dialog id="switch-dialog" class="dialog max-w-[460px]">
   <form method="dialog" class="float-right -mt-2 -mr-1.5">
     <button class="dialog-x" aria-label="Close">&times;</button>
   </form>
-  <h2>Switch profile</h2>
-  <p class="text-muted text-[13px]">Each profile keeps its own checklist.</p>
+  <h2>Profiles</h2>
+  <p class="text-muted text-[13px]">Each profile has its own index.</p>
 
   <ul class="profile-list" id="switch-list" aria-label="Profiles"></ul>
 
-  <form class="flex flex-wrap items-end gap-2 mt-4 pt-4 border-t border-edge" id="switch-new-form">
-    <label class="field flex-1 min-w-[200px]">
-      <span class="field-label">New profile</span>
-      <input type="text" id="switch-new-name" maxlength="40" autocomplete="off"
-             spellcheck="false" required placeholder="e.g. alt">
-    </label>
-    <button type="submit" class="btn btn-primary">Create</button>
-  </form>
-  <p class="text-danger text-[13px] empty:hidden mt-2" id="switch-new-error" role="alert"></p>
-</dialog>
-
-<dialog id="rename-dialog" class="dialog max-w-[460px]" aria-label="Edit profile">
-  <form method="dialog" class="float-right -mt-2 -mr-1.5">
-    <button class="dialog-x" aria-label="Close">&times;</button>
-  </form>
-  <h2>Edit profile</h2>
-  <p class="text-muted text-[13px]">Renaming does not affect this profile's checklist.</p>
-  <form id="rename-dialog-form" class="flex flex-col gap-3 mt-4">
-    <label class="field">
-      <span class="field-label">Profile name</span>
-      <input type="text" id="rename-dialog-name" maxlength="40" autocomplete="off"
-             spellcheck="false" required placeholder="e.g. paints">
-    </label>
-    <!-- Only for a profile linked to the API: replace the token if you regenerate it. -->
-    <label class="field" id="rename-dialog-token-wrap" hidden>
-      <span class="field-label">Access token</span>
-      <input type="password" id="rename-dialog-token" maxlength="200" autocomplete="off"
-             spellcheck="false">
-      <span class="text-muted text-[13px]">Paste the new token here if you regenerate it.</span>
-    </label>
-    <p class="text-danger text-[13px] empty:hidden" id="rename-dialog-error" role="alert"></p>
-    <div class="flex gap-2 justify-end">
-      <button type="button" class="btn btn-quiet" data-close-dialog>Cancel</button>
-      <button type="submit" class="btn btn-primary">Save</button>
-    </div>
-  </form>
-
-  <!-- Away from the rename form, behind its own confirm dialog: the only
-       action here you cannot take back. -->
-  <div class="flex items-center justify-between gap-3 mt-4 pt-4 border-t border-edge">
-    <p class="text-muted text-[13px]">Delete this profile and its checklist.</p>
-    <button type="button" class="btn btn-quiet btn-danger btn-sm" id="profile-delete">Delete</button>
+  <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-edge">
+    <button type="button" class="btn btn-primary" id="switch-add" aria-haspopup="dialog"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add new profile</button>
+    <!-- Asks to confirm, then deletes the active profile and its index. -->
+    <button type="button" class="btn btn-quiet btn-danger" id="profile-delete" aria-haspopup="dialog"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>Delete current profile</button>
   </div>
 </dialog>
 
@@ -367,11 +321,11 @@
   <p class="text-[13px] mt-3">This cannot be undone.</p>
   <div class="flex gap-2 justify-end mt-5">
     <button type="button" class="btn btn-quiet" data-close-dialog>Cancel</button>
-    <button type="button" class="btn btn-danger-solid" id="delete-dialog-confirm">Delete profile</button>
+    <button type="button" class="btn btn-danger-solid" id="delete-dialog-confirm"><svg class="block shrink-0" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>Delete profile</button>
   </div>
 </dialog>
 
-<!-- The API import form. Cloned into the onboarding card and into the backup
+<!-- The API import form. Cloned into the onboarding card and into the game sync
      dialog, so the steps and fields are written once. -->
 <template id="api-form-template">
   <div class="flex flex-col gap-3">
@@ -383,8 +337,10 @@
         <li>Click <strong>Sign in with Roblox</strong> and log in to your Roblox account.</li>
         <li>Click <strong>Confirm and Give Access</strong> when Roblox asks. It only reads your
           user ID and public profile.</li>
-        <li>You will be sent back to the access tokens page. Click <strong>Generate</strong>,
-          then copy your token and paste it below.</li>
+        <li>You will be sent back to the access tokens page. Click <strong>Generate</strong>.</li>
+        <li>Under <strong>Scopes</strong>, open <strong>Select scopes</strong> and make sure
+          <strong>Index</strong> is selected.</li>
+        <li>Copy your token and paste it below.</li>
       </ol>
     </div>
     <label class="field max-w-[360px]">
@@ -395,12 +351,7 @@
       <span class="field-label">Access token</span>
       <input type="password" data-api="token" maxlength="200" autocomplete="off" spellcheck="false">
     </label>
-    <label class="field max-w-[360px]" data-api="name-wrap" hidden>
-      <span class="field-label">Profile name <span class="normal-case">(optional)</span></span>
-      <input type="text" data-api="name" maxlength="40" autocomplete="off" spellcheck="false"
-             placeholder="Defaults to your username">
-    </label>
-    <p class="text-[13px]" data-api="target" hidden>Imports into <strong data-api="current-name"></strong>. Ticks not in your in-game index are removed.</p>
+    <p class="text-[13px]" data-api="target" hidden>Imports into <strong data-api="current-name"></strong><span data-api="current-player"></span>. Pets not in your index are removed.</p>
     <p class="text-muted text-[13px]">
       Your username and token are sent through a small proxy service to the
       Powerful Studio API to read your index. The proxy does not store or log
@@ -408,14 +359,38 @@
     </p>
     <div class="flex flex-wrap gap-2 items-center" data-api="actions">
       <button type="button" class="btn btn-primary" data-api="connect">Import from game</button>
-      <button type="button" class="btn btn-quiet" data-api="disconnect" hidden>Disconnect</button>
     </div>
     <p class="text-[13px] empty:hidden" data-api="status" role="status"></p>
   </div>
 </template>
 
+<!-- First run: opens on every visit that has no profile, and from Profiles to add another. The page behind it works
+     without one (Search, Export pet list, Scan screenshot), so it can be
+     closed with the x, Escape, a click outside or Skip for now. -->
+<dialog id="onboard-dialog" class="dialog">
+  <form method="dialog" class="float-right -mt-2 -mr-1.5">
+    <button class="dialog-x" aria-label="Close">&times;</button>
+  </form>
+
+  <div id="onboard-intro">
+    <h2>Welcome</h2>
+    <p class="text-muted text-[13px]">Track your Rebirth Champions Ultimate pet index: search every pet, build lists for index services, and see what you're missing.</p>
+
+    <h3 class="section-title mt-5">Get started</h3>
+    <p class="text-muted text-[13px]">Import from game copies your pet index from the game into the tracker, using your Roblox username and an access token. It's optional: without it you can still search every pet, export lists and scan screenshots. Choose Skip for now to start without one.</p>
+  </div>
+
+  <!-- The same form, opened from Profiles to make another profile. -->
+  <div id="onboard-add" hidden>
+    <h2>Add new profile</h2>
+    <p class="text-muted text-[13px]">Imports a player's index from the game into a new profile.</p>
+  </div>
+
+  <div class="mt-4" id="onboard-api-form"></div>
+</dialog>
+
 <!-- Shown once, to a visitor who has profiles but none synced with the game: the
-     import is easy to miss for anyone who set up by hand before it existed. -->
+     import is easy to miss for anyone whose profiles predate it. -->
 <dialog id="sync-dialog" class="dialog">
   <form method="dialog" class="float-right -mt-2 -mr-1.5">
     <button class="dialog-x" aria-label="Close">&times;</button>
@@ -423,65 +398,27 @@
 
   <h2>Sync your index from the game</h2>
   <p class="text-muted text-[13px]">
-    Fill your checklist from your in-game index instead of ticking by hand, and
-    refresh it any time. A synced profile is locked afterwards so it stays matched
-    with the game; Settings &gt; Your data unlocks it.
+    Fill your index from the game and refresh it any time.
   </p>
 
   <div class="mt-4" id="sync-api-form"></div>
 </dialog>
 
-<dialog id="backup-dialog" class="dialog">
+<dialog id="game-sync-dialog" class="dialog">
   <form method="dialog" class="float-right -mt-2 -mr-1.5">
     <button class="dialog-x" aria-label="Close">&times;</button>
   </form>
 
-  <h2>Backup/Import</h2>
-  <p class="text-muted text-[13px]">
-    Import your index from the game, or move a profile to another browser or
-    device with a backup code.
-  </p>
+  <h2>Game sync</h2>
+  <p class="text-muted text-[13px]">Import this profile's index from the game.</p>
 
-  <div class="tabs mt-4" role="tablist">
-    <button type="button" class="tab is-active" id="tab-api" role="tab" aria-selected="true">From game</button>
-    <button type="button" class="tab" id="tab-export" role="tab" aria-selected="false">Backup code</button>
-    <button type="button" class="tab" id="tab-import" role="tab" aria-selected="false">Import code</button>
-  </div>
-
-  <div id="panel-api"></div>
-
-  <div class="flex flex-col gap-3" id="panel-export" hidden>
-    <p class="text-[13px]">Backup code for <strong id="export-profile-name"></strong>:</p>
-    <textarea id="export-code" readonly rows="5" spellcheck="false" aria-label="Backup code"></textarea>
-    <p class="text-muted text-[13px]" id="export-meta"></p>
-    <button type="button" class="btn btn-primary self-start" id="copy-code">Copy to clipboard</button>
-  </div>
-
-  <div class="flex flex-col gap-3" id="panel-import" hidden>
-    <label class="field">
-      <span class="field-label">Profile name to import into</span>
-      <input type="text" id="import-name" maxlength="40" autocomplete="off"
-             spellcheck="false" placeholder="Leave blank to use the name stored in the code">
-    </label>
-    <label class="field">
-      <span class="field-label">Backup code</span>
-      <textarea id="import-code" rows="5" spellcheck="false" placeholder="RCU1…"></textarea>
-    </label>
-    <fieldset class="border-0 p-0 m-0 flex flex-col gap-1.5">
-      <legend class="field-label">If the profile already has progress</legend>
-      <label class="text-sm flex gap-2 items-center"><input type="radio" name="import-mode" value="merge" checked> Merge with existing ticks</label>
-      <label class="text-sm flex gap-2 items-center"><input type="radio" name="import-mode" value="replace"> Replace existing ticks</label>
-    </fieldset>
-    <button type="button" class="btn btn-primary self-start" id="do-import">Import</button>
-    <p class="text-[13px] empty:hidden" id="import-status" role="status"></p>
-  </div>
+  <div class="mt-4" id="panel-api"></div>
 </dialog>
 
 <!-- Reserved for one-off events with nowhere else to show themselves: a renamed
-     or deleted profile, a copied backup code, storage being unavailable. Edits
+     or deleted profile, storage being unavailable. Edits
      do NOT raise one — they are their own feedback (the boxes move, the counts
-     move) and the Undo button in the bulk bar is always there to take them back,
-     so a panel sliding over the table on every fill was noise. -->
+     move), so a panel sliding over the table was noise. -->
 <div class="fixed left-1/2 bottom-6 -translate-x-1/2 bg-raised border border-edge-hi rounded-full px-[18px] py-2 text-sm toast-shadow z-50"
      id="toast" hidden>
   <span id="toast-text" role="status" aria-live="polite"></span>

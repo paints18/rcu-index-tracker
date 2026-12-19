@@ -35,7 +35,7 @@ function buildDialog(entry) {
   dialog.append(body);
 
   const footer = el("div", "flex items-center justify-between gap-3 mt-5");
-  const all = el("button", "linkish text-[13px]", "All updates →");
+  const all = el("button", "btn btn-quiet", "All updates →");
   all.type = "button";
   all.addEventListener("click", () => {
     dialog.close();

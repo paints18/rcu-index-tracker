@@ -1,5 +1,5 @@
 /**
- * Grid view: the in-game index layout as an alternative to the checklist table.
+ * Grid view: the in-game index layout as an alternative to the list table.
  *
  * Rendering only. State and persistence stay in main.js; this module builds tiles
  * from a pet list and a progress object and exposes syncTile so a click can
@@ -17,6 +17,8 @@
  */
 
 import { sourceKind } from "./source-kinds.js";
+import { existCount, loadExistCounts } from "./exist-counts.js";
+import { tierFigures } from "./pet-card-model.js";
 
 const IMAGES_URL = "data/pet-images.json";
 const IMAGE_DIR = "assets/pets";
@@ -40,9 +42,20 @@ export function loadPetImages() {
   return imagesPromise;
 }
 
-function imageUrl(images, slug, variantId) {
+/** The icon of one pet variant, or null when there is none (also used by the pet card). */
+export function imageUrl(images, slug, variantId) {
   const id = images[slug]?.[VARIANT_ORDER.indexOf(variantId)];
   return id ? `${IMAGE_DIR}/${id}.webp` : null;
+}
+
+/** A pet's icon for the list view: its normal image, or its first variant that has one. */
+export function petIconUrl(images, pet) {
+  const order = pet.variants.includes("normal") ? ["normal", ...pet.variants] : pet.variants;
+  for (const variantId of order) {
+    const src = imageUrl(images, pet.slug, variantId);
+    if (src) return src;
+  }
+  return null;
 }
 
 function tileLabel(pet, variant, caught) {
@@ -66,8 +79,6 @@ const grid = {
   /** Rendered range of items: [from, to). */
   from: 0,
   to: 0,
-  /** Item index that holds the grid's Tab stop. */
-  stop: 0,
 };
 
 function buildTile(position) {
@@ -75,18 +86,15 @@ function buildTile(position) {
   const pet = grid.items[position];
   const caught = (grid.getProgress()[pet.slug] ?? []).includes(variant.id);
 
-  const tile = document.createElement("button");
-  tile.type = "button";
+  const tile = document.createElement("div");
   tile.className = "gv-tile";
-  tile.tabIndex = position === grid.stop ? 0 : -1; // one tile at a time is a Tab stop
+  tile.setAttribute("role", "img");
   tile.dataset.position = String(position);
   tile.dataset.slug = pet.slug;
   tile.dataset.variant = variant.id;
   tile.dataset.variantLabel = variant.label;
   tile.dataset.rarity = (pet.rarity ?? "").toLowerCase();
   tile.dataset.name = pet.name;
-  // Tiles made while scrolling must match the lock too; main.js only sees existing ones.
-  tile.setAttribute("aria-disabled", String(document.documentElement.hasAttribute("data-ticks-locked")));
 
   const src = imageUrl(images, pet.slug, variant.id);
   if (src) {
@@ -110,7 +118,6 @@ function buildTile(position) {
 /** Put one tile in line with whether the pet is indexed. */
 export function syncTile(tile, caught, pet, variant) {
   tile.classList.toggle("is-caught", caught);
-  tile.setAttribute("aria-pressed", String(caught));
   const label = tileLabel(
     pet ?? { name: tile.dataset.name },
     variant ?? { label: tile.dataset.variantLabel },
@@ -152,18 +159,6 @@ function windowRows() {
   return { totalRows, first, last };
 }
 
-/** Make sure exactly one rendered tile can be reached with Tab. */
-function ensureTabStop() {
-  const { host } = grid;
-  if (host.querySelector('.gv-tile[tabindex="0"]')) return;
-  const tiles = [...host.children];
-  if (!tiles.length) return;
-  // The stop scrolled out of the window: use the first tile that is on screen instead.
-  const onScreen = Math.ceil(grid.scroller.scrollTop / grid.rowStep) * grid.cols;
-  const target = tiles.find((t) => Number(t.dataset.position) >= onScreen) ?? tiles[0];
-  target.tabIndex = 0;
-}
-
 /**
  * Bring the rendered tiles in line with the scroll position. Cheap when nothing
  * moved a whole row, so it can run on every scroll event.
@@ -199,7 +194,6 @@ function renderWindow(force = false) {
   }
   grid.from = from;
   grid.to = to;
-  ensureTabStop();
 }
 
 /**
@@ -219,7 +213,6 @@ export function renderGrid(host, pets, getProgress, variant, images) {
   grid.getProgress = getProgress;
   grid.items = pets.filter((pet) => pet.variants.includes(variant.id));
   grid.position = new Map(grid.items.map((pet, i) => [pet.slug, i]));
-  grid.stop = 0;
   grid.from = 0;
   grid.to = 0;
 
@@ -254,26 +247,6 @@ export function countGrid() {
   return { done, total: grid.items.length };
 }
 
-/** Scroll a pet into view, draw its tile and focus it. No-op for a pet not in the grid. */
-export function focusGridPet(slug) {
-  const position = grid.position.get(slug);
-  if (position != null) focusPosition(position);
-}
-
-/** Scroll just far enough to show a row, draw the window around it, and focus the tile. */
-function focusPosition(position) {
-  const { scroller, cols, rowStep } = grid;
-  const gap = parseFloat(getComputedStyle(grid.host).rowGap) || 0;
-  const rowTop = Math.floor(position / cols) * rowStep;
-  const rowBottom = rowTop + rowStep - gap;
-  if (rowTop < scroller.scrollTop) scroller.scrollTop = rowTop;
-  else if (rowBottom > scroller.scrollTop + scroller.clientHeight) {
-    scroller.scrollTop = rowBottom - scroller.clientHeight;
-  }
-  renderWindow(); // the scroll event arrives later; the tile is needed now
-  grid.host.querySelector(`.gv-tile[data-position="${position}"]`)?.focus({ preventScroll: true });
-}
-
 /**
  * Keep the rendered tiles following the scroll position and the grid's width.
  *
@@ -290,77 +263,6 @@ export function attachGridWindow(host, scroller) {
     measure();
     renderWindow(before !== `${grid.cols}/${grid.rowStep}`);
   }).observe(scroller);
-}
-
-/* ---------- keyboard ---------- */
-
-/**
- * Arrow-key movement across the tiles, and a single Tab stop for the whole grid.
- *
- * Without the roving tabindex every tile is its own Tab stop, so getting past a
- * category means tabbing through hundreds of buttons. Here Tab enters the grid
- * on the tile that last had focus (the first one after a re-render) and the next
- * Tab leaves it. Space and Enter already tick a focused tile, being buttons.
- *
- * Movement works on the whole list, not just the tiles that exist, and scrolls to
- * wherever it lands. It stops at the edges rather than wrapping, as in the list view.
- *
- * @param {HTMLElement} host The grid container.
- */
-export function attachGridKeys(host) {
-  host.addEventListener("focusin", (event) => {
-    const tile = event.target.closest?.(".gv-tile");
-    if (!tile) return;
-    host.querySelector('.gv-tile[tabindex="0"]')?.setAttribute("tabindex", "-1");
-    tile.tabIndex = 0;
-    grid.stop = Number(tile.dataset.position);
-  });
-
-  host.addEventListener("keydown", (event) => {
-    const tile = event.target.closest?.(".gv-tile");
-    if (!tile || event.altKey || event.metaKey) return;
-
-    const at = Number(tile.dataset.position);
-    const { cols, rowStep, scroller } = grid;
-    const last = grid.items.length - 1;
-    const rowStart = at - (at % cols);
-    let next = at;
-
-    switch (event.key) {
-      case "ArrowLeft":
-        next = Math.max(at - 1, 0);
-        break;
-      case "ArrowRight":
-        next = Math.min(at + 1, last);
-        break;
-      case "ArrowUp":
-        next = at - cols >= 0 ? at - cols : at;
-        break;
-      case "ArrowDown":
-        // From a short last row there may be no tile directly below; land on the
-        // last one instead of doing nothing, unless this already is the last row.
-        next = at + cols <= last ? at + cols : at < last - (last % cols) ? last : at;
-        break;
-      case "Home":
-        next = event.ctrlKey ? 0 : rowStart;
-        break;
-      case "End":
-        next = event.ctrlKey ? last : Math.min(rowStart + cols - 1, last);
-        break;
-      case "PageUp":
-      case "PageDown": {
-        const rows = Math.max(1, Math.floor(scroller.clientHeight / Math.max(rowStep, 1)));
-        const jump = rows * cols;
-        next = event.key === "PageUp" ? Math.max(at - jump, at % cols) : Math.min(at + jump, last);
-        break;
-      }
-      default:
-        return;
-    }
-
-    event.preventDefault(); // these keys would otherwise scroll the page
-    if (next !== at) focusPosition(next);
-  });
 }
 
 /* ---------- hover card ---------- */
@@ -401,6 +303,15 @@ const ICON_GAME = icon(
 const ICON_STAR = icon(
   '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="#f2c14e" stroke="#a9791c"/>',
 );
+const ICON_GLOBE = icon(
+  '<circle cx="12" cy="12" r="8.5" fill="#6fbf8e" stroke="#2f7a52"/>' +
+    '<path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17" fill="none" stroke="#2f7a52"/>',
+);
+
+const ICON_COIN = icon(
+  '<circle cx="12" cy="12" r="8.5" fill="#f2c14e" stroke="#a9791c"/>' +
+    '<circle cx="12" cy="12" r="5" fill="none" stroke="#a9791c"/>',
+);
 
 /** The hover card's icon for a source, by its kind (see source-kinds.js). */
 const KIND_ICONS = {
@@ -433,9 +344,13 @@ function row(icon, text) {
   return line;
 }
 
+/** "1,370 exists", the same digit grouping in every locale. */
+const existText = (count) => `${count.toLocaleString("en-US")} exists`;
+
 /**
- * A card that follows the tile under the pointer or keyboard focus: name, rarity,
- * clicks and source, as in the game. One element, reused for every tile.
+ * A card that follows the tile under the pointer: name, rarity,
+ * clicks, source, and how many of that variant exist (Legendary and rarer
+ * only; see exist-counts.js). One element, reused for every tile.
  *
  * @param {HTMLElement} host The grid container (listeners are delegated to it).
  * @param {HTMLElement} scroller The grid's scroll window, so scrolling hides the card.
@@ -479,13 +394,25 @@ export function attachHoverCard(host, scroller, lookup) {
     const rarity = document.createElement("div");
     rarity.className = "gv-tip-rarity";
     rarity.textContent = pet.rarity ?? "";
+    rarity.dataset.rarity = tile.dataset.rarity ?? "";
     rarity.style.setProperty("--rc", getComputedStyle(tile).getPropertyValue("--rc"));
 
     const parts = [name, rarity];
-    const clicks = clicksText(pet.clicks);
-    if (clicks) parts.push(Object.assign(document.createElement("hr"), { className: "gv-tip-rule" }), row(ICON_CLICK, clicks));
-    if (pet.source && pet.source !== "-") {
-      parts.push(Object.assign(document.createElement("hr"), { className: "gv-tip-rule" }), row(sourceIcon(pet.source), pet.source));
+    // The figures of the tile's own tier: Golden, Toxic and Galaxy multiply the listed ones.
+    const figures = tierFigures(pet, tile.dataset.variant);
+    const clicks = clicksText(figures.clicks ?? pet.clicks);
+    const currency = pet.currency && (figures.currency ?? pet.currency.amount);
+    if (clicks || currency) parts.push(Object.assign(document.createElement("hr"), { className: "gv-tip-rule" }));
+    if (clicks) parts.push(row(ICON_CLICK, clicks));
+    if (currency) parts.push(row(ICON_COIN, `x${currency} ${pet.currency.name}`));
+    const sources = pet.sources.filter((s) => s !== "-");
+    if (sources.length) {
+      parts.push(Object.assign(document.createElement("hr"), { className: "gv-tip-rule" }));
+      for (const source of sources) parts.push(row(sourceIcon(source), source));
+    }
+    const exist = existCount(pet.slug, tile.dataset.variant);
+    if (exist != null) {
+      parts.push(Object.assign(document.createElement("hr"), { className: "gv-tip-rule" }), row(ICON_GLOBE, existText(exist)));
     }
 
     card.replaceChildren(...parts);
@@ -497,26 +424,24 @@ export function attachHoverCard(host, scroller, lookup) {
 
   host.addEventListener("mouseover", (event) => {
     const tile = tileOf(event);
-    if (tile) show(tile);
+    if (!tile) return;
+    show(tile);
+    // The counts are fetched on the first hover; the open card is redrawn once they arrive.
+    loadExistCounts().then((loaded) => {
+      if (loaded && current === tile) {
+        current = null;
+        show(tile);
+      }
+    });
   });
   host.addEventListener("mouseout", (event) => {
     const tile = tileOf(event);
     // Moving between a tile and its own icon is not leaving it.
     if (tile && event.relatedTarget?.closest?.(".gv-tile") !== tile) hide();
   });
-  host.addEventListener("focusin", (event) => {
-    const tile = tileOf(event);
-    if (tile) show(tile);
-  });
-  host.addEventListener("focusout", hide);
-  // Scrolling hides the card, except for a keyboard-focused tile: focusing one
-  // scrolls it into view, and that scroll event arrives after the card is shown.
-  const onScroll = () => {
-    if (current?.matches(":focus-visible")) place(current);
-    else hide();
-  };
-  scroller.addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("scroll", onScroll, { passive: true });
+  // Scrolling hides the card.
+  scroller.addEventListener("scroll", hide, { passive: true });
+  addEventListener("scroll", hide, { passive: true });
   addEventListener("resize", hide);
   // Scrolling adds and removes tiles; the card only has to go if its own tile did.
   new MutationObserver(() => {

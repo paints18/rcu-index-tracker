@@ -2,46 +2,11 @@
  * Loads data/pets.json and builds lookup indexes.
  *
  * Everything downstream addresses pets by slug via `bySlug`. Array order in
- * pets.json is used for display order only — no state, no storage key, and no
- * backup code depends on it, so pets can be reordered or inserted freely.
+ * pets.json is used for display order only — no state or storage key depends
+ * on it, so pets can be reordered or inserted freely.
  */
 
 const DATA_URL = new URL("../../data/pets.json", import.meta.url);
-const CODES_URL = new URL("../../data/codes.json", import.meta.url);
-
-/**
- * The permanent slug -> integer ledger backup codes are indexed by. It is
- * maintained by a GitHub Action, so between a data push and that Action landing
- * there can be pets with no integer yet. That is expected and handled: such
- * pets fall back to being named by slug in backup codes.
- */
-async function loadCodes() {
-  try {
-    const response = await fetch(CODES_URL, { cache: "no-cache" });
-    if (!response.ok) return new Map();
-
-    const doc = await response.json();
-    const codes = doc?.codes;
-    if (!codes || typeof codes !== "object" || Array.isArray(codes)) return new Map();
-
-    const entries = Object.entries(codes).filter(([, code]) => Number.isInteger(code) && code >= 0);
-
-    // Two pets on one integer would make every backup code that mentions it
-    // ambiguous. Neither gets a code, so both fall back to being named by slug.
-    const owners = new Map();
-    for (const [slug, code] of entries) owners.set(code, [...(owners.get(code) ?? []), slug]);
-    const shared = [...owners].filter(([, slugs]) => slugs.length > 1);
-    if (shared.length) {
-      console.error("data/codes.json gives the same integer to several pets:", shared);
-      const dropped = new Set(shared.flatMap(([, slugs]) => slugs));
-      return new Map(entries.filter(([slug]) => !dropped.has(slug)));
-    }
-    return new Map(entries);
-  } catch {
-    // A missing or malformed ledger must never break the tracker.
-    return new Map();
-  }
-}
 
 /**
  * How long a value may be, in characters, before it stops being allowed to set
@@ -98,7 +63,7 @@ function widestValues(pets) {
 
   return {
     name: pick(pets.map((p) => p.name), WIDTH_CAP.name),
-    source: pick(pets.map((p) => p.source), WIDTH_CAP.source),
+    source: pick(pets.map((p) => [p.source, moreSourcesText(p)].filter(Boolean).join(" ")), WIDTH_CAP.source),
     rarity: pick(pets.map((p) => p.rarity), WIDTH_CAP.rarity),
     clicks: pick(pets.map((p) => p.clicks), WIDTH_CAP.clicks),
   };
@@ -117,19 +82,27 @@ function minBy(values, score) {
 export function sourceOptions(index, category) {
   const tabOf = new Map(); // source -> label of the first tab it appears in
   for (const pet of category.pets) {
-    if (pet.source && pet.source !== "-" && !tabOf.has(pet.source)) {
-      tabOf.set(pet.source, index.categories.find((c) => c.id === pet.categoryId)?.label);
+    for (const source of pet.sources) {
+      if (source !== "-" && !tabOf.has(source)) {
+        tabOf.set(source, index.categories.find((c) => c.id === pet.categoryId)?.label);
+      }
     }
   }
   const sectioned = category.virtual === true && new Set(tabOf.values()).size > 1;
   return [...tabOf].map(([value, tab]) => (sectioned ? { value, label: value, group: tab } : { value, label: value }));
 }
 
+/** The pet's `extraSources` from the data: strings only, none repeating the main source. */
+function extraSourcesOf(pet) {
+  if (!Array.isArray(pet.extraSources)) return [];
+  return [...new Set(pet.extraSources.filter((s) => typeof s === "string" && s && s !== pet.source))];
+}
+
+/** "+2" for a pet with two more sources, "" for one with none. */
+export const moreSourcesText = (pet) => (pet.extraSources.length ? `+${pet.extraSources.length}` : "");
+
 export async function loadIndex() {
-  const [response, codes] = await Promise.all([
-    fetch(DATA_URL, { cache: "no-cache" }),
-    loadCodes(),
-  ]);
+  const response = await fetch(DATA_URL, { cache: "no-cache" });
 
   if (!response.ok) {
     throw new Error(`Could not load pet data (HTTP ${response.status}).`);
@@ -144,11 +117,10 @@ export async function loadIndex() {
     .filter(Boolean)
     .map((v) => ({ id: v.id, label: v.label }));
   const bySlug = new Map();
-  const byCode = new Map();
   const duplicates = [];
 
   const categories = doc.categories.filter(Boolean).map((cat) => {
-    // An entry with no slug cannot be ticked or backed up, so it is left out.
+    // An entry with no slug has nothing to track, so it is left out.
     const listed = (Array.isArray(cat.pets) ? cat.pets : []).filter(
       (pet) => pet && typeof pet.slug === "string" && pet.slug,
     );
@@ -157,17 +129,26 @@ export async function loadIndex() {
         slug: pet.slug,
         name: pet.name,
         source: pet.source ?? null,
+        // Where else the pet comes from; `source` is the main one. `sources` lists
+        // every one, main first, for filters, search and display.
+        extraSources: extraSourcesOf(pet),
         rarity: pet.rarity ?? null,
         clicks: pet.clicks ?? null,
+        // The event currency the pet gives, as { name, amount } with the amount as the game shows it.
+        currency:
+          pet.currency && typeof pet.currency.name === "string" && pet.currency.amount != null
+            ? { name: pet.currency.name, amount: String(pet.currency.amount) }
+            : null,
+        // The update the pet came out in, as a key of `releases` (91, "launch"). Null when unknown.
+        added: typeof pet.added === "number" || (typeof pet.added === "string" && pet.added) ? pet.added : null,
         variants: Array.isArray(pet.variants) ? pet.variants : [],
         categoryId: cat.id,
-        code: codes.get(pet.slug) ?? null,
       };
+      entry.sources = [entry.source, ...entry.extraSources].filter(Boolean);
       if (bySlug.has(entry.slug)) {
         duplicates.push(entry.slug);
       } else {
         bySlug.set(entry.slug, entry);
-        if (entry.code !== null) byCode.set(entry.code, entry);
       }
       return entry;
     });
@@ -177,16 +158,16 @@ export async function loadIndex() {
       label: cat.label,
       pets,
       // Distinct sources and rarities, in first-seen order, for the filter menus.
-      sources: [...new Set(pets.map((p) => p.source).filter(Boolean))],
+      sources: [...new Set(pets.flatMap((p) => p.sources))],
       rarities: [...new Set(pets.map((p) => p.rarity).filter(Boolean))],
-      // Total tickable boxes: pets times the variants that actually exist for them.
+      // Total pet tiers: pets times the variants that actually exist for them.
       totalTicks: pets.reduce((sum, p) => sum + p.variants.length, 0),
     };
   });
 
   if (duplicates.length) {
     // Loud rather than silent: a duplicate slug means two pets share one
-    // checklist entry, which would corrupt progress for both.
+    // index entry, which would corrupt progress for both.
     console.error("Duplicate pet slugs in pets.json:", duplicates);
   }
 
@@ -196,16 +177,15 @@ export async function loadIndex() {
   const totalTicks = categories.reduce((sum, c) => sum + c.totalTicks, 0);
 
   // A synthetic category ahead of World 1 with every pet from every other
-  // category, reusing the same pet objects rather than copying them — a tick
-  // made here and a tick made in the pet's own world are the same tick, since
-  // both write to the same slug in `progress`.
+  // category, reusing the same pet objects rather than copying them — progress
+  // is keyed by slug, so a pet counts the same here as in its own world.
   const allPets = categories.flatMap((c) => c.pets);
   categories.unshift({
     id: "all",
     label: "All",
     virtual: true,
     pets: allPets,
-    sources: [...new Set(allPets.map((p) => p.source).filter(Boolean))],
+    sources: [...new Set(allPets.flatMap((p) => p.sources))],
     rarities: [...new Set(allPets.map((p) => p.rarity).filter(Boolean))],
     totalTicks,
   });
@@ -214,14 +194,13 @@ export async function loadIndex() {
     schemaVersion: doc.schemaVersion ?? 1,
     generatedAt: doc.generatedAt ?? null,
     variants,
+    /** Release key -> { date, title?, label? }: when each update came out. */
+    releases: doc.releases && typeof doc.releases === "object" && !Array.isArray(doc.releases) ? doc.releases : {},
     categories,
     bySlug,
-    byCode,
     duplicates,
     /** Per-column width samples, so every category lays out identically. */
     widest: widestValues([...bySlug.values()]),
-    /** Highest integer in use, so the encoder knows how wide a bitset to build. */
-    maxCode: byCode.size ? Math.max(...byCode.keys()) : -1,
     totalPets: bySlug.size,
     totalTicks,
   };

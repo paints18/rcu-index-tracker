@@ -9,15 +9,16 @@
  *   rcu:v1:profiles            -> [{ id, name, createdAt }]
  *   rcu:v1:activeProfile       -> profileId
  *   rcu:v1:progress:<id>       -> { "<pet-slug>": ["normal", "golden"] }
- *   rcu:v1:link:<id>           -> { user, token, userId, syncedAt } (API import link)
- *   rcu:v1:filters:<id>        -> { sources, rarities, status, missing, sortBySource } (last filter and sort choices)
+ *   rcu:v1:link:<id>           -> { user, token, userId, username, displayName, avatar, syncedAt } (API import link)
+ *   rcu:v1:filters:<id>        -> { sources, rarities, status, missing, sort } (last filter and sort choices)
  *   rcu:v1:category:<id>       -> category id (the tab the profile was last on)
  *
  * Progress is keyed by pet slug and variant id — never by array position — so
  * reordering or inserting pets in pets.json cannot disturb saved progress.
- * Profiles carry an internal id so a profile can be renamed without orphaning
- * its checklist.
+ * Profiles carry an internal id, so a profile's progress never depends on its name.
  */
+
+import { cleanSort } from "./list-sort.js";
 
 const NS = "rcu:v1";
 const KEY_PROFILES = `${NS}:profiles`;
@@ -129,12 +130,17 @@ function normalizeLink(link) {
   if (typeof link.user !== "string" || !link.user) return null;
   if (typeof link.token !== "string" || !link.token) return null;
 
-  const { userId, syncedAt } = link;
+  const { userId, syncedAt, username, displayName, avatar } = link;
   const validId = (typeof userId === "string" && userId !== "") || Number.isFinite(userId);
   return {
     user: link.user,
     token: link.token,
     userId: validId ? userId : null,
+    // The player's Roblox username as the API reports it; `user` is whatever was typed.
+    username: typeof username === "string" && username ? username : null,
+    displayName: typeof displayName === "string" && displayName ? displayName : null,
+    // Only Roblox's own image CDN: it goes into an <img> on the page.
+    avatar: typeof avatar === "string" && avatar.startsWith("https://tr.rbxcdn.com/") ? avatar : null,
     syncedAt: typeof syncedAt === "string" ? syncedAt : null,
   };
 }
@@ -204,45 +210,6 @@ export class Store {
     return { profile, created: true };
   }
 
-  renameProfile(id, name) {
-    const clean = normalizeName(name);
-    if (!clean) throw new Error("Profile name cannot be empty.");
-
-    const clash = this.findProfileByName(clean);
-    if (clash && clash.id !== id) throw new Error(`A profile named "${clean}" already exists.`);
-
-    const list = this.listProfiles();
-    const profile = list.find((p) => p.id === id);
-    if (!profile) throw new Error("That profile no longer exists.");
-
-    profile.name = clean;
-    this.saveProfiles(list);
-    this.emit({ type: "profiles" });
-    return profile;
-  }
-
-  /**
-   * Are this profile's ticks locked against hand edits? An explicit choice (see
-   * setLocked) wins; otherwise a profile is locked exactly when it is linked to
-   * the API, since the game is then the source of truth.
-   */
-  isLocked(profileId) {
-    const profile = this.getProfile(profileId);
-    if (!profile) return false;
-    if (typeof profile.locked === "boolean") return profile.locked;
-    return Boolean(this.getLink(profileId));
-  }
-
-  /** @param {boolean|null} locked null goes back to the default described above. */
-  setLocked(profileId, locked) {
-    const list = this.listProfiles();
-    const profile = list.find((p) => p.id === profileId);
-    if (!profile) return;
-    if (typeof locked === "boolean") profile.locked = locked;
-    else delete profile.locked;
-    this.saveProfiles(list);
-    this.emit({ type: "profiles" });
-  }
 
   deleteProfile(id) {
     // Asked before the list is rewritten: afterwards the profile is gone and
@@ -272,14 +239,28 @@ export class Store {
     this.emit({ type: "activeProfile", profileId: id });
   }
 
+
   /* ---------- API link ---------- */
+
+  /**
+   * The linked player's Roblox username, or "" if the profile is not linked or the
+   * name is not known. A profile's name is not always its player's, so this is how
+   * to tell whose index one holds.
+   */
+  getPlayerName(profileId) {
+    const link = this.getLink(profileId);
+    if (!link) return "";
+    // A bare number is a user ID typed in place of a name: not worth showing.
+    return link.username || (/^\d+$/.test(link.user) ? "" : link.user);
+  }
 
   /**
    * The Roblox user and access token a profile imports from, so it can refresh
    * itself. Local to this browser, like everything else here.
    * `userId` is whatever the API returned (a number from Roblox); it is kept as
    * stored so callers can compare it strictly against a fresh response.
-   * @returns {{user: string, token: string, userId: string|number|null, syncedAt: string|null}|null}
+   * @returns {{user: string, token: string, userId: string|number|null, username: string|null,
+   *   displayName: string|null, avatar: string|null, syncedAt: string|null}|null}
    */
   getLink(profileId) {
     if (!profileId) return null;
@@ -294,19 +275,13 @@ export class Store {
     this.emit({ type: "link", profileId });
   }
 
-  clearLink(profileId) {
-    if (!profileId) return;
-    removeRaw(keyLink(profileId));
-    this.emit({ type: "link", profileId });
-  }
-
   /* ---------- filters ---------- */
 
   /**
-   * The filter choices (and the Source sort) a profile left off with, or null when
+   * The filter choices and the list sort a profile left off with, or null when
    * it has none saved. A view preference rather than data, so it raises no change
    * event.
-   * @returns {{sources: string[], rarities: string[], status: string, missing: string[], sortBySource: boolean}|null}
+   * @returns {{sources: string[], rarities: string[], status: string, missing: string[], sort: {key: string, dir: string}}|null}
    */
   getFilters(profileId) {
     if (!profileId) return null;
@@ -319,7 +294,8 @@ export class Store {
       rarities: strings(raw.rarities),
       status: typeof raw.status === "string" ? raw.status : "all",
       missing: strings(raw.missing),
-      sortBySource: raw.sortBySource === true,
+      // A profile saved before the Sort by menu only had the Source sort, as a flag.
+      sort: cleanSort(raw.sort ?? (raw.sortBySource === true ? { key: "source", dir: "asc" } : null)),
     };
   }
 
@@ -327,10 +303,10 @@ export class Store {
   setFilters(profileId, filters) {
     if (!profileId) return;
     if (filters) {
-      const { sources, rarities, status, missing, sortBySource } = filters;
+      const { sources, rarities, status, missing, sort } = filters;
       writeRaw(
         keyFilters(profileId),
-        JSON.stringify({ sources, rarities, status, missing, sortBySource: sortBySource === true }),
+        JSON.stringify({ sources, rarities, status, missing, sort: cleanSort(sort) }),
       );
     } else {
       removeRaw(keyFilters(profileId));
@@ -360,8 +336,8 @@ export class Store {
     const raw = readJSON(keyProgress(profileId), {});
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
 
-    // No prototype: a slug such as "__proto__" or "constructor" (a backup code
-    // can name anything) must be an ordinary key, not reach into Object.prototype.
+    // No prototype: a slug such as "__proto__" or "constructor" (a slug can
+    // be any string) must be an ordinary key, not reach into Object.prototype.
     const clean = Object.create(null);
     for (const [slug, variants] of Object.entries(raw)) {
       if (!Array.isArray(variants)) continue;
@@ -376,102 +352,5 @@ export class Store {
     const valid = progress && typeof progress === "object" && !Array.isArray(progress);
     writeRaw(keyProgress(profileId), JSON.stringify(valid ? progress : {}));
     this.emit({ type: "progress", profileId });
-  }
-
-  isCaught(profileId, slug, variantId) {
-    return this.getProgress(profileId)[slug]?.includes(variantId) ?? false;
-  }
-
-  /**
-   * Tick or untick one variant of one pet. This is the hot path — one pet slug
-   * plus one variant id, with no dependence on the pet's position in the data.
-   */
-  setCaught(profileId, slug, variantId, caught) {
-    if (!profileId || typeof slug !== "string" || typeof variantId !== "string") return;
-    const progress = this.getProgress(profileId);
-    const current = new Set(progress[slug] ?? []);
-
-    if (caught) current.add(variantId);
-    else current.delete(variantId);
-
-    if (current.size) progress[slug] = [...current];
-    else delete progress[slug];
-
-    writeRaw(keyProgress(profileId), JSON.stringify(progress));
-    this.emit({ type: "progress", profileId, slug, variantId, caught });
-  }
-
-  /**
-   * Tick or untick many pet+variant pairs in ONE write.
-   *
-   * setCaught is O(storage) per box: every call re-runs the availability probe
-   * (two localStorage writes), re-parses the whole progress object, re-serialises
-   * it, writes it back, and raises a `storage` event in every other tab. Marking
-   * Exclusives' 792 boxes through it is ~1,584 probe writes, 792 parses of a
-   * ~40 KB document, and 792 events for other tabs to re-render on. Here it is
-   * one of each.
-   *
-   * Boxes already in the requested state are skipped, so the return value is the
-   * number that genuinely moved. No caller needs it today — the table and the
-   * counts are the feedback — but the early return it guards does matter: see
-   * below.
-   *
-   * @param {string} profileId
-   * @param {Array<{slug: string, variantId: string}>} changes
-   * @param {boolean} caught
-   * @returns {number} boxes actually changed
-   */
-  setManyCaught(profileId, changes, caught) {
-    if (!profileId || !Array.isArray(changes) || !changes.length) return 0;
-
-    const progress = this.getProgress(profileId);
-    let changed = 0;
-
-    for (const change of changes) {
-      const { slug, variantId } = change ?? {};
-      if (typeof slug !== "string" || typeof variantId !== "string") continue;
-      const current = new Set(progress[slug] ?? []);
-      const before = current.size;
-
-      if (caught) current.add(variantId);
-      else current.delete(variantId);
-      if (current.size === before) continue; // already in the requested state
-
-      changed += 1;
-      if (current.size) progress[slug] = [...current];
-      else delete progress[slug];
-    }
-
-    // Nothing moved: no write, no storage event, and no undo entry offered
-    // against a change that never happened.
-    if (!changed) return 0;
-
-    writeRaw(keyProgress(profileId), JSON.stringify(progress));
-    this.emit({ type: "progress", profileId, bulk: changed });
-    return changed;
-  }
-
-  /** Union of existing progress and incoming progress. Used by backup import. */
-  mergeProgress(profileId, incoming) {
-    if (!profileId || !incoming || typeof incoming !== "object" || Array.isArray(incoming)) return 0;
-
-    const progress = this.getProgress(profileId);
-    let added = 0;
-
-    for (const [slug, variants] of Object.entries(incoming)) {
-      if (!Array.isArray(variants)) continue;
-      const current = new Set(progress[slug] ?? []);
-      const before = current.size;
-      for (const v of variants) if (typeof v === "string") current.add(v);
-      if (current.size === before) continue;
-      added += current.size - before;
-      progress[slug] = [...current];
-    }
-
-    // Nothing new: leave storage alone and raise no event.
-    if (!added) return 0;
-
-    this.setProgress(profileId, progress);
-    return added;
   }
 }
