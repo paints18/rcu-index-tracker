@@ -3,13 +3,26 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-19-update",
+      "date": "2026-12-19",
+      "title": "Update 91: Christmas Event Part 2",
+      "tags": [
+        "added"
+      ],
+      "body": "Added the Elf Egg pets to Christmas Candies and the Snowglobe Exclusive Egg pets to Exclusives.",
+      "items": [
+        "Christmas Candies: Elf Dog, Elf Cat, Christmas Hydra, Sleigh Dragon, Elf Overlord, Frost Kraken, Elf Queen (Elf Egg).",
+        "Exclusives: Aurora Overlord, Polar Immortal, Constellation Sovereign (Snowglobe Exclusive Egg)."
+      ]
+    },
+    {
       "id": "2026-12-12-update",
       "date": "2026-12-12",
       "title": "Update 90: Christmas Event",
       "tags": [
         "added"
       ],
-      "body": "Added a new Christmas Candies tab for the Christmas Event, plus the Gingerbread Egg, Christmas Forever Pack and Winter Supporter Pack pets to Exclusives and the leaderboard pets to No Currency.",
+      "body": "Added a new Christmas Candies tab for the Christmas Event, plus the Gingerbread Exclusive Egg, Christmas Forever Pack and Winter Supporter Pack pets to Exclusives and the leaderboard pets to No Currency.",
       "items": [
         {
           "text": "Christmas Candies:",
@@ -26,7 +39,7 @@
         {
           "text": "Exclusives:",
           "items": [
-            "Gingerbread Egg: Gingerbread Bear, Gingerbread Reindeer, Gingerbread Moth, Cookie Knight, Gingerbread Seraph, Gingerbread Emperor.",
+            "Gingerbread Exclusive Egg: Gingerbread Bear, Gingerbread Reindeer, Gingerbread Moth, Cookie Knight, Gingerbread Seraph, Gingerbread Emperor.",
             "Christmas Forever Pack: Moon Ornament, Morning Star, Frozen Guardian.",
             "Winter Supporter Pack: Santa Lord."
           ]

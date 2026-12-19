@@ -747,7 +747,7 @@
         {
           "slug": "the-admin",
           "name": "The Admin",
-          "source": "City Egg",
+          "source": "Hacker Egg",
           "rarity": "Secret",
           "clicks": "3M",
           "variants": [
@@ -8594,7 +8594,7 @@
         {
           "slug": "gingerbread-bear",
           "name": "Gingerbread Bear",
-          "source": "Gingerbread Egg",
+          "source": "Gingerbread Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "3De",
           "variants": [
@@ -8620,7 +8620,7 @@
         {
           "slug": "gingerbread-reindeer",
           "name": "Gingerbread Reindeer",
-          "source": "Gingerbread Egg",
+          "source": "Gingerbread Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "6De",
           "variants": [
@@ -8633,7 +8633,7 @@
         {
           "slug": "gingerbread-moth",
           "name": "Gingerbread Moth",
-          "source": "Gingerbread Egg",
+          "source": "Gingerbread Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "12De",
           "variants": [
@@ -9430,7 +9430,7 @@
         {
           "slug": "cookie-knight",
           "name": "Cookie Knight",
-          "source": "Gingerbread Egg",
+          "source": "Gingerbread Exclusive Egg",
           "rarity": "Supreme",
           "clicks": "125%",
           "variants": [
@@ -9444,6 +9444,19 @@
           "slug": "moon-ornament",
           "name": "Moon Ornament",
           "source": "Christmas Forever Pack",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "aurora-overlord",
+          "name": "Aurora Overlord",
+          "source": "Snowglobe Exclusive Egg",
           "rarity": "Supreme",
           "clicks": "125%",
           "variants": [
@@ -9573,6 +9586,19 @@
           "slug": "morning-star",
           "name": "Morning Star",
           "source": "Christmas Forever Pack",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "polar-immortal",
+          "name": "Polar Immortal",
+          "source": "Snowglobe Exclusive Egg",
           "rarity": "Supreme",
           "clicks": "200%",
           "variants": [
@@ -10186,7 +10212,20 @@
         {
           "slug": "gingerbread-seraph",
           "name": "Gingerbread Seraph",
-          "source": "Gingerbread Egg",
+          "source": "Gingerbread Exclusive Egg",
+          "rarity": "Ultimate",
+          "clicks": "400%",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "constellation-sovereign",
+          "name": "Constellation Sovereign",
+          "source": "Snowglobe Exclusive Egg",
           "rarity": "Ultimate",
           "clicks": "400%",
           "variants": [
@@ -10223,7 +10262,7 @@
         {
           "slug": "gingerbread-emperor",
           "name": "Gingerbread Emperor",
-          "source": "Gingerbread Egg",
+          "source": "Gingerbread Exclusive Egg",
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -19430,11 +19469,50 @@
           ]
         },
         {
+          "slug": "elf-dog",
+          "name": "Elf Dog",
+          "source": "Elf Egg",
+          "rarity": "Rare",
+          "clicks": "80N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "christmas-mimic",
           "name": "Christmas Mimic",
           "source": "Christmas 2026 Egg",
           "rarity": "Legendary",
           "clicks": "128N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "elf-cat",
+          "name": "Elf Cat",
+          "source": "Elf Egg",
+          "rarity": "Epic",
+          "clicks": "128N",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "christmas-hydra",
+          "name": "Christmas Hydra",
+          "source": "Elf Egg",
+          "rarity": "Legendary",
+          "clicks": "256N",
           "variants": [
             "normal",
             "golden",
@@ -19461,6 +19539,19 @@
           "source": "Reindeer F2P Exclusive Egg",
           "rarity": "Epic",
           "clicks": "1De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "sleigh-dragon",
+          "name": "Sleigh Dragon",
+          "source": "Elf Egg",
+          "rarity": "Mythical",
+          "clicks": "1.15De",
           "variants": [
             "normal",
             "golden",
@@ -19521,11 +19612,37 @@
           ]
         },
         {
+          "slug": "elf-overlord",
+          "name": "Elf Overlord",
+          "source": "Elf Egg",
+          "rarity": "Eternal",
+          "clicks": "6.4De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "cocoa-beast",
           "name": "Cocoa Beast",
           "source": "Christmas 2026 Egg",
           "rarity": "Secret",
           "clicks": "17.6De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "frost-kraken",
+          "name": "Frost Kraken",
+          "source": "Elf Egg",
+          "rarity": "Secret",
+          "clicks": "35De",
           "variants": [
             "normal",
             "golden",
@@ -19552,6 +19669,19 @@
           "source": "Christmas 2026 Egg",
           "rarity": "Divine",
           "clicks": "60.8De",
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "elf-queen",
+          "name": "Elf Queen",
+          "source": "Elf Egg",
+          "rarity": "Divine",
+          "clicks": "122De",
           "variants": [
             "normal",
             "golden",
