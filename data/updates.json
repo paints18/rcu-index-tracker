@@ -3,6 +3,31 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-20-update",
+      "date": "2026-12-20",
+      "title": "Scan screenshot, Index leaderboard, Exists counts",
+      "tags": [
+        "added",
+        "changed"
+      ],
+      "body": "Scan screenshot reads pet names from screenshots, the Index leaderboard ranks the game's top 100 players, and Exists shows how many of each pet exist.",
+      "items": [
+        "Scan screenshot: turns screenshots of your pet inventory into a list of pets and tiers for easier indexing.",
+        "Index leaderboard: the game's top 100 players by pets indexed, refreshed every 10 minutes.",
+        "Exists: how many of each pet exist in the game, for Legendary and rarer pets. Refreshed daily.",
+        "Pet details: click a pet to easily see its full details.",
+        {
+          "text": "Other changes:",
+          "items": [
+            "Sort by in List view: clicks, pet name, source, rarity or exist count.",
+            "The tracker is now read-only and filled by importing from game. Manual ticking, Undo, bulk edit, profile locking and Backup/Import codes are removed.",
+            "Search, Export pet list and Scan screenshot work without a profile.",
+            "Various UI improvements."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-19-update",
       "date": "2026-12-19",
       "title": "Update 91: Christmas Event Part 2",
@@ -217,7 +242,7 @@
         "added",
         "changed"
       ],
-      "body": "Profiles that are not linked to the game yet now have a Sync from game button next to the profile name, for importing your in-game index.",
+      "body": "Profiles that are not linked to the game yet now have a Sync from game button next to the profile name, for importing your index.",
       "items": [
         "Missing filter: tick more than one variant to see pets missing any of them.",
         "Some UI adjustments."
