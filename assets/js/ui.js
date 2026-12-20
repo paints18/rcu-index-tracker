@@ -37,21 +37,21 @@ export function tierPercent(done, total) {
 
 /**
  * How long ago a linked profile was last imported or refreshed, coarse on
- * purpose: "Synced 3 min ago", "Synced 2 hours ago", "Synced yesterday".
- * Empty for a profile that has never synced.
+ * purpose: "Refreshed 3 min ago", "Refreshed 2 hours ago", "Refreshed yesterday".
+ * Empty for a profile that has never been refreshed.
  */
 export function syncedAgo(iso, now = Date.now()) {
   const time = Date.parse(iso ?? "");
   if (!Number.isFinite(time)) return "";
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
-  if (minutes < 1) return "Synced just now";
-  if (minutes < 60) return `Synced ${minutes} min ago`;
+  if (minutes < 1) return "Refreshed just now";
+  if (minutes < 60) return `Refreshed ${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Synced ${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  if (hours < 24) return `Refreshed ${hours} ${hours === 1 ? "hour" : "hours"} ago`;
   const days = Math.floor(hours / 24);
-  if (days === 1) return "Synced yesterday";
-  if (days < 30) return `Synced ${days} days ago`;
-  return `Synced ${new Date(time).toLocaleDateString()}`;
+  if (days === 1) return "Refreshed yesterday";
+  if (days < 30) return `Refreshed ${days} days ago`;
+  return `Refreshed ${new Date(time).toLocaleDateString()}`;
 }
 
 /* ---------- fitting text to a fixed column ---------- */

@@ -32,8 +32,8 @@ function sections() {
       blocks: [
         stats,
         "This tracker is updated manually. New pets may take a while to add.",
-        "Your profiles and progress stay in this browser. Only an import from the game sends anything out: your Roblox username and access token go through a proxy to the Powerful Studio API, which returns your index. The proxy doesn't store or log them. The token stays saved in this browser for refreshes.",
-        "Made by **paints**. Ping me in the Powerful Studio Discord if a pet is missing or listed wrong, or if you have feedback for the tracker.",
+        "Your profiles and progress stay in this browser. Only an import from the game sends anything out: your Roblox username and access token go through a proxy to the Powerful Studio API, which returns your index. The proxy does not store or log them. The token stays saved in this browser for refreshes.",
+        "Made by **paints**. Message me in the Powerful Studio Discord if a pet is missing or listed wrong, or if you have feedback for the tracker.",
         "Not affiliated with Rebirth Champions Ultimate or Roblox.",
       ],
     },

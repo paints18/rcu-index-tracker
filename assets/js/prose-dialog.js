@@ -14,7 +14,7 @@
  *                   is built (see the pet-list line in About)
  *
  * Inside a string, `**like this**` comes out bold. That is the whole markup
- * language, and it exists because the things these dialogs explain — Game sync,
+ * language, and it exists because the things these dialogs explain — Import from game,
  * the refresh icon — are named controls on screen, and prose that does not
  * point straight at them is no help at all.
  */

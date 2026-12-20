@@ -76,13 +76,12 @@
           <div class="min-w-0">
             <p class="profile-name" id="profile-name">&mdash;</p>
             <!-- The linked player, when the profile is not named after them,
-                 and how long ago the profile last synced. -->
+                 and how long ago the profile was last refreshed. -->
             <p class="profile-player" id="profile-player" hidden></p>
           </div>
         </div>
         <div class="profile-actions">
-          <!-- The only sync control. On a profile linked to the game it refreshes;
-               on one that is not linked yet it opens the connect form. -->
+          <!-- The only sync control: it refreshes the profile from the game. -->
           <button type="button" class="btn btn-quiet btn-sm" id="api-refresh" hidden
                   aria-label="Refresh from game" title="Refresh from game">
             <svg class="block motion-reduce:animate-none" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
@@ -119,8 +118,7 @@
     <section class="card index-tools" aria-label="Indexing tools">
       <div class="index-tools-text">
         <h2 class="section-title">Indexing tools</h2>
-        <p class="text-muted text-[13px]">Export a list of the pets you're missing or have indexed, or read pet names
-          from a screenshot, ready to paste into an index service.</p>
+        <p class="text-muted text-[13px]">Make a list of pets for an index service.</p>
       </div>
       <div class="index-tools-actions">
         <button type="button" class="btn btn-primary" data-open-export
@@ -325,8 +323,7 @@
   </div>
 </dialog>
 
-<!-- The API import form. Cloned into the onboarding card and into the game sync
-     dialog, so the steps and fields are written once. -->
+<!-- The API import form, so the steps and fields are written once. -->
 <template id="api-form-template">
   <div class="flex flex-col gap-3">
     <div class="text-[13px]">
@@ -335,10 +332,10 @@
         <li>Open
           <a class="linkish" href="https://rcu.powerfulstudio.xyz/access-tokens" target="_blank" rel="noopener noreferrer">https://rcu.powerfulstudio.xyz/access-tokens</a>.</li>
         <li>Click <strong>Sign in with Roblox</strong> and log in to your Roblox account.</li>
-        <li>Click <strong>Confirm and Give Access</strong> when Roblox asks. It only reads your
-          user ID and public profile.</li>
-        <li>You will be sent back to the access tokens page. Click <strong>Generate</strong>.</li>
-        <li>Under <strong>Scopes</strong>, open <strong>Select scopes</strong> and make sure
+        <li>When Roblox asks, click <strong>Confirm and Give Access</strong>. This only lets the
+          site read your user ID and public profile.</li>
+        <li>On the access tokens page, click <strong>Generate</strong>.</li>
+        <li>Under <strong>Scopes</strong>, click <strong>Select scopes</strong> and make sure
           <strong>Index</strong> is selected.</li>
         <li>Copy your token and paste it below.</li>
       </ol>
@@ -351,7 +348,6 @@
       <span class="field-label">Access token</span>
       <input type="password" data-api="token" maxlength="200" autocomplete="off" spellcheck="false">
     </label>
-    <p class="text-[13px]" data-api="target" hidden>Imports into <strong data-api="current-name"></strong><span data-api="current-player"></span>. Pets not in your index are removed.</p>
     <p class="text-muted text-[13px]">
       Your username and token are sent through a small proxy service to the
       Powerful Studio API to read your index. The proxy does not store or log
@@ -374,45 +370,19 @@
 
   <div id="onboard-intro">
     <h2>Welcome</h2>
-    <p class="text-muted text-[13px]">Track your Rebirth Champions Ultimate pet index: search every pet, build lists for index services, and see what you're missing.</p>
+    <p class="text-muted text-[13px]">Track your Rebirth Champions Ultimate pet index. Search every pet, make lists for index services, and see which pets you are missing.</p>
 
     <h3 class="section-title mt-5">Get started</h3>
-    <p class="text-muted text-[13px]">Import from game copies your pet index from the game into the tracker, using your Roblox username and an access token. It's optional: without it you can still search every pet, export lists and scan screenshots. Choose Skip for now to start without one.</p>
+    <p class="text-muted text-[13px]">Import from game copies your pet index into the tracker. You need your Roblox username and an access token. You can skip this and still search pets, export lists and scan screenshots.</p>
   </div>
 
   <!-- The same form, opened from Profiles to make another profile. -->
   <div id="onboard-add" hidden>
     <h2>Add new profile</h2>
-    <p class="text-muted text-[13px]">Imports a player's index from the game into a new profile.</p>
+    <p class="text-muted text-[13px]">Import a player's index from the game as a new profile.</p>
   </div>
 
   <div class="mt-4" id="onboard-api-form"></div>
-</dialog>
-
-<!-- Shown once, to a visitor who has profiles but none synced with the game: the
-     import is easy to miss for anyone whose profiles predate it. -->
-<dialog id="sync-dialog" class="dialog">
-  <form method="dialog" class="float-right -mt-2 -mr-1.5">
-    <button class="dialog-x" aria-label="Close">&times;</button>
-  </form>
-
-  <h2>Sync your index from the game</h2>
-  <p class="text-muted text-[13px]">
-    Fill your index from the game and refresh it any time.
-  </p>
-
-  <div class="mt-4" id="sync-api-form"></div>
-</dialog>
-
-<dialog id="game-sync-dialog" class="dialog">
-  <form method="dialog" class="float-right -mt-2 -mr-1.5">
-    <button class="dialog-x" aria-label="Close">&times;</button>
-  </form>
-
-  <h2>Game sync</h2>
-  <p class="text-muted text-[13px]">Import this profile's index from the game.</p>
-
-  <div class="mt-4" id="panel-api"></div>
 </dialog>
 
 <!-- Reserved for one-off events with nowhere else to show themselves: a renamed

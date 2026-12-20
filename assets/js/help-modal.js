@@ -1,5 +1,5 @@
 /**
- * Help, as one tab per area (basics, import, profiles, export, screenshot, more),
+ * Help, as one tab per area (basics, import, export, screenshot),
  * each made of short task headings.
  *
  * Each task says what to do, in order, and nothing the screen already says.
@@ -29,42 +29,22 @@ function steps(items) {
   return list;
 }
 
-/** One table for every mouse and keyboard shortcut. */
-function shortcuts(rows) {
-  const table = el("table", "mt-2 w-full text-sm text-muted");
-  const body = el("tbody");
-  for (const [keys, action] of rows) {
-    const row = el("tr", "border-t border-edge");
-    row.append(el("th", "py-1.5 pr-4 text-left align-top font-semibold text-ink whitespace-nowrap", keys));
-    row.append(el("td", "py-1.5 align-top", action));
-    body.append(row);
-  }
-  table.append(body);
-  return table;
-}
-
 const TABS = [
   {
     id: "basics",
     label: "Basics",
     blocks: () => [
-      el("h3", "section-title mb-1", "Find a pet"),
-      "Type a pet or source name in the search box. To narrow the list further, pick a category " +
-        "and use the filters. **Clear filters** resets them.",
-      el("h3", "section-title mt-5 mb-1", "Switch between grid and list"),
-      "Use the buttons at the top right to switch between **Grid view** and **List view**. " +
-        "List view is the default. Grid view follows the in-game layout and dims the pets you " +
-        "don't have yet. Pick a tier above the grid to see that tier.",
+      el("h3", "section-title mb-1", "Grid view"),
+      "**Grid view** looks like the in-game inventory. It dims the pets you have not indexed yet.",
       el("h3", "section-title mt-5 mb-1", "Sort the list"),
-      "In **List view**, choose an option from **Sort by** or click a column heading. " +
-        "You can sort by clicks, pet name, source, rarity or how many exist. The **Ascending** or " +
-        "**Descending** button reverses the order. Clicking the same heading twice does too.",
+      "In **List view**, click a column heading to sort by it.",
       el("h3", "section-title mt-5 mb-1", "See a pet's details"),
-      "Click a pet to open **Pet details**. It gives the pet's sources, clicks and release, " +
-        "and a row for each tier with its clicks, event currency, how many exist and whether " +
-        "you've indexed it. **Base** and **Shiny** switch the figures between the two versions. " +
-        "The **Exists** column in List view shows the same counts. Counts are available for " +
-        "Legendary pets and rarer, and they update once a day.",
+      "Click a pet to open **Pet details**.",
+      "**Exists** shows how many of each pet exist. Counts update once a day and are only " +
+        "available for Legendary and rarer.",
+      el("h3", "section-title mt-5 mb-1", "Check the leaderboard"),
+      "The **Index leaderboard** shows the game's top 100 players by pets indexed. It updates " +
+        "every 10 minutes.",
     ],
   },
   {
@@ -75,41 +55,20 @@ const TABS = [
       "You need your Roblox username and an access token.",
       steps([
         "Open rcu.powerfulstudio.xyz/access-tokens.",
-        "Select **Sign in with Roblox** and log in.",
-        "Select **Confirm and Give Access** when Roblox asks. It only reads your user ID and " +
-          "public profile.",
-        "Back on the access tokens page, select **Generate**.",
-        "Under **Scopes**, open **Select scopes** and make sure **Index** is selected.",
-        "Copy the token.",
-        "In the tracker, enter your username and the token, then select **Import from game**.",
+        "Click **Sign in with Roblox** and log in.",
+        "When Roblox asks, click **Confirm and Give Access**. This only lets the site read your " +
+          "user ID and public profile.",
+        "On the access tokens page, click **Generate**.",
+        "Under **Scopes**, click **Select scopes** and make sure **Index** is selected. Then copy " +
+          "the token.",
+        "In the tracker, enter your username and the token. Then click **Import from game**.",
       ]),
-      "The new profile takes your Roblox display name. An import replaces the pets in that " +
-        "profile with your index from the game.",
+      "The tracker makes a profile with your Roblox name.",
+      "Each profile has its own index. To add another player, click **Profiles**, then " +
+        "**Add new profile**, and enter their username and token.",
       el("h3", "section-title mt-5 mb-1", "Refresh your index"),
-      "Linked profiles refresh each time the page loads. To refresh sooner, select **Refresh** " +
-        "on the profile card. On a profile that isn't linked yet, **Refresh** opens the import form.",
-    ],
-  },
-  {
-    id: "profiles",
-    label: "Profiles",
-    blocks: () => [
-      "Each profile keeps its own index. An alt stays separate from your main.",
-      el("h3", "section-title mt-5 mb-1", "Add a profile"),
-      steps([
-        "Select **Profiles**.",
-        "Select **Add new profile**.",
-        "Enter the player's Roblox username and access token.",
-        "Select **Add profile**.",
-      ]),
-      el("h3", "section-title mt-5 mb-1", "Switch profiles"),
-      "Select **Profiles**, then pick a profile from the list.",
-      el("h3", "section-title mt-5 mb-1", "Delete a profile"),
-      steps([
-        "Switch to the profile you want to remove.",
-        "Select **Profiles**, then **Delete current profile**.",
-        "Select **Delete profile** to confirm. The profile and its index are removed for good.",
-      ]),
+      "Your profile refreshes every time you open the page. To refresh sooner, click " +
+        "**Refresh** on the profile card.",
     ],
   },
   {
@@ -117,24 +76,22 @@ const TABS = [
     label: "Export",
     blocks: () => [
       el("h3", "section-title mb-1", "Export a pet list"),
-      "Make a list of pets for an index service, a trade or your own notes.",
-      steps([
-        "Under **Indexing tools**, select **Export pet list**.",
-        "Under **List**, choose **Missing pets**, **Indexed pets** or **All pets**.",
-        "Narrow the list with **Categories**, **Sources**, **Rarities** and the **Tiers** buttons. " +
-          "Select **Match page filters** to use the filters set on the page instead. " +
-          "**Reset filters** clears your choices.",
-        "Under **Show**, turn **Category**, **Source** and **Rarity** on or off to change what each " +
-          "line shows.",
-        "Under **Format**, choose **Text** for Discord or notes, or **Spreadsheet** for Google Sheets " +
-          "or Excel. A spreadsheet can be **One table** or **A table per category**.",
-        "Select **Copy to clipboard**, or select **Download** to save a file.",
-      ]),
-      "You can edit the list before you copy it. **Revert edits** brings the original back.",
+      "Make a list of pets to send to an index service, to trade, or to keep as notes. Under " +
+        "**Indexing tools**, click **Export pet list**. Choose which pets to include, then copy " +
+        "the list or download it.",
+      [
+        "**Match page filters** uses the filters set on the page.",
+        "**Text** is for Discord or notes. **Spreadsheet** is for Google Sheets or Excel.",
+        "You can edit the list before you copy it.",
+      ],
       el("h3", "section-title mt-5 mb-1", "Read the list"),
-      "Text lists abbreviate the tiers as N, G, T and Gal. A spreadsheet has a column for each tier. " +
-        "A ✓ marks an indexed tier and a blank cell marks a missing one. A hyphen means the pet " +
-        "has no such tier.",
+      "In a text list, the tiers are shortened to N, G, T and Gal.",
+      "A spreadsheet has one column for each tier:",
+      [
+        "A ✓ means you have indexed that tier.",
+        "A blank cell means it is missing.",
+        "A hyphen means the pet does not have that tier.",
+      ],
     ],
   },
   {
@@ -142,50 +99,16 @@ const TABS = [
     label: "Screenshot",
     blocks: () => [
       el("h3", "section-title mb-1", "Read pet names from screenshots"),
-      "Turn screenshots of your pet inventory into a list of pets and tiers. Your index stays " +
-        "as it is.",
-      steps([
-        "Take screenshots of your pet inventory. Keep each whole pet in view with some space " +
-          "around the outer ones, and use sharp, full-size images.",
-        "Under **Indexing tools**, select **Scan screenshot**.",
-        "Select **Choose screenshots**, or drop PNG, JPEG or WebP files into the window. You can " +
-          "add up to 12 at a time.",
-        "Wait for the screenshots to be read. The first scan downloads the reader, which is about " +
-          "24 MB.",
-      ]),
+      "Use **Scan screenshot** under **Indexing tools** to turn a screenshot of your pet " +
+        "inventory into a list of pets and tiers. Your index does not change.",
+      "For the best result, make sure each pet is fully visible, with its picture and " +
+        "percentage. Use a clear, full-size image.",
       el("h3", "section-title mt-5 mb-1", "Fix a wrong match"),
-      steps([
-        "Select **Needs checking** to see the matches marked **not sure**.",
-        "Open a pet to see each tile next to the icon it was matched to.",
-        "Select **Looks right** if the match is correct. If it's wrong, select **Change**, search " +
-          "by name and pick the right pet.",
-      ]),
-      "**Undo** puts a fixed match back as it was read.",
+      "**Needs checking** shows the matches the tracker is not sure about. Click **Change** to " +
+        "pick the right pet.",
       el("h3", "section-title mt-5 mb-1", "Choose what goes in the list"),
-      "Each pet has a button for every tier found. Select a button to leave that tier out, and " +
-        "select it again to add it back. **Select all** and **Select none** do the same for every " +
-        "match. Non-tradeable pets like the Quest Tutel appear under **Not in the index** and stay out of " +
-        "the list. The **Show** options are the same as in **Export pet list**.",
-      el("h3", "section-title mt-5 mb-1", "Copy the list"),
-      "Select **Copy to clipboard** or **Download**. You can edit the list first. **Start over** " +
-        "clears the screenshots and the list.",
-    ],
-  },
-  {
-    id: "more",
-    label: "More",
-    blocks: () => [
-      el("h3", "section-title mb-1", "Check the leaderboard"),
-      "The **Index leaderboard** ranks the game's top 100 players by pets indexed and updates " +
-        "every 10 minutes. Select **See all** to view the full list. Your linked profiles are " +
-        "marked **You**.",
-      el("h3", "section-title mt-5 mb-1", "Use shortcuts"),
-      shortcuts([
-        ["/", "Jump to the search box"],
-        ["Click a pet", "Open Pet details"],
-        ["Click a column heading", "Sort the list by that column"],
-        ["Ctrl+V", "Paste a screenshot into Scan screenshot"],
-      ]),
+      "**Select missing** keeps only the pets you have not indexed yet.",
+      "**Show** works the same as in **Export pet list**.",
     ],
   },
 ];

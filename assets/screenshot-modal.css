@@ -83,14 +83,39 @@
   margin-left: auto;
 }
 
+/* Choose or drop on the left, paste on the right: two dashed boxes in a row. */
+.shot-drops {
+  display: flex;
+  gap: 10px;
+}
+.shot-drops > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .shot-drop {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 22px 16px;
+  font: inherit;
   text-align: center;
   color: var(--c-muted);
+  background: transparent;
   border: 2px dashed var(--c-border-hi);
   border-radius: 10px;
   cursor: pointer;
+  /* Clicking and double-clicking the boxes should not highlight their text. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.shot-drop-icon {
+  flex: none;
+}
+/* Once there is something to work on, the boxes shrink to one line. */
+.shot-drop.is-compact .shot-drop-icon {
+  display: none;
 }
 /* Once there is something to work on, the drop zone shrinks to one line. */
 .shot-drop.is-compact {
@@ -110,6 +135,10 @@
 }
 .shot-drop strong {
   color: var(--c-text);
+}
+.shot-paste:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 .shot-drop kbd {
   font: inherit;
@@ -248,6 +277,7 @@
   margin-top: 14px;
 }
 .shot-source {
+  container: shot-source / inline-size;
   grid-area: source;
   min-width: 0;
   min-height: 0;
@@ -493,6 +523,21 @@
 .shot-pet.is-unsure {
   box-shadow: inset 3px 0 0 var(--shot-warn);
 }
+/* A row with its picker open goes above the rows after it. Without this, a dimmed
+   row (opacity makes it a layer of its own) would paint over the floating picker. */
+.shot-pet:has(.shot-tile.is-open) {
+  position: relative;
+  z-index: 5;
+}
+/* No variant of the pet is in the list: its header is dimmed, and comes back on hover. */
+.shot-pet.is-off .shot-pet-top {
+  opacity: 0.5;
+  transition: opacity 0.12s;
+}
+.shot-pet.is-off .shot-pet-top:hover,
+.shot-pet.is-off .shot-pet-top:focus-within {
+  opacity: 0.9;
+}
 /* A pet not in the index: dashed, like its tiles. */
 .shot-pet.is-left-out {
   border-style: dashed;
@@ -626,6 +671,10 @@
 }
 .shot-tile.is-off {
   opacity: 0.6;
+}
+/* Open, the picker floats inside the tile, so the tile cannot be see-through. */
+.shot-tile.is-off.is-open {
+  opacity: 1;
 }
 /* The tile itself is the button that opens the picker. */
 .shot-tile-hit {
@@ -853,5 +902,26 @@
   }
   .shot-tile-hit {
     flex-basis: 100%;
+  }
+}
+/* Select missing: solid amber, so it reads apart from the plain select
+   buttons and from the accent. Dark ink holds contrast in light and dark mode. */
+.shot-select-missing {
+  color: #1c1400;
+  background: #f5a524;
+  border-color: #f5a524;
+}
+.shot-select-missing:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: #f5a524;
+}
+.shot-select-missing:disabled:hover {
+  border-color: #f5a524;
+}
+/* In a narrow space, a phone or the side column, the two boxes stack so each
+   keeps its text on one line and is easy to tap. */
+@container shot-source (max-width: 440px) {
+  .shot-drops {
+    flex-direction: column;
   }
 }

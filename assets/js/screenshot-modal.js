@@ -31,14 +31,13 @@ const MAX_RESULTS = 5;
 const MAX_FILES = 12;
 
 const TIPS = [
-  "Take a screenshot of the inventory with the pets in view. A photo of a screen reads worse than a screenshot.",
+  "Take a screenshot of the inventory with the pets visible. A photo of a screen is harder to read than a screenshot.",
   "Leave some space around the outer pets. A pet cut off at the edge of the image can be missed.",
   "Keep each whole pet visible, picture and percentage.",
-  "Use sharp, full-size images. Small, blurry or heavily compressed ones are more likely to be misread.",
-  "Check each pet scanned correctly before copying the list.",
+  "Use sharp, full-size images. Small or blurry images are more likely to be misread.",
 ];
 
-/** Options from mountScreenshotModal(): `getIndex` returns the loaded pet index. */
+/** Options from mountScreenshotModal(): `getIndex` returns the loaded pet index, `getProgress` the active profile's progress, `hasProfile` whether there is one. */
 let host = {};
 let ui = null;
 let model = null; // the loaded screenshot-model.js module
@@ -84,14 +83,27 @@ function variantLabel(id) {
 /* dialog                                                              */
 /* ------------------------------------------------------------------ */
 
-/** The drop zone's text: full at first, one short line once there is something to work on. */
+/** Whether the browser can read the clipboard, for the Paste from clipboard box. */
+const CAN_PASTE = Boolean(navigator.clipboard?.read);
+
+/**
+ * The drop box's text: full at first, one short line once there is something to
+ * work on. Without the Paste from clipboard box, it says about Ctrl+V itself.
+ */
 function dropContent(compact) {
-  return [
+  const text = [
     el("strong", null, compact ? "Add more screenshots" : "Choose screenshots"),
-    " or drop them here. You can also paste with ",
-    el("kbd", null, "Ctrl+V"),
-    ".",
+    " or drag & drop",
   ];
+  if (!CAN_PASTE) text.push(". You can also paste with ", el("kbd", null, "Ctrl+V"), ".");
+  return text;
+}
+
+/** An icon for the top of a box; the CSS hides it once the box is one line. */
+function boxIcon(name) {
+  const svg = icon(name, 24);
+  svg.classList.add("shot-drop-icon");
+  return svg;
 }
 
 function buildDialog() {
@@ -136,7 +148,22 @@ function buildDialog() {
   input.className = "sr-only";
   const dropText = el("span", "shot-drop-text");
   dropText.append(...dropContent(false));
-  drop.append(input, dropText);
+  drop.append(input, boxIcon("upload"), dropText);
+
+  // The same as Ctrl+V, for a click or a tap. Not there where the browser cannot
+  // read the clipboard.
+  const paste = el("button", "shot-drop shot-paste");
+  paste.type = "button";
+  paste.append(
+    boxIcon("clipboard-paste"),
+    el("span", "shot-drop-text", null),
+  );
+  paste.lastChild.append(el("strong", null, "Paste from clipboard"), " ", el("kbd", null, "Ctrl+V"));
+  paste.hidden = !CAN_PASTE;
+
+  // Choose or drop on the left, paste on the right.
+  const drops = el("div", "shot-drops");
+  drops.append(drop, paste);
 
   // Open until a screenshot is added, then out of the way.
   const tips = el("details", "shot-tips");
@@ -201,9 +228,13 @@ function buildDialog() {
   for (const button of [filterAll, filterCheck]) button.type = "button";
   const selectAll = el("button", "btn btn-sm btn-quiet", "Select all");
   const selectNone = el("button", "btn btn-sm btn-quiet", "Select none");
-  for (const button of [selectAll, selectNone]) button.type = "button";
+  // Only the pets in the screenshots that are not yet marked in the tracker. A
+  // solid color of its own so it stands apart from the plain select buttons.
+  const selectMissing = el("button", "btn btn-sm shot-select-missing");
+  selectMissing.title = "Select only the pets you have not indexed yet";
+  for (const button of [selectAll, selectNone, selectMissing]) button.type = "button";
   const selects = el("span", "shot-selects");
-  selects.append(selectAll, selectNone);
+  selects.append(selectMissing, selectAll, selectNone);
   toolbar.append(filterAll, filterCheck, selects);
 
   const list = el("div", "shot-list");
@@ -233,7 +264,7 @@ function buildDialog() {
   // Screenshots | matches | list. Before anything is read, only the first.
   const layout = el("div", "shot-layout");
   const source = el("div", "shot-source");
-  source.append(drop, tips, status, previewsBox);
+  source.append(drops, tips, status, previewsBox);
   const right = el("div", "shot-right");
   right.append(result, actions);
   layout.append(source, matches, right);
@@ -280,6 +311,8 @@ function buildDialog() {
   filterCheck.addEventListener("click", () => setFilter("check"));
   selectAll.addEventListener("click", () => selectEvery(true));
   selectNone.addEventListener("click", () => selectEvery(false));
+  selectMissing.addEventListener("click", selectMissingPets);
+  paste.addEventListener("click", pasteFromClipboard);
   copy.addEventListener("click", copyList);
   download.addEventListener("click", downloadList);
 
@@ -305,9 +338,9 @@ function buildDialog() {
   dialog.addEventListener("close", reset);
 
   return {
-    dialog, layout, source, drop, dropText, tips, status, previews, previewsBox, previewsTitle, result, resultCount,
+    dialog, layout, source, drop, paste, dropText, tips, status, previews, previewsBox, previewsTitle, result, resultCount,
     shows, textarea, copy, copyLabel, download, footCount, clear, matches, matchesScroll, summary, filterAll,
-    filterCheck, list, leftOut, leftOutTitle, leftOutList, confirmBar, confirmText, keep, discard,
+    filterCheck, selectMissing, list, leftOut, leftOutTitle, leftOutList, confirmBar, confirmText, keep, discard,
   };
 }
 
@@ -383,9 +416,10 @@ async function handleFiles(files) {
 
   busy = true;
   ui.drop.classList.add("is-busy");
+  ui.paste.disabled = true;
   try {
     if (!model) {
-      setStatus("Loading the screenshot reader (about 24 MB the first time)…");
+      setStatus("Loading the screenshot scanner (about 24 MB the first time)…");
       try {
         model = await import("./screenshot-model.js");
         models = await model.loadModels();
@@ -393,7 +427,7 @@ async function handleFiles(files) {
         console.warn("Screenshot reader failed to load:", error);
         model = null;
         models = null;
-        setStatus("Could not load the screenshot reader. Check your connection and try again.", "error");
+        setStatus("Could not load the screenshot scanner. Check your connection and try again.", "error");
         return;
       }
     }
@@ -438,7 +472,35 @@ async function handleFiles(files) {
   } finally {
     busy = false;
     ui.drop.classList.remove("is-busy");
+    ui.paste.disabled = false;
   }
+}
+
+/** Reads the images on the clipboard, the same as pasting with Ctrl+V. */
+async function pasteFromClipboard() {
+  if (busy) return;
+  let items;
+  try {
+    items = await navigator.clipboard.read();
+  } catch (error) {
+    console.warn("Could not read the clipboard:", error);
+    setStatus("Could not read the clipboard. Allow clipboard access and try again.", "error");
+    return;
+  }
+  const files = [];
+  for (const item of items) {
+    const type = item.types.find((t) => t.startsWith("image/"));
+    if (!type) continue;
+    const blob = await item.getType(type);
+    const extension = type.slice("image/".length).replace("jpeg", "jpg");
+    const name = files.length ? `Pasted screenshot ${files.length + 1}` : "Pasted screenshot";
+    files.push(new File([blob], `${name}.${extension}`, { type }));
+  }
+  if (!files.length) {
+    setStatus("No image in the clipboard. Copy a screenshot first.", "error");
+    return;
+  }
+  handleFiles(files);
 }
 
 /** A tile starts checked, so it is in the list, when its pet can be in the list. */
@@ -533,6 +595,38 @@ function renderSummary() {
   // Nothing to check: the filter would show an empty list, so it is off.
   ui.filterCheck.disabled = check === 0;
   if (!check && filter === "check") filter = "all";
+  const fresh = missingPets().size;
+  ui.selectMissing.textContent = `Select missing (${fresh.toLocaleString()})`;
+  ui.selectMissing.disabled = fresh === 0;
+  // Without a profile nothing is marked as indexed, so every pet would count as missing.
+  ui.selectMissing.hidden = !host.hasProfile?.();
+}
+
+/**
+ * The pet and variant pairs read from the screenshots that the active profile
+ * has not marked as indexed, as "slug|variant". A pair counts once however many
+ * tiles show it.
+ */
+function missingPets() {
+  const progress = host.getProgress?.() ?? {};
+  const found = new Set();
+  for (const card of cards) {
+    const verdict = resolve(card.guess);
+    if (verdict.status !== "ok") continue;
+    if ((progress[verdict.slug] ?? []).includes(verdict.variant)) continue;
+    found.add(`${verdict.slug}|${verdict.variant}`);
+  }
+  return found;
+}
+
+/** Only the tiles whose pet and variant are not marked as indexed in the tracker. */
+function selectMissingPets() {
+  const fresh = missingPets();
+  for (const card of cards) {
+    const verdict = resolve(card.guess);
+    card.checked = verdict.status === "ok" && fresh.has(`${verdict.slug}|${verdict.variant}`);
+  }
+  render();
 }
 
 function setFilter(next) {
@@ -587,6 +681,7 @@ function renderPreviews() {
   ui.previewsBox.hidden = shots.length === 0;
   ui.previewsTitle.textContent = `${plural(shots.length, "screenshot", "screenshots")}`;
   ui.drop.classList.toggle("is-compact", shots.length > 0);
+  ui.paste.classList.toggle("is-compact", shots.length > 0);
   ui.dropText.replaceChildren(...dropContent(shots.length > 0));
   ui.previews.replaceChildren(
     ...shots.map((shot) => {
@@ -729,6 +824,8 @@ function renderPet(group) {
   const row = el("div", "shot-pet");
   if (unsure) row.classList.add("is-unsure");
   if (open) row.classList.add("is-open");
+  // Nothing of this pet in the list: dimmed, so the pets that are in stand out.
+  if (!group.cards.some((c) => c.checked)) row.classList.add("is-off");
 
   const first = byVariant.get(variants[0])[0];
   const picture = el("img", "shot-pet-icon");
@@ -1094,11 +1191,14 @@ function closePicker() {
  * is still under the pointer.
  */
 function choose(card, option) {
-  const from = resolve(card.guess).slug;
+  const before = resolve(card.guess);
+  const from = before.slug;
   card.guess = option;
   card.confirmed = true;
   const to = resolve(option);
-  card.checked = to.status === "ok";
+  // A tile that was left out of the list stays out when it is fixed; one that
+  // was not in the index to begin with starts in the list, like a new tile.
+  card.checked = to.status === "ok" && (before.status === "ok" ? card.checked : true);
   card.open = false;
   hideConfirm();
   if (to.status === "ok") {
@@ -1128,10 +1228,11 @@ function confirmTile(card) {
 
 /** Back to what the reader said. */
 function undoFix(card) {
+  const before = resolve(card.guess);
   card.guess = card.original;
   card.confirmed = false;
   const back = resolve(card.guess);
-  card.checked = back.status === "ok";
+  card.checked = back.status === "ok" && (before.status === "ok" ? card.checked : true);
   if (back.status === "ok") {
     closedPets.delete(back.slug);
     openPets.add(back.slug);

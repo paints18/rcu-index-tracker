@@ -237,11 +237,11 @@ function buildDialog() {
 
   const themeRow = el("div", "swatch-row");
   themeRow.setAttribute("role", "group");
-  themeRow.setAttribute("aria-label", "Colour theme");
+  themeRow.setAttribute("aria-label", "Color theme");
   appearance.append(
     row(
-      "Colour theme",
-      "Every theme works in both light and dark.",
+      "Color theme",
+      null,
       themeRow,
       "",
       true,
@@ -255,7 +255,7 @@ function buildDialog() {
     el(
       "p",
       "setting-hint mb-3",
-      "All data is held in this browser.",
+      "Your data stays in this browser.",
     ),
   );
 

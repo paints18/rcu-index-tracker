@@ -5,7 +5,7 @@
  * store.js is local-only: everything here works fully offline.
  */
 
-import { loadSettings, saveSettings, applySettings } from "./settings-store.js";
+import { loadSettings, applySettings } from "./settings-store.js";
 import { mountHelpModal } from "./help-modal.js";
 import { mountSettingsModal } from "./settings-modal.js";
 import { mountScreenshotModal } from "./screenshot-modal.js";
@@ -100,12 +100,8 @@ const dom = {
   deleteDialogBody: $("delete-dialog-body"),
   deleteDialogConfirm: $("delete-dialog-confirm"),
 
-  dialog: $("game-sync-dialog"),
-  panelApi: $("panel-api"),
   apiRefresh: $("api-refresh"),
   summaryPct: $("summary-pct"),
-  syncDialog: $("sync-dialog"),
-  syncApiForm: $("sync-api-form"),
 
   toast: $("toast"),
   toastText: $("toast-text"),
@@ -326,7 +322,7 @@ function otherPlayer(profile) {
 
 /**
  * The line under the profile name: the linked player when the profile is not named
- * after them, and when it last synced. Redrawn each minute so the
+ * after them, and when it was last refreshed. Redrawn each minute so the
  * age stays true while the page sits open.
  */
 function renderProfileMeta() {
@@ -335,7 +331,7 @@ function renderProfileMeta() {
   const synced = syncedAgo(link?.syncedAt);
   const parts = profile ? [otherPlayer(profile), synced].filter(Boolean) : [];
   dom.profilePlayer.textContent = parts.join(" \u00b7 ");
-  dom.profilePlayer.title = synced ? `Last synced ${new Date(link.syncedAt).toLocaleString()}` : "";
+  dom.profilePlayer.title = synced ? `Last refreshed ${new Date(link.syncedAt).toLocaleString()}` : "";
   dom.profilePlayer.hidden = !parts.length;
 }
 
@@ -964,7 +960,7 @@ function confirmDelete() {
   toast(`Deleted "${profile.name}".`);
 }
 
-/* ---------- game sync dialog ---------- */
+/* ---------- import dialog ---------- */
 
 /** First run, or (with profiles already) the same form for adding another one. */
 function openOnboardDialog() {
@@ -978,24 +974,18 @@ function openOnboardDialog() {
   apiForms[0].user.focus();
 }
 
-function openSyncDialog() {
-  fillApiForms();
-  dom.dialog.showModal();
-}
-
 /* ---------- API import ---------- */
 
 let apiBusy = false;
 let onboardForm = null;
 
 /**
- * The API form appears twice — in the first-run dialog and in the game sync dialog —
- * cloned from one template. Every instance is kept here so state changes reach
- * both.
+ * The API form is cloned from one template. Every instance is kept here so state
+ * changes reach all of them.
  */
 const apiForms = [];
 
-function mountApiForm(host, { creates = false, onSuccess = null, dismissLabel = "" } = {}) {
+function mountApiForm(host, { onSuccess = null, dismissLabel = "" } = {}) {
   const root = document.getElementById("api-form-template").content.cloneNode(true);
   const field = (name) => root.querySelector(`[data-api="${name}"]`);
   const form = {
@@ -1003,12 +993,7 @@ function mountApiForm(host, { creates = false, onSuccess = null, dismissLabel = 
     token: field("token"),
     connect: field("connect"),
     status: field("status"),
-    target: field("target"),
-    currentName: field("current-name"),
-    currentPlayer: field("current-player"),
     onSuccess,
-    // A form that always makes a new profile, instead of importing into the active one.
-    creates,
     dismiss: null,
   };
 
@@ -1041,30 +1026,19 @@ function setApiStatus(form, message, kind) {
   form.status.className = `text-[13px] empty:hidden import-status${kind ? ` is-${kind}` : ""}`;
 }
 
-/** Show or hide the controls that only make sense for a linked profile. */
+/** The Refresh button is for a profile that was imported from the game. */
 function renderApiLink() {
   const link = state.profileId ? store.getLink(state.profileId) : null;
-  const profile = state.profileId ? store.getProfile(state.profileId) : null;
-  // One button for both states: refresh when linked, the connect form when not.
-  dom.apiRefresh.hidden = !profile;
-  for (const form of apiForms) {
-    // With no profile yet there is nothing to choose: the import makes one.
-    form.target.hidden = !profile || form.creates;
-    form.currentName.textContent = profile?.name ?? "";
-    const player = profile ? otherPlayer(profile) : "";
-    form.currentPlayer.textContent = player ? ` (${player})` : "";
-  }
+  dom.apiRefresh.hidden = !link;
 }
 
+/** An import always makes a new profile, so the form starts blank. */
 function fillApiForms() {
-  const link = state.profileId ? store.getLink(state.profileId) : null;
   for (const form of apiForms) {
-    // A form that makes new profiles starts blank, whichever profile is active.
-    form.user.value = form.creates ? "" : link?.user ?? "";
-    form.token.value = form.creates ? "" : link?.token ?? "";
+    form.user.value = "";
+    form.token.value = "";
     setApiStatus(form, "");
   }
-  renderApiLink();
 }
 
 function setApiBusy(busy) {
@@ -1127,7 +1101,7 @@ function applyApiIndex(profileId, link, plan) {
 
 function describeSync({ added, removed, unmatched, unsupported }) {
   const ticks = (n) => `${n.toLocaleString()} ${n === 1 ? "pet" : "pets"}`;
-  let message = added ? `Imported ${ticks(added)}.` : removed ? "" : "No new pets imported.";
+  let message = added ? `Added ${ticks(added)}.` : removed ? "" : "No new pets.";
   if (removed) message += ` Removed ${ticks(removed)} not in your index.`;
   message = message.trim();
   if (unmatched.length) {
@@ -1161,18 +1135,12 @@ async function runApiConnect(form) {
     link.displayName = typeof body.displayName === "string" ? body.displayName : null;
     link.avatar = typeof body.avatar === "string" ? body.avatar : null;
 
-    // First run creates the profile, named after the player's display name, else
-    // their username. Anywhere else the import goes into the active profile.
-    let profile = form.creates || !state.profileId ? null : store.getProfile(state.profileId);
-    let created = !profile;
-    if (created) {
-      const made = store.createProfile(normalizeName(link.displayName || body.name || link.user));
-      profile = made.profile;
-      // A name that is already taken gives back that profile: treat it as an
-      // existing one, so replacing its pets still asks first.
-      created = made.created;
-      switchProfile(profile.id);
-    }
+    // An import makes the profile, named after the player's display name, else
+    // their username. A name that is already taken gives back that profile.
+    const made = store.createProfile(normalizeName(link.displayName || body.name || link.user));
+    const profile = made.profile;
+    const created = made.created;
+    switchProfile(profile.id);
 
     // Never quietly point a profile at a different player: their pets would be
     // merged into this profile and every later refresh would add more.
@@ -1186,21 +1154,7 @@ async function runApiConnect(form) {
       return;
     }
 
-    const plan = planApiIndex(profile.id, body);
-    // Linking a profile that already has pets replaces them, which
-    // cannot be undone; say so before doing it. Refreshes of a linked profile
-    // already agreed to this when it was linked.
-    if (!created && !existing && plan.removed > 0) {
-      const ok = confirm(
-        `Importing will remove ${plan.removed.toLocaleString()} ${plan.removed === 1 ? "pet" : "pets"} ` +
-          `from "${profile.name}" that are not in your index. Continue?`,
-      );
-      if (!ok) {
-        setApiStatus(form, "Import cancelled. Nothing was changed.");
-        return;
-      }
-    }
-    const result = applyApiIndex(profile.id, link, plan);
+    const result = applyApiIndex(profile.id, link, planApiIndex(profile.id, body));
     // The link now holds the player's username, which the profile card shows.
     renderProfiles();
     fillApiForms();
@@ -1208,7 +1162,7 @@ async function runApiConnect(form) {
     toast(created ? `Created "${profile.name}" from the game.` : `Imported into "${profile.name}".`);
     form.onSuccess?.();
   } catch (error) {
-    setApiStatus(form, error instanceof ApiImportError ? error.message : "Something went wrong importing.", "error");
+    setApiStatus(form, error instanceof ApiImportError ? error.message : "Something went wrong. Try again.", "error");
   } finally {
     setApiBusy(false);
   }
@@ -1237,8 +1191,7 @@ async function runApiRefresh({ quiet = false } = {}) {
       },
       planApiIndex(profileId, body),
     );
-    if (!quiet) toast(describeSync(result));
-    else if (result.added || result.removed) {
+    if (!quiet || result.added || result.removed) {
       toast(`Refreshed from the game. ${describeSync(result)}`);
     }
   } catch (error) {
@@ -1287,10 +1240,7 @@ function wireEvents() {
     if (closer) closer.closest("dialog")?.close();
   });
 
-  dom.apiRefresh.addEventListener("click", () => {
-    if (state.profileId && store.getLink(state.profileId)) runApiRefresh();
-    else openSyncDialog();
-  });
+  dom.apiRefresh.addEventListener("click", () => runApiRefresh());
 
   for (const button of dom.viewButtons) {
     button.addEventListener("click", () => setView(button.dataset.view));
@@ -1389,7 +1339,11 @@ async function boot() {
   mountSettingsModal({ getIndex: () => state.index, onChange: onSettingsChanged });
   mountUpdatesModal();
   mountAboutModal({ getIndex: () => state.index });
-  mountScreenshotModal({ getIndex: () => state.index });
+  mountScreenshotModal({
+    getIndex: () => state.index,
+    getProgress: () => state.progress,
+    hasProfile: () => Boolean(state.profileId),
+  });
   mountExportModal({
     getIndex: () => state.index,
     getProgress: () => state.progress,
@@ -1446,12 +1400,9 @@ async function boot() {
   trackHeaderHeight();
   syncListHeight();
   onboardForm = mountApiForm(dom.onboardApiForm, {
-    creates: true,
     onSuccess: () => dom.onboardDialog.close(),
     dismissLabel: "Skip for now",
   });
-  mountApiForm(dom.panelApi);
-  mountApiForm(dom.syncApiForm, { onSuccess: () => dom.syncDialog.close(), dismissLabel: "Not now" });
   wireEvents();
   renderProfiles();
   renderAll();
@@ -1464,27 +1415,9 @@ async function boot() {
   showStartupPrompts().catch((error) => console.warn("Startup prompts failed:", error));
 }
 
-/**
- * What a returning visitor is told on load, at most one popup per visit.
- *
- * The "What's new" popup goes first. The sync dialog is for a visitor who has
- * profiles but none synced with the game; it waits for a visit with no new entry
- * rather than stacking on top of one. Both stay up across refreshes until
- * they are closed. Anyone who skips the sync dialog still has the refresh icon
- * next to the profile name, which opens the same form.
- */
+/** What a returning visitor is told on load: the "What's new" popup, at most once per entry. */
 async function showStartupPrompts() {
-  const profiles = store.listProfiles();
-  const hasProfiles = profiles.length > 0;
-
-  if (await maybeShowWhatsNew({ hasProfiles })) return;
-  if (!hasProfiles || loadSettings().syncPromptSeen) return;
-  if (profiles.some((profile) => store.getLink(profile.id))) return;
-
-  // Seen once it is closed (x, Not now, Escape, a click outside, or a finished
-  // import), not when it opens, so a refresh brings it back.
-  dom.syncDialog.addEventListener("close", () => saveSettings({ syncPromptSeen: true }), { once: true });
-  dom.syncDialog.showModal();
+  await maybeShowWhatsNew({ hasProfiles: store.listProfiles().length > 0 });
 }
 
 /**

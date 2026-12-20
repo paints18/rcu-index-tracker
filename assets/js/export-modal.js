@@ -204,7 +204,6 @@ function buildDialog() {
   closeForm.append(close);
 
   const heading = el("h2", null, "Export pet list");
-  const intro = el("p", "text-muted text-[13px]", "Build a list of the pets you're missing or have indexed, ready to paste into an index service.");
 
   // The single-choice fields; a pick is saved and the preview rebuilt.
   const fieldFor = (key) => {
@@ -305,7 +304,6 @@ function buildDialog() {
   dialog.append(
     closeForm,
     heading,
-    intro,
     topGrid,
     matchRow,
     pickGrid,

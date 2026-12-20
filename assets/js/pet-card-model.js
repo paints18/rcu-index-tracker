@@ -34,7 +34,7 @@ export function parseClicks(clicks) {
 /**
  * A clicks value times a factor, written the way the game writes it: the next
  * suffix up once it reaches 1000, and cut off after two decimals, never rounded
- * (see "Clicks" in docs/DEVELOPMENT.md). Past the last suffix it falls back to
+ * (see "Clicks" in DEVELOPMENT.md). Past the last suffix it falls back to
  * "1.2e36" rather than guessing a name.
  *
  * Integer arithmetic on halves, so a factor of 1.5 does not drift.

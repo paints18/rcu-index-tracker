@@ -75,8 +75,6 @@ export const DEFAULTS = {
   columns: Object.fromEntries(COLUMNS.map((c) => [c.id, true])),
   /** Put the active profile's name in the browser tab title. */
   profileInTitle: true,
-  /** The one-time "sync from the game" dialog for visitors with no synced profile. */
-  syncPromptSeen: false,
   /** Id of the newest changelog entry the "What's new" popup has already shown. */
   updatesSeenId: "",
 };
@@ -101,7 +99,7 @@ function withDefaults(stored) {
   if (!stored || typeof stored !== "object" || Array.isArray(stored)) stored = {};
 
   // Row density and the silhouette style were options once; they are gone, so a saved choice is dropped.
-  const { showClicks, accent, hideCompleted, defaultCategory, density, unindexed, ...rest } = stored;
+  const { showClicks, accent, hideCompleted, defaultCategory, density, unindexed, syncPromptSeen, ...rest } = stored;
   const storedColumns =
     stored.columns && typeof stored.columns === "object" && !Array.isArray(stored.columns)
       ? stored.columns
