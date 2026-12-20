@@ -9,6 +9,8 @@
  *   prefs     the dialog's options (see DEFAULT_PREFS in export-modal.js)
  *   pagePets  the pets the page is showing right now, or null to use the
  *             categories / sources / rarities in prefs instead
+ *   gone      optional (slug, variant) => boolean; a variant it names is left out
+ *             everywhere, caught or not (the Hide 0 exists option)
  */
 
 export const SEPARATORS = [
@@ -73,7 +75,7 @@ function scopedGroups({ index, prefs, pagePets }) {
  * with no pets left, are dropped.
  */
 function collect(ctx) {
-  const { prefs, progress } = ctx;
+  const { prefs, progress, gone } = ctx;
   const wantCaught = prefs.mode === "have";
   const skipVariants = new Set(prefs.excludedVariants);
   const groups = [];
@@ -83,7 +85,7 @@ function collect(ctx) {
     for (const pet of pets) {
       const caught = progress[pet.slug] ?? [];
       const variants = pet.variants.filter(
-        (v) => !skipVariants.has(v) && (prefs.mode === "all" || caught.includes(v) === wantCaught),
+        (v) => !skipVariants.has(v) && !gone?.(pet.slug, v) && (prefs.mode === "all" || caught.includes(v) === wantCaught),
       );
       if (variants.length) entries.push({ pet, variants });
     }
@@ -175,11 +177,11 @@ function formatText(groups, { index, prefs }) {
  * Columns nobody in the table has (say Galaxy, in a category with no Galaxy pets)
  * are left out.
  */
-function sheetRows(entries, { index, progress, prefs }, { category }) {
+function sheetRows(entries, { index, progress, prefs, gone }, { category }) {
   const skip = new Set(prefs.excludedVariants);
-  const columns = index.variants.filter(
-    (v) => !skip.has(v.id) && entries.some(({ pet }) => pet.variants.includes(v.id)),
-  );
+  // A tier the pet does not have, or that the game counts none of, is not a cell to fill.
+  const has = (pet, id) => pet.variants.includes(id) && !gone?.(pet.slug, id);
+  const columns = index.variants.filter((v) => !skip.has(v.id) && entries.some(({ pet }) => has(pet, v.id)));
   const worldOf = new Map(index.categories.map((c) => [c.id, c.label]));
 
   const rows = [
@@ -199,7 +201,7 @@ function sheetRows(entries, { index, progress, prefs }, { category }) {
       ...(prefs.showSource ? [hasSource(pet) ? sourcesText(pet) : ""] : []),
       ...(prefs.showRarity ? [pet.rarity ?? ""] : []),
       ...columns.map((v) => {
-        if (!pet.variants.includes(v.id)) return NOT_AVAILABLE;
+        if (!has(pet, v.id)) return NOT_AVAILABLE;
         return caught.includes(v.id) ? CAUGHT_MARK : "";
       }),
     ]);

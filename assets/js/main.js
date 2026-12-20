@@ -36,8 +36,17 @@ import {
   usedVariants,
   percent,
   syncedAgo,
+  liveVariants,
 } from "./ui.js";
-import { existCount, existCountsLoaded, loadExistCounts } from "./exist-counts.js";
+import {
+  existCount,
+  existCountsLoaded,
+  loadExistCounts,
+  hidesZeroExists,
+  setHideZeroExists,
+  onHideZeroExistsChange,
+  isGone,
+} from "./exist-counts.js";
 import { DEFAULT_SORT, SORT_OPTIONS, cleanSort, isExistKey, sortPets as sortList } from "./list-sort.js";
 import { mountPetCard } from "./pet-card.js";
 import { iconLabel } from "./icons.js";
@@ -77,6 +86,7 @@ const dom = {
   sortDir: $("sort-dir"),
   sortGroup: $("sort-group"),
   filterReset: $("filter-reset"),
+  hideZero: $("filter-hide-zero"),
 
 
   thead: $("pet-thead"),
@@ -506,8 +516,17 @@ function renderCounts() {
   return counts;
 }
 
+/**
+ * The Hide 0 exists test for this render, or null while the option is off or the
+ * counts have not arrived (the page draws again when they do; see renderBody).
+ */
+const goneNow = () => (hidesZeroExists() && existCountsLoaded() ? isGone : null);
+
 function visiblePets(category) {
   const { search, missing } = state.filters;
+  const gone = goneNow();
+  // The grid shows one variant, so a pet goes when that one is gone; the list shows them all.
+  const gridId = state.view === "grid" ? gridVariant()?.id : null;
   // Source and rarity picks carry over between categories; the ones this category
   // does not list simply do not apply here.
   const sources = state.filters.sources.filter((s) => category.sources.includes(s));
@@ -529,21 +548,26 @@ function visiblePets(category) {
     }
 
     const caught = state.progress[pet.slug] ?? [];
+    // Hide 0 exists: tiers the game counts none of are not the pet's tiers, even ones
+    // already indexed, so they decide nothing below.
+    const variants = liveVariants(pet, gone);
+    if (gone && pet.variants.length && !variants.length) return false;
+    if (gone && gridId && gone(pet.slug, gridId)) return false;
 
     if (status === "missing") {
       const variantId = gridVariant()?.id;
-      if (!pet.variants.includes(variantId) || caught.includes(variantId)) return false;
+      if (!variants.includes(variantId) || caught.includes(variantId)) return false;
     } else if (status !== "all") {
-      const owned = pet.variants.filter((v) => caught.includes(v)).length;
-      if (status === "complete" && owned !== pet.variants.length) return false;
-      if (status === "incomplete" && owned === pet.variants.length) return false;
+      const owned = variants.filter((v) => caught.includes(v)).length;
+      if (status === "complete" && owned !== variants.length) return false;
+      if (status === "incomplete" && owned === variants.length) return false;
       if (status === "untouched" && owned !== 0) return false;
     }
 
     // A pet matches while it is missing any picked variant. A pet without a
     // variant at all isn't "missing" it — there is nothing to index — so that
     // variant never makes it a match.
-    if (missing.length && !missing.some((v) => pet.variants.includes(v) && !caught.includes(v))) return false;
+    if (missing.length && !missing.some((v) => variants.includes(v) && !caught.includes(v))) return false;
     return true;
   });
 }
@@ -561,10 +585,11 @@ function visiblePets(category) {
 function headCounts(pets) {
   const done = new Map(state.index.variants.map((v) => [v.id, 0]));
   const total = new Map(state.index.variants.map((v) => [v.id, 0]));
+  const gone = goneNow();
 
   for (const pet of pets) {
     const caught = state.progress[pet.slug] ?? [];
-    for (const variantId of pet.variants) {
+    for (const variantId of liveVariants(pet, gone)) {
       total.set(variantId, total.get(variantId) + 1);
       if (caught.includes(variantId)) {
         done.set(variantId, done.get(variantId) + 1);
@@ -610,10 +635,12 @@ function rarityRanks() {
  * rest. The grid never sorts: it keeps the in-game order.
  */
 function sortPets(pets, category) {
+  // A tier Hide 0 exists leaves out has no count to sort by, so it goes last like any other.
+  const gone = goneNow();
   return sortList(pets, state.sort, {
     sourceRank: sourceRanks(category),
     rarityRank: rarityRanks(),
-    countOf: (pet, tierId) => existCount(pet.slug, tierId),
+    countOf: (pet, tierId) => (gone?.(pet.slug, tierId) ? null : existCount(pet.slug, tierId)),
   });
 }
 
@@ -655,15 +682,16 @@ function renderTable() {
   syncSortHeads();
 
   dom.tbody.replaceChildren(
-    renderRows(pets, state.progress, used, state.index.widest, (pet) => petIconUrl(state.petImages, pet)),
+    renderRows(pets, state.progress, used, state.index.widest, (pet) => petIconUrl(state.petImages, pet), goneNow()),
   );
   // The Exists column is drawn empty until the counts arrive (once per page).
   if (!existCountsLoaded()) {
     loadExistCounts().then((loaded) => {
       if (!loaded) return;
-      // A sort by an Exists count has nothing to go on until the counts are here.
-      if (isExistKey(state.sort.key) && state.view === "list") renderBody();
-      else fillExistsCells(dom.tbody, (slug) => state.index.bySlug.get(slug), used);
+      // A sort by an Exists count has nothing to go on until the counts are here, and
+      // Hide 0 exists has nothing to hide by.
+      if ((isExistKey(state.sort.key) || hidesZeroExists()) && state.view === "list") renderBody();
+      else fillExistsCells(dom.tbody, (slug) => state.index.bySlug.get(slug), used, goneNow());
     });
   }
   dom.emptyState.hidden = pets.length > 0 || category.pets.length === 0;
@@ -716,6 +744,10 @@ function loadFilters() {
   }
 }
 
+function syncHideZero() {
+  dom.hideZero.setAttribute("aria-pressed", String(hidesZeroExists()));
+}
+
 function renderFilters() {
   const category = activeCategory();
   menus.source.setOptions(sourceOptions(state.index, category), state.filters.sources);
@@ -726,6 +758,7 @@ function renderFilters() {
   menus.missing.setOptions(missingOptions(variants), state.filters.missing);
   menus.status.setOptions(statusOptions(), state.filters.status);
   dom.filterSearch.value = state.filters.search;
+  syncHideZero();
   syncSortControls();
 }
 
@@ -766,6 +799,12 @@ function renderGridView() {
   const category = activeCategory();
   const variant = gridVariant();
   const pets = visiblePets(category);
+  // Hide 0 exists has nothing to hide by until the counts are here (once per page).
+  if (hidesZeroExists() && !existCountsLoaded()) {
+    loadExistCounts().then((loaded) => {
+      if (loaded && state.view === "grid") renderGridView();
+    });
+  }
 
   dom.gridVariants.replaceChildren(
     ...usedVariants(state.index.variants, category).map((v) => {
@@ -1308,6 +1347,14 @@ function wireEvents() {
       state.filters.search = dom.filterSearch.value;
       renderBody();
     }, 120);
+  });
+
+  // A global option, not a filter of this profile: Clear filters leaves it alone. Export
+  // pet list and Scan screenshot have the same toggle and tell this page when it changes.
+  dom.hideZero.addEventListener("click", () => setHideZeroExists(!hidesZeroExists()));
+  onHideZeroExistsChange(() => {
+    syncHideZero();
+    renderBody();
   });
 
   dom.filterReset.addEventListener("click", () => {

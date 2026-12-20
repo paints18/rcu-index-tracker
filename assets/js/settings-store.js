@@ -75,6 +75,8 @@ export const DEFAULTS = {
   columns: Object.fromEntries(COLUMNS.map((c) => [c.id, true])),
   /** Put the active profile's name in the browser tab title. */
   profileInTitle: true,
+  /** Leave out the variants the game counts none of (Exists 0): list, grid and Export pet list. */
+  hideZeroExists: false,
   /** Id of the newest changelog entry the "What's new" popup has already shown. */
   updatesSeenId: "",
 };

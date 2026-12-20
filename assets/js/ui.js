@@ -440,6 +440,15 @@ export function syncTableHead(headRow, used, counts) {
   }
 }
 
+/**
+ * The pet's variants, less any that `gone` names (Hide 0 exists; see exist-counts.js).
+ * Everything that counts, filters or draws a pet's tiers goes through this, so the
+ * option cannot apply in one place and not another.
+ */
+export function liveVariants(pet, gone = null) {
+  return gone ? pet.variants.filter((v) => !gone(pet.slug, v)) : pet.variants;
+}
+
 export function usedVariants(variants, category) {
   const present = new Set();
   for (const pet of category.pets) {
@@ -465,9 +474,13 @@ const NO_COUNTER_RARITIES = new Set(["Common", "Uncommon", "Rare", "Epic"]);
  * no count for, and blank for a tier the pet does not have. A count is the normal
  * and the shiny pets together.
  *
+ * With Hide 0 exists on (`gone`, see renderRows) a tier the game counts none of is
+ * blank, the same as a tier the pet does not have, so a 0 is never drawn.
+ *
  * @param {{id: string, label: string}[]} tiers The category's tier columns (see usedVariants).
+ * @param {((slug: string, variant: string) => boolean) | null} [gone]
  */
-export function fillExistsCell(cell, pet, tiers) {
+export function fillExistsCell(cell, pet, tiers, gone = null) {
   cell.replaceChildren();
   if (!existCountsLoaded()) return;
   // The game keeps no counter below Legendary, so those cells stay blank, not "—".
@@ -479,9 +492,12 @@ export function fillExistsCell(cell, pet, tiers) {
   const rainbow = {
     id: "rainbow",
     label: "Rainbow",
-    has: pet.variants.includes("galaxy") && !String(pet.clicks ?? "").trim().endsWith("%"),
+    has: pet.variants.includes("galaxy") && !String(pet.clicks ?? "").trim().endsWith("%") && !gone?.(pet.slug, "rainbow"),
   };
-  const shown = [...tiers.map((tier) => ({ ...tier, has: pet.variants.includes(tier.id) })), rainbow];
+  const shown = [
+    ...tiers.map((tier) => ({ ...tier, has: pet.variants.includes(tier.id) && !gone?.(pet.slug, tier.id) })),
+    rainbow,
+  ];
   const counts = shown.map((tier) => (tier.has ? existCount(pet.slug, tier.id) : null));
   if (counts.every((count) => count == null)) {
     cell.textContent = "—";
@@ -499,11 +515,11 @@ export function fillExistsCell(cell, pet, tiers) {
 }
 
 /** Fill every Exists cell already in the table, once the counts arrive. */
-export function fillExistsCells(tbody, lookup, tiers) {
+export function fillExistsCells(tbody, lookup, tiers, gone = null) {
   for (const row of tbody.querySelectorAll("tr[data-slug]")) {
     const pet = lookup(row.dataset.slug);
     const cell = row.querySelector("td.col-exists");
-    if (pet && cell) fillExistsCell(cell, pet, tiers);
+    if (pet && cell) fillExistsCell(cell, pet, tiers, gone);
   }
 }
 
@@ -513,8 +529,10 @@ export function fillExistsCells(tbody, lookup, tiers) {
  *   too long for its column shrinks instead of widening it.
  * @param {(pet: object) => string|null} [iconFor] A pet's icon URL, drawn left of
  *   its name. A pet with none keeps an empty slot, so the names stay in line.
+ * @param {((slug: string, variant: string) => boolean) | null} [gone] Hide 0 exists: a
+ *   tier it names is drawn like a tier the pet does not have.
  */
-export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor = () => null) {
+export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor = () => null, gone = null) {
   const fragment = document.createDocumentFragment();
 
   for (const pet of pets) {
@@ -529,7 +547,7 @@ export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor
     row.append(textCell("rarity", pet.rarity ?? "—", widest.rarity));
     row.append(textCell("clicks", pet.clicks ?? "—", widest.clicks));
     const exists = el("td", "col-exists");
-    fillExistsCell(exists, pet, usedVariantList);
+    fillExistsCell(exists, pet, usedVariantList, gone);
     row.append(exists);
 
     usedVariantList.forEach((variant, i) => {
@@ -537,7 +555,7 @@ export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor
 
       // A cell is left empty when the variant does not exist for this pet, which
       // is different from an unchecked box ("exists but not caught").
-      if (pet.variants.includes(variant.id)) {
+      if (liveVariants(pet, gone).includes(variant.id)) {
         const label = tagVariant(el("label", "tick"), variant.id);
 
         const input = document.createElement("input");
@@ -555,7 +573,7 @@ export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor
 
     // One code path decides what a row looks like, at build time and after every
     // in-place edit, so the two can never drift apart.
-    syncRow(row, pet, caught);
+    syncRow(row, pet, caught, gone);
     fragment.append(row);
   }
   return fragment;
@@ -573,10 +591,12 @@ export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor
  * @param {HTMLTableRowElement} row
  * @param {object} pet
  * @param {Set<string>} caught Variant ids caught for this pet.
+ * @param {((slug: string, variant: string) => boolean) | null} [gone] See renderRows.
  */
-export function syncRow(row, pet, caught) {
-  const owned = pet.variants.filter((v) => caught.has(v)).length;
-  const complete = pet.variants.length > 0 && owned === pet.variants.length;
+export function syncRow(row, pet, caught, gone = null) {
+  const variants = liveVariants(pet, gone);
+  const owned = variants.filter((v) => caught.has(v)).length;
+  const complete = variants.length > 0 && owned === variants.length;
 
   for (const input of row.querySelectorAll("input[data-variant]")) {
     input.checked = caught.has(input.dataset.variant);

@@ -3,6 +3,15 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-21-hide-0-exists",
+      "date": "2026-12-21",
+      "title": "Hide 0 exists",
+      "tags": [
+        "added"
+      ],
+      "body": "Added a Hide 0 exists option. It hides nonexistent pets in the views and pet lists."
+    },
+    {
       "id": "2026-12-20-scan-screenshot",
       "date": "2026-12-20",
       "title": "Scan screenshot: Select missing",

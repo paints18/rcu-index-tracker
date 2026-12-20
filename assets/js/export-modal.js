@@ -17,6 +17,7 @@ import { loadIndex, sourceOptions } from "./data.js";
 import { createMenu } from "./ui.js";
 import { buildExport, tsvToCsv } from "./export-format.js";
 import { iconLabel } from "./icons.js";
+import { hideZeroState, hidesZeroExists, setHideZeroExists, onHideZeroExistsChange } from "./exist-counts.js";
 
 const OPEN_PARAM = "export";
 const PREFS_KEY = "rcu:v1:export";
@@ -252,8 +253,13 @@ function buildDialog() {
   const variantBox = el("div", "flex flex-wrap items-center gap-1 mt-3");
   const filtersReset = el("button", "btn btn-sm btn-quiet ml-auto", "Reset filters");
   filtersReset.type = "button";
+  // Not one of this dialog's saved prefs: the page and Export pet list share it.
+  const hideZero = checkbox("Hide 0 exists", hidesZeroExists(), "text-sm flex gap-2 items-center");
+  hideZero.row.title = "Leave out tiers the game counts none of";
+  const checks = el("div", "flex flex-wrap items-center gap-x-5 gap-y-2");
+  checks.append(matchPage.row, hideZero.row);
   const matchRow = el("div", "flex items-center justify-between gap-3 mt-3");
-  matchRow.append(matchPage.row, filtersReset);
+  matchRow.append(checks, filtersReset);
   // Where the tier pills end and the Show pills begin.
   const tierEnd = el("span", "toggle-divider");
 
@@ -325,6 +331,7 @@ function buildDialog() {
     pickGrid,
     variantBox,
     filtersReset,
+    hideZero: hideZero.input,
     tierEnd,
     shows,
     layoutField,
@@ -396,19 +403,26 @@ function render() {
   syncFieldStates();
   if (!index) return setPreview("", "Loading pet list…");
 
+  // Hide 0 exists needs the counts, which load once per visit; this renders again when they land.
+  const hide = hideZeroState(() => ui.dialog.open && render());
+  if (hide.state === "loading") return setPreview("", "Loading exist counts…");
+
   const mode = MODES.find((m) => m.id === prefs.mode);
   const { text, pets, variants } = buildExport({
     index,
     prefs: { ...prefs, ...LIST_FORMAT },
     progress: host.getProgress?.() ?? {},
     pagePets: pagePets(),
+    gone: hide.gone,
   });
+  // Without the counts nothing can be left out, and the list should not look as if it had been.
+  const note = hide.state === "unavailable" ? " (exist counts unavailable, 0 exists not hidden)" : "";
 
-  if (!pets) return setPreview("", `${mode.empty} with these settings.`);
+  if (!pets) return setPreview("", `${mode.empty} with these settings.${note}`);
 
   setPreview(
     text,
-    `${variants.toLocaleString()} pet${variants === 1 ? "" : "s"} ${mode.noun}`,
+    `${variants.toLocaleString()} pet${variants === 1 ? "" : "s"} ${mode.noun}${note}`,
   );
 }
 
@@ -487,6 +501,13 @@ function wire() {
 
   ui.filtersReset.addEventListener("click", resetFilters);
 
+  ui.hideZero.addEventListener("change", () => setHideZeroExists(ui.hideZero.checked));
+  // Also changed from the page or Scan screenshot, or by Settings' reset.
+  onHideZeroExistsChange(() => {
+    ui.hideZero.checked = hidesZeroExists();
+    if (ui.dialog.open) render();
+  });
+
   ui.textarea.addEventListener("input", () => {
     setEdited(true);
     ui.copyButton.disabled = !ui.textarea.value;
@@ -525,6 +546,8 @@ export async function openExport() {
     wire();
   }
 
+  // Settings' reset can change it without an event.
+  ui.hideZero.checked = hidesZeroExists();
   renderFilters();
   render();
   showDialog(ui.dialog);

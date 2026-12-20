@@ -10,6 +10,7 @@
  */
 
 import { PROXY_URL } from "./api-import.js";
+import { loadSettings, saveSettings } from "./settings-store.js";
 
 /** { [slug]: { [variant]: count } } once loaded: the normal counters, and the shiny ones. */
 let counts = null;
@@ -17,6 +18,7 @@ let shinyCounts = {};
 /** Pets with at least one real count; see existCount. */
 let tracked = new Set();
 let loading = null;
+let failed = false;
 
 /** Fetch the counts once (past the browser's copy: they change all day, and the response is about 20 KB). Resolves to true when they are available; never rejects. */
 export function loadExistCounts() {
@@ -32,15 +34,24 @@ export function loadExistCounts() {
             .map(([slug]) => slug),
         );
       }
+      failed = counts == null;
       return counts != null;
     })
-    .catch(() => false);
+    .catch(() => {
+      failed = true;
+      return false;
+    });
   return loading;
 }
 
 /** Whether the counts have arrived, so "no count" can be told apart from "not loaded". */
 export function existCountsLoaded() {
   return counts != null;
+}
+
+/** Whether loading the counts was tried and did not work (it is not tried again this visit). */
+export function existCountsFailed() {
+  return failed;
 }
 
 const valid = (count) => (Number.isSafeInteger(count) && count >= 0 ? count : null);
@@ -61,4 +72,52 @@ export function existCount(slug, variant, kind = "total") {
   if (kind === "normal") return normal;
   if (kind === "shiny") return shiny;
   return normal == null && shiny == null ? null : (normal ?? 0) + (shiny ?? 0);
+}
+
+/* ---------- Hide 0 exists ---------- */
+
+/**
+ * One site-wide option, read by the list, the grid and Export pet list.
+ * A variant is gone when its counter reads 0; a variant with no counter at all is never
+ * gone (see existCount), so this can only hide what the game reports as 0.
+ */
+const HIDE_EVENT = "rcu:hide-zero-exists";
+
+/** Whether the visitor asked for gone variants to be left out. */
+export function hidesZeroExists() {
+  return loadSettings().hideZeroExists === true;
+}
+
+/** Turn the option on or off, and tell every view that shows it. */
+export function setHideZeroExists(value) {
+  saveSettings({ hideZeroExists: Boolean(value) });
+  window.dispatchEvent?.(new Event(HIDE_EVENT));
+}
+
+/** Run `handler` whenever setHideZeroExists is called on this page. */
+export function onHideZeroExistsChange(handler) {
+  window.addEventListener(HIDE_EVENT, handler);
+}
+
+/** Whether the game counts none of this variant. False while the counts are not loaded. */
+export function isGone(slug, variant) {
+  return existCount(slug, variant) === 0;
+}
+
+/**
+ * What the option means right now, for a caller that builds a list.
+ *
+ * `gone` is the predicate to filter with, or null when there is nothing to filter by:
+ * the option is off, or the counts have not arrived (`state` "loading", and `onSettled`
+ * is called when they do) or never will ("unavailable").
+ *
+ * @param {() => void} [onSettled]
+ * @returns {{ state: "off" | "on" | "loading" | "unavailable", gone: ((slug: string, variant: string) => boolean) | null }}
+ */
+export function hideZeroState(onSettled) {
+  if (!hidesZeroExists()) return { state: "off", gone: null };
+  if (existCountsLoaded()) return { state: "on", gone: isGone };
+  if (failed) return { state: "unavailable", gone: null };
+  loadExistCounts().then(() => onSettled?.());
+  return { state: "loading", gone: null };
 }
