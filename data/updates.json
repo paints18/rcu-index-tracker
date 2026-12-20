@@ -3,6 +3,21 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-20-scan-screenshot",
+      "date": "2026-12-20",
+      "title": "Scan screenshot: Select missing",
+      "tags": [
+        "added",
+        "changed"
+      ],
+      "body": "Scan screenshot can select only the pets you have not indexed yet.",
+      "items": [
+        "Select missing: selects only the pets from your screenshots that you have not indexed yet.",
+        "Updated Help info.",
+        "Some UI improvements."
+      ]
+    },
+    {
       "id": "2026-12-20-update",
       "date": "2026-12-20",
       "title": "Scan screenshot, Index leaderboard, Exists counts",
