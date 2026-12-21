@@ -357,6 +357,7 @@
   display: block;
 }
 .shot-dialog.is-empty .shot-source {
+  max-height: none;
   overflow: visible;
   padding: 0;
 }
@@ -374,8 +375,9 @@
       "source list"
       "matches list";
   }
+  /* Many screenshots scroll in their own row, so the matches keep their room. */
   .shot-source {
-    overflow: visible;
+    max-height: 30vh;
     padding: 0 0 12px;
   }
   .shot-previews {
@@ -408,6 +410,11 @@
   }
   .shot-layout {
     display: block;
+  }
+  /* One column: the dialog is the only scroll. */
+  .shot-source {
+    max-height: none;
+    overflow: visible;
   }
   .shot-matches-scroll {
     overflow: visible;
@@ -789,8 +796,7 @@
   border: 1px solid var(--c-accent);
   border-radius: 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  max-height: min(480px, 70vh);
-  overflow-y: auto;
+  max-height: min(400px, 70vh);
 }
 .shot-change.to-top {
   top: auto;
@@ -800,12 +806,17 @@
   left: auto;
   right: 0;
 }
+/* The matches scroll under the search box, which stays put. */
 .shot-alts {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .shot-alt {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;

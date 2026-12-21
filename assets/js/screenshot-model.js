@@ -24,8 +24,8 @@ const BASE = new URL("../ml/", import.meta.url).href;
 const MAX_SIDE = 1600; // larger screenshots are scaled down before detection
 const HEAT_MIN = 0.35; // lowest tile-centre score kept
 const TILE_PX = 64; // embedder input size
-// Guesses returned per tile. More than the five shown: the 11 pets the tracker leaves out
-// often rank in the first few, and are dropped before the list is shown.
+// Guesses returned per tile, best first. A tile takes the first; enough are kept to hold a
+// real pet when the 11 pets the tracker leaves out rank at the top.
 const TOP = 16;
 
 // A pet the tracker leaves out only wins a tile when it beats the best real pet by

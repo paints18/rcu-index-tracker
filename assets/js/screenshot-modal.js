@@ -27,8 +27,9 @@ const OPEN_PARAM = "screenshot";
  * on clean screenshots only about 1 tile in 90 falls between the two.
  */
 const SURE = 0.8;
-const MAX_RESULTS = 5;
+const BATCH = 30; // picker rows built at a time, more as it is scrolled
 const MAX_FILES = 12;
+const MIN_PICKER = 220; // px: the search box and a few matches
 
 const TIPS = [
   "Take a screenshot of the inventory with the pets visible. A photo of a screen is harder to read than a screenshot.",
@@ -631,6 +632,8 @@ function selectMissingPets() {
 
 function setFilter(next) {
   filter = next;
+  // Asking for what needs checking shows it, pets closed by hand included.
+  if (next === "check") closedPets.clear();
   keepScroll(renderCards);
 }
 
@@ -749,9 +752,9 @@ function petGroups(list) {
 }
 
 function isPetOpen(group) {
-  if (filter === "check" || group.cards.some((c) => c.open)) return true;
-  if (openPets.has(group.slug)) return true;
-  return group.cards.some(isUnsure) && !closedPets.has(group.slug);
+  if (group.cards.some((c) => c.open)) return true;
+  if (closedPets.has(group.slug)) return false;
+  return openPets.has(group.slug) || filter === "check" || group.cards.some(isUnsure);
 }
 
 function togglePet(group) {
@@ -822,6 +825,7 @@ function renderPet(group) {
   const unsure = group.cards.filter(isUnsure).length;
 
   const row = el("div", "shot-pet");
+  row.dataset.pet = group.slug;
   if (unsure) row.classList.add("is-unsure");
   if (open) row.classList.add("is-open");
   // Nothing of this pet in the list: dimmed, so the pets that are in stand out.
@@ -1084,7 +1088,7 @@ function togglePicker(card) {
   if (opening) showPicker(card);
 }
 
-/** What the tile could be: the reader's close matches until something is typed, then the best name matches. */
+/** What the tile could be: every pet by how close it looks until something is typed, then the name matches. */
 function renderChange(card) {
   const panel = el("div", "shot-change");
 
@@ -1096,19 +1100,36 @@ function renderChange(card) {
   search.spellcheck = false;
 
   const list = el("div", "shot-alts");
-  const suggestions = card.tile.guesses.filter((option) => !option.key.startsWith("ignored:")).slice(0, MAX_RESULTS);
+  const suggestions = closestPets(card.tile.sims);
+  let found = suggestions; // what the list shows; only as many rows as were scrolled to are built
   let active = 0;
 
+  const more = () => {
+    const from = rows().length;
+    list.append(...found.slice(from, from + BATCH).map((option) => optionButton(card, option)));
+  };
   const show = (options) => {
-    list.replaceChildren(...options.map((option) => optionButton(card, option)));
+    found = options;
+    list.replaceChildren();
+    more();
     if (!options.length) list.append(el("span", "text-muted text-[13px]", "No pet by that name in the tracker."));
+    list.scrollTop = 0;
     active = 0;
     mark();
   };
+  // The next rows are built a list's height before the end is reached.
+  list.addEventListener("scroll", () => {
+    if (list.scrollHeight - list.scrollTop - list.clientHeight < list.clientHeight) more();
+  });
   const mark = () => {
     [...list.querySelectorAll(".shot-alt")].forEach((row, i) => {
       row.classList.toggle("is-active", i === active);
-      if (i === active) row.scrollIntoView({ block: "nearest" });
+      // Scrolls the picker's list only; scrollIntoView would move the matches too.
+      if (i !== active) return;
+      const outer = list.getBoundingClientRect();
+      const inner = row.getBoundingClientRect();
+      if (inner.top < outer.top) list.scrollTop -= outer.top - inner.top;
+      else if (inner.bottom > outer.bottom) list.scrollTop += inner.bottom - outer.bottom;
     });
   };
   const rows = () => [...list.querySelectorAll(".shot-alt")];
@@ -1118,10 +1139,11 @@ function renderChange(card) {
     show(query.length < 1 ? suggestions : searchPets(query, card.tile.sims));
   });
   search.addEventListener("keydown", (event) => {
-    const count = rows().length;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (count) active = (active + (event.key === "ArrowDown" ? 1 : -1) + count) % count;
+      if (event.key === "ArrowDown" && active === rows().length - 1) more();
+      const next = active + (event.key === "ArrowDown" ? 1 : -1);
+      active = Math.max(0, Math.min(next, rows().length - 1));
       mark();
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -1132,6 +1154,15 @@ function renderChange(card) {
   panel.append(search, list);
   show(suggestions);
   return panel;
+}
+
+/** Every pet in the tracker, the ones that look most like this tile first. `sims` as in searchPets. */
+function closestPets(sims) {
+  return models.pets
+    .map((pet, j) => ({ pet: { ...pet, p: 1 }, look: sims[j] }))
+    .filter(({ pet }) => !pet.key.startsWith("ignored:"))
+    .sort((a, b) => b.look - a.look)
+    .map((entry) => entry.pet);
 }
 
 /**
@@ -1154,10 +1185,30 @@ function searchPets(query, sims) {
     scored.push({ pet: { ...pet, p: 1 }, rank, look: sims ? sims[j] : 0 });
   });
   // A stable sort, so pets alike in both keep the model's order (tiers together).
-  return scored
-    .sort((a, b) => a.rank - b.rank || b.look - a.look)
-    .slice(0, MAX_RESULTS)
-    .map((entry) => entry.pet);
+  return scored.sort((a, b) => a.rank - b.rank || b.look - a.look).map((entry) => entry.pet);
+}
+
+/**
+ * Re-render with the pet `slug` staying where it is on screen, or the pet after
+ * it taking its place when it is gone, however much the list above or below
+ * changes.
+ */
+function keepPet(slug, fn) {
+  const rows = () => [...ui.list.children];
+  const before = rows();
+  const at = before.findIndex((row) => row.dataset.pet === slug);
+  const anchors = at < 0 ? [] : before.slice(at).map((row) => row.dataset.pet);
+  const top = before[at]?.getBoundingClientRect().top;
+  keepScroll(fn);
+  for (const pet of anchors) {
+    const row = rows().find((other) => other.dataset.pet === pet);
+    if (!row) continue;
+    const box = scroller();
+    // A pet that is gone may have started above the view; what follows it goes to the top instead.
+    const target = pet === slug ? top : Math.max(top, box.getBoundingClientRect().top + 10);
+    box.scrollTop += row.getBoundingClientRect().top - target;
+    return;
+  }
 }
 
 /** What scrolls the matches: their own box when it has a scroll, else the dialog. */
@@ -1170,12 +1221,25 @@ function showPicker(card) {
   const row = ui.dialog.querySelector(".shot-tile.is-open");
   const panel = row?.querySelector(".shot-change");
   if (!panel) return;
-  // Never scroll the page for it: open sideways or upward where the room is instead.
-  const dialog = scroller().getBoundingClientRect();
+  // Never scroll the page for it: open sideways or upward where the room is, and
+  // no taller than that room, so the whole list can be reached.
+  const view = scroller().getBoundingClientRect();
   const box = panel.getBoundingClientRect();
-  if (dialog.right - box.right < 12) panel.classList.add("to-left");
-  const cardBox = row.getBoundingClientRect();
-  if (box.bottom > dialog.bottom - 8 && cardBox.top - dialog.top > box.height + 12) panel.classList.add("to-top");
+  if (view.right - box.right < 12) panel.classList.add("to-left");
+  const room = () => {
+    const tile = row.getBoundingClientRect();
+    return { tile, below: view.bottom - tile.bottom - 12, above: tile.top - view.top - 12 };
+  };
+  let { tile, below, above } = room();
+  // Neither side fits a few rows: bring the tile to the top of the matches.
+  if (Math.max(below, above) < Math.min(box.height, MIN_PICKER)) {
+    scroller().scrollTop += tile.top - view.top - 4;
+    ({ below, above } = room());
+  }
+  const up = box.height > below && above > below;
+  if (up) panel.classList.add("to-top");
+  const space = up ? above : below;
+  if (box.height > space) panel.style.maxHeight = `${Math.max(space, MIN_PICKER / 2)}px`;
   panel.querySelector("input")?.focus({ preventScroll: true });
 }
 
@@ -1186,9 +1250,9 @@ function closePicker() {
 }
 
 /**
- * Sets what the tile is, and closes the picker. The pet it now belongs to goes
- * right after the one it came from and opens, so the fixed tile (with its Undo)
- * is still under the pointer.
+ * Sets what the tile is, and closes the picker. The view stays on the pet it
+ * came from. A pet new to the list goes right after that one, opened, so the
+ * fixed tile (with its Undo) is in view.
  */
 function choose(card, option) {
   const before = resolve(card.guess);
@@ -1211,8 +1275,22 @@ function choose(card, option) {
       openPets.add(to.slug);
     }
   }
-  keepScroll(render);
-  showTile(card);
+  rerenderTile(card, from);
+}
+
+/**
+ * Re-render after one tile changed, without moving the view. The pet it was in
+ * stays open, so fixing its last unsure tile does not fold it away. A tile that
+ * came from "Not in the index" has no such pet, so the view goes to the tile.
+ */
+function rerenderTile(card, from) {
+  if (from && !closedPets.has(from)) openPets.add(from);
+  if (from) {
+    keepPet(from, render);
+  } else {
+    keepScroll(render);
+    showTile(card);
+  }
 }
 
 /** Scrolls the matches just enough to bring a tile into view. */
@@ -1223,7 +1301,7 @@ function showTile(card) {
 /** The reader's guess is right: no longer "Not sure", and nothing moves. */
 function confirmTile(card) {
   card.confirmed = true;
-  keepScroll(render);
+  rerenderTile(card, resolve(card.guess).slug);
 }
 
 /** Back to what the reader said. */
@@ -1238,8 +1316,7 @@ function undoFix(card) {
     openPets.add(back.slug);
   }
   hideConfirm();
-  keepScroll(render);
-  showTile(card);
+  rerenderTile(card, before.slug);
 }
 
 function optionButton(card, option) {
