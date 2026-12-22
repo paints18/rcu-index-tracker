@@ -25,7 +25,9 @@
  *       not been checked yet.
  *
  * The token is forwarded upstream as a header and is never stored, cached or
- * logged. Only the tracker's own origins may call it.
+ * logged. Only the tracker's own origins may call it, except that GET /exist,
+ * which holds public counts only, also answers a caller that sends no Origin (a
+ * server such as the RCU Index Helper bot; a web page always sends one).
  *
  * The leaderboard and the exist counts are public data, refreshed only by the
  * Worker's cron triggers (see wrangler.toml) and saved in the BOARD KV
@@ -641,6 +643,10 @@ export default {
 
   async fetch(request, env) {
     const origin = request.headers.get("Origin") ?? "";
+    const url = new URL(request.url);
+    if (!origin && request.method === "GET" && url.pathname === "/exist") {
+      return existResponse(origin, env);
+    }
     if (!ALLOWED_ORIGINS.has(origin)) {
       return new Response("Forbidden", { status: 403 });
     }
@@ -649,7 +655,6 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
-    const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/leaderboard") {
       return leaderboardResponse(origin, env);
     }

@@ -515,7 +515,9 @@ headers. It serves three routes:
 Notes:
 
 - It only answers the origins in `ALLOWED_ORIGINS` (the GitHub Pages site and
-  `http://localhost:8765`). Change that list to host elsewhere.
+  `http://localhost:8765`). Change that list to host elsewhere. The exception is
+  `GET /exist` with no `Origin` header, which the RCU Index Helper Discord bot
+  uses to read the public exist counts.
 - `/player` stores and logs nothing, and responses are `no-store`.
 - It is deployed with `npx wrangler deploy` in `worker/`. Redeploy after any
   change to the file. `PROXY_URL` in `assets/js/api-import.js` points at the
