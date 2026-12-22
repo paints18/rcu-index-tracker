@@ -67,8 +67,8 @@ const TABS = [
       "Each profile has its own index. To add another player, click **Profiles**, then " +
         "**Add new profile**, and enter their username and token.",
       el("h3", "section-title mt-5 mb-1", "Refresh your index"),
-      "Your profile refreshes every time you open the page. To refresh sooner, click " +
-        "**Refresh** on the profile card.",
+      "Your profile refreshes every time you open the page, and when you come back to the tab " +
+        "after 10 minutes. To refresh sooner, click **Refresh** on the profile card.",
     ],
   },
   {

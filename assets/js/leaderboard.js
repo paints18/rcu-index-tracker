@@ -17,6 +17,8 @@ import { el } from "./prose-dialog.js";
 
 const OPEN_PARAM = "leaderboard";
 const CARD_ROWS = 10;
+/** A copy older than this is fetched again; the proxy refreshes its own this often. */
+const REFETCH_MS = 10 * 60_000;
 
 /**
  * Ranks with ties shared, the way the bot shows them: 1, 2, 2, 4.
@@ -60,6 +62,8 @@ let host = {};
 /** { fetchedAt, stale, entries } once loaded. */
 let board = null;
 let loading = null;
+/** When this page last got a copy. */
+let loadedAt = 0;
 let failed = false;
 
 let card = null;
@@ -93,6 +97,7 @@ function load() {
     .then((data) => {
       board = { ...data, entries: rankEntries(data.entries) };
       failed = false;
+      loadedAt = Date.now();
     })
     .catch((error) => {
       failed = error.message;
@@ -265,7 +270,7 @@ function buildDialog() {
 function open() {
   if (!dialog) buildDialog();
   showDialog(dialog);
-  if (!board && !loading) load();
+  refreshLeaderboard();
   renderDialog();
 }
 
@@ -280,6 +285,14 @@ export function mountLeaderboard(options = {}) {
   mountTrigger("data-open-leaderboard", OPEN_PARAM, open);
   renderCard();
   load();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshLeaderboard();
+  });
+}
+
+/** Fetch the list again if there is none yet or the copy here has aged; a failure keeps it. */
+export function refreshLeaderboard() {
+  if (Date.now() - loadedAt >= REFETCH_MS) load();
 }
 
 /** Profiles or links changed: redraw the highlight and "Your rank", no refetch. */

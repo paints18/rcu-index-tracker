@@ -13,7 +13,7 @@ import { mountUpdatesModal } from "./updates-modal.js";
 import { maybeShowWhatsNew } from "./whats-new.js";
 import { mountAboutModal } from "./about-modal.js";
 import { mountExportModal } from "./export-modal.js";
-import { mountLeaderboard, refreshLeaderboardPlayers } from "./leaderboard.js";
+import { mountLeaderboard, refreshLeaderboard, refreshLeaderboardPlayers } from "./leaderboard.js";
 import { loadIndex, countProgress, totalsByVariant, sourceOptions } from "./data.js";
 import { Store, normalizeName, PROBE_KEY } from "./store.js";
 import { fetchPlayerIndex, entriesToProgress, ApiImportError } from "./api-import.js";
@@ -1242,6 +1242,22 @@ async function runApiRefresh({ quiet = false } = {}) {
   }
 }
 
+/** Coming back to the tab refreshes a linked profile whose index is older than this. */
+const AUTO_REFRESH_MS = 10 * 60_000;
+/** Profile id -> when coming back last tried it, so a failing refresh is not retried at every switch. */
+const autoTried = new Map();
+
+function refreshIfOld() {
+  if (document.hidden || apiBusy) return;
+  const id = state.profileId;
+  const link = id ? store.getLink(id) : null;
+  if (!link) return;
+  const last = Math.max(Date.parse(link.syncedAt) || 0, autoTried.get(id) ?? 0);
+  if (Date.now() - last < AUTO_REFRESH_MS) return;
+  autoTried.set(id, Date.now());
+  runApiRefresh({ quiet: true });
+}
+
 /* ------------------------------------------------------------------ */
 /* wiring                                                              */
 /* ------------------------------------------------------------------ */
@@ -1279,7 +1295,12 @@ function wireEvents() {
     if (closer) closer.closest("dialog")?.close();
   });
 
-  dom.apiRefresh.addEventListener("click", () => runApiRefresh());
+  dom.apiRefresh.addEventListener("click", () => {
+    runApiRefresh();
+    refreshLeaderboard();
+  });
+
+  document.addEventListener("visibilitychange", refreshIfOld);
 
   for (const button of dom.viewButtons) {
     button.addEventListener("click", () => setView(button.dataset.view));
