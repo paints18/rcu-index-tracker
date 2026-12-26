@@ -25,7 +25,7 @@ const MAX_SIDE = 1600; // larger screenshots are scaled down before detection
 const HEAT_MIN = 0.35; // lowest tile-centre score kept
 const TILE_PX = 64; // embedder input size
 // Guesses returned per tile, best first. A tile takes the first; enough are kept to hold a
-// real pet when the 11 pets the tracker leaves out rank at the top.
+// real pet when the 12 pets the tracker leaves out rank at the top.
 const TOP = 16;
 
 // A pet the tracker leaves out only wins a tile when it beats the best real pet by
