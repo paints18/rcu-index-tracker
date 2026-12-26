@@ -104,6 +104,23 @@ export function tierFigures(pet, tierId, shiny = false) {
   };
 }
 
+/**
+ * Whether a search for `needle` finds a pet by its listed clicks or percentage.
+ *
+ * The number has to be whole, so "10" finds 10, 10K and 10% but not 100, and "1.5"
+ * finds 1.5K but not 1.55K. A suffix may be half typed ("10q" finds 10Qd). "%" on
+ * its own finds every percentage pet.
+ *
+ * @param {string|null} clicks The pet's listed clicks, e.g. "1.5K" or "110%".
+ * @param {string} needle The search text, trimmed and lower-cased.
+ */
+export function matchesClicks(clicks, needle) {
+  const value = String(clicks ?? "").trim().toLowerCase();
+  if (needle === "%") return value.endsWith("%");
+  if (!/^\d+(\.\d+)?([a-z]{1,2}|%)?$/.test(needle) || !value.startsWith(needle)) return false;
+  return !/^[\d.]/.test(value.slice(needle.length));
+}
+
 /** The clicks as listed ("2.4K", "110%"), "—" for nothing. */
 export function clicksLabel(text) {
   return text == null || text === "" ? "—" : String(text);

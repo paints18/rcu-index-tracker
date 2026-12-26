@@ -49,6 +49,7 @@ import {
 } from "./exist-counts.js";
 import { DEFAULT_SORT, SORT_OPTIONS, cleanSort, isExistKey, sortPets as sortList } from "./list-sort.js";
 import { mountPetCard } from "./pet-card.js";
+import { matchesClicks } from "./pet-card-model.js";
 import { iconLabel } from "./icons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -544,7 +545,7 @@ function visiblePets(category) {
 
     if (needle) {
       const haystack = `${pet.name} ${pet.sources.join(" ")}`.toLowerCase();
-      if (!haystack.includes(needle)) return false;
+      if (!haystack.includes(needle) && !matchesClicks(pet.clicks, needle)) return false;
     }
 
     const caught = state.progress[pet.slug] ?? [];

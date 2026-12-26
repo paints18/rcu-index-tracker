@@ -284,8 +284,11 @@ dialog. A finished import closes it.
 - Changing category keeps every filter. `visiblePets()` and the menus skip a source
   or rarity the category does not list, while `state.filters` keeps it for when
   you return. `selectCategory` clears only a Missing variant the category lacks.
-- The search box matches a pet's name or its source. The Source menu also searches,
-  but only among sources; the overlap is intended.
+- The search box matches a pet's name, its source, or its listed clicks or
+  percentage (`matchesClicks` in `pet-card-model.js`: the number must be whole, so
+  "10" finds 10K but not 100; "%" alone finds every percentage pet). Only the
+  normal tier's value is searched. The Source menu also searches, but only among
+  sources; the overlap is intended.
 - Drop-down menus: Source, Rarity, Status and Missing are buttons opening a list
   drawn by the page (`mountMenu` in `ui.js`, markup in `index.html`, styles `.menu-*`
   and `.select-btn` in `styles/tailwind.css`), not native `<select>`s, so the open
