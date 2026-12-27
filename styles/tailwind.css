@@ -4,6 +4,8 @@
    nothing to scan. */
 @source "../index.html";
 @source "../assets/js/**/*.js";
+/* The library uses words that are also class names. */
+@source not "../assets/js/i18next.js";
 
 /* ---------------------------------------------------------------------------
    Theme
@@ -567,6 +569,15 @@
 
   .site-nav { @apply flex gap-1 ml-auto shrink-0; }
 
+  /* Other languages have longer words in the nav. Where it no longer fits beside
+     the name on a phone, it takes a line of its own instead of squeezing the name
+     out; main.js measures the taller header. */
+  @media (max-width: 560px) {
+    html:not([lang="en"]) .site-header-inner { @apply flex-wrap justify-between content-center h-auto min-h-14 gap-y-0 py-1.5; }
+    html:not([lang="en"]) .brand { @apply shrink-0; }
+    html:not([lang="en"]) .site-nav { @apply ml-0 -mx-1.5; }
+  }
+
   /* Used on both <a> (pages) and <button> (the settings dialog), so it resets
      the button chrome too — otherwise Settings would sit a pixel off from its
      neighbours and lose the pointer cursor. */
@@ -597,7 +608,8 @@
      Long names truncate rather than wrap — the pane's height is budgeted against
      the progress beside it, and a two-line name would stretch the whole card. */
   .profile-name { @apply text-[22px] font-semibold leading-tight truncate; }
-  .profile-player { @apply text-muted text-[13px] truncate; }
+  /* Player and refreshed age wrap, never cut: both are there to be read. */
+  .profile-player { @apply text-muted text-[13px] leading-snug; overflow-wrap: anywhere; }
   /* The linked player's avatar beside the name, the height of name and player. */
   .profile-head { @apply flex items-center gap-3 min-w-0; }
   .profile-avatar { @apply block w-11 h-11 shrink-0 rounded-full bg-input border border-edge object-cover; }
@@ -610,21 +622,21 @@
 
   /* The list builders are the tracker's main output: a card of its own. Text
      left and the two buttons right when there is room; below the breakpoint the
-     buttons drop under the text as two equal columns, with a real gap. */
+     buttons drop under the text as two equal columns, with a real gap, or one
+     under the other when a label is too long for half the card. */
   .index-tools { @apply grid gap-3.5 items-center; grid-template-columns: minmax(0, 1fr); }
   .index-tools-text { @apply flex flex-col gap-1 min-w-0; }
-  .index-tools-actions { @apply grid grid-cols-2 gap-2; }
-  .index-tools-actions .btn { @apply justify-center; }
+  .index-tools-actions { @apply flex flex-wrap gap-2; }
+  /* The width comes from sharing the row, so the side padding only decides when a
+     label no longer fits. */
+  .index-tools-actions .btn { @apply justify-center px-px; flex: 1 1 calc(50% - 4px); }
   /* A line under each button saying what it does, shown only beside the
      leaderboard, where the card has the height for it. */
   .tool-hint { @apply hidden; }
-  /* Side by side, "Scan screenshot" no longer fits its button below this. */
-  @media (max-width: 359px) {
-    .index-tools-actions { grid-template-columns: minmax(0, 1fr); }
-  }
   @media (min-width: 720px) {
     .index-tools { grid-template-columns: minmax(0, 1fr) auto; @apply gap-5; }
-    .index-tools-actions { @apply flex; }
+    .index-tools-actions { @apply flex-nowrap; }
+    .index-tools-actions .btn { @apply px-3; flex: 0 1 auto; }
   }
 
   /* Indexing tools and the leaderboard: stacked, then side by side, the
@@ -745,6 +757,9 @@
       grid-template-columns: minmax(220px, 1fr) minmax(0, 4fr);
     }
     .status-progress { @apply border-t-0 border-l pt-0 pl-5; }
+    /* The pane is too narrow for both on one line. */
+    .profile-player > span { @apply block; }
+    .profile-player > .profile-dot { @apply hidden; }
   }
 
   /* No profile: the card is one line, the name on the left and the way to make a
@@ -1088,10 +1103,12 @@
   /* Export pet list: the buttons and counts stay on screen while the preview scrolls.
      Bleeds over the dialog's padding so the list never shows through beside it. */
   .export-footer {
-    @apply sticky z-10 flex items-center gap-2 bg-raised border-t border-edge
+    @apply sticky z-10 flex flex-wrap items-center gap-2 bg-raised border-t border-edge
            -mx-[22px] px-[22px] pt-3 pb-[22px] -mb-[22px] mt-3;
     bottom: -22px;
   }
+  /* The count takes the room the buttons leave, down to its longest word. */
+  .export-footer > p { flex: 1 1 0; }
   .dialog-x {
     @apply bg-transparent border-0 text-muted text-2xl leading-none cursor-pointer px-2 py-1;
   }
@@ -1112,9 +1129,9 @@
   .profile-row-user { @apply font-normal text-muted text-[13px]; }
   .profile-row-count { @apply text-muted text-[13px] tabular-nums shrink-0; }
 
-  .tabs { @apply flex gap-1 mb-4 border-b border-edge; }
+  .tabs { @apply flex flex-wrap gap-x-1 mb-4 border-b border-edge; }
   .tab {
-    @apply font-[inherit] bg-transparent border-0 cursor-pointer px-3 py-[7px] text-muted
+    @apply font-[inherit] bg-transparent border-0 cursor-pointer px-3 max-[420px]:px-2 py-[7px] text-muted
            border-b-2 border-transparent -mb-px;
   }
   .tab.is-active { @apply text-ink border-b-accent font-semibold; }

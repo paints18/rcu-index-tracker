@@ -6,18 +6,20 @@
  * which is the in-game one.
  */
 
+import { t } from "./i18n.js";
+
 /** The choices of the Sort by menu, in menu order. Clicks ascending is the data's own order. */
 export const SORT_OPTIONS = [
-  { value: "clicks", label: "Clicks" },
-  { value: "name", label: "Pet Name" },
-  { value: "source", label: "Source" },
-  { value: "rarity", label: "Rarity" },
-  { value: "total", label: "Exists: Total" },
-  { value: "normal", label: "Exists: Normal" },
-  { value: "golden", label: "Exists: Golden" },
-  { value: "toxic", label: "Exists: Toxic" },
-  { value: "galaxy", label: "Exists: Galaxy" },
-  { value: "rainbow", label: "Exists: Rainbow" },
+  { value: "clicks", label: t("Clicks") },
+  { value: "name", label: t("Pet Name") },
+  { value: "source", label: t("Source") },
+  { value: "rarity", label: t("Rarity") },
+  { value: "total", label: t("Exists: Total") },
+  { value: "normal", label: t("Exists: {{tier}}", { tier: "Normal" }) },
+  { value: "golden", label: t("Exists: {{tier}}", { tier: "Golden" }) },
+  { value: "toxic", label: t("Exists: {{tier}}", { tier: "Toxic" }) },
+  { value: "galaxy", label: t("Exists: {{tier}}", { tier: "Galaxy" }) },
+  { value: "rainbow", label: t("Exists: {{tier}}", { tier: "Rainbow" }) },
 ];
 
 export const DEFAULT_SORT = { key: "clicks", dir: "asc" };

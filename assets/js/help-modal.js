@@ -7,6 +7,7 @@
  * `index.html?help` opens it on load.
  */
 
+import { t } from "./i18n.js";
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
 import { el, rich, renderBlock } from "./prose-dialog.js";
 
@@ -32,90 +33,79 @@ function steps(items) {
 const TABS = [
   {
     id: "basics",
-    label: "Basics",
+    label: t("Basics"),
     blocks: () => [
-      el("h3", "section-title mb-1", "Grid view"),
-      "**Grid view** looks like the in-game inventory. It dims the pets you have not indexed yet.",
-      el("h3", "section-title mt-5 mb-1", "Sort the list"),
-      "In **List view**, click a column heading to sort by it.",
-      el("h3", "section-title mt-5 mb-1", "See a pet's details"),
-      "Click a pet to open **Pet details**.",
-      "**Exists** shows how many of each pet exist. Counts update once a day and are only " +
-        "available for Legendary and rarer.",
-      el("h3", "section-title mt-5 mb-1", "Check the leaderboard"),
-      "The **Index leaderboard** shows the game's top 100 players by pets indexed. It updates " +
-        "every 10 minutes.",
+      el("h3", "section-title mb-1", t("Grid view")),
+      t("**Grid view** looks like the in-game inventory. It dims the pets you have not indexed yet."),
+      el("h3", "section-title mt-5 mb-1", t("Sort the list")),
+      t("In **List view**, click a column heading to sort by it."),
+      el("h3", "section-title mt-5 mb-1", t("See a pet's details")),
+      t("Click a pet to open **Pet details**."),
+      t("**Exists** shows how many of each pet exist. Counts update once a day and are only available for Legendary and rarer."),
+      el("h3", "section-title mt-5 mb-1", t("Check the leaderboard")),
+      t("The **Index leaderboard** shows the game's top 100 players by pets indexed. It updates every 10 minutes."),
     ],
   },
   {
     id: "import",
-    label: "Import",
+    label: t("Import"),
     blocks: () => [
-      el("h3", "section-title mb-1", "Import your index from the game"),
-      "You need your Roblox username and an access token.",
+      el("h3", "section-title mb-1", t("Import your index from the game")),
+      t("You need your Roblox username and an access token."),
       steps([
-        "Open rcu.powerfulstudio.xyz/access-tokens.",
-        "Click **Sign in with Roblox** and log in.",
-        "When Roblox asks, click **Confirm and Give Access**. This only lets the site read your " +
-          "user ID and public profile.",
-        "On the access tokens page, click **Generate**.",
-        "Under **Scopes**, click **Select scopes** and make sure **Index** is selected. Then copy " +
-          "the token.",
-        "In the tracker, enter your username and the token. Then click **Import from game**.",
+        t("Open rcu.powerfulstudio.xyz/access-tokens."),
+        t("Click **Sign in with Roblox** and log in."),
+        t("When Roblox asks, click **Confirm and Give Access**. This only lets the site read your user ID and public profile."),
+        t("On the access tokens page, click **Generate**."),
+        t("Under **Scopes**, click **Select scopes** and make sure **Index** is selected. Then copy the token."),
+        t("In the tracker, enter your username and the token. Then click **Import from game**."),
       ]),
-      "The tracker makes a profile with your Roblox name.",
-      "Each profile has its own index. To add another player, click **Profiles**, then " +
-        "**Add new profile**, and enter their username and token.",
-      el("h3", "section-title mt-5 mb-1", "Refresh your index"),
-      "Your profile refreshes every time you open the page, and when you come back to the tab " +
-        "after 10 minutes. To refresh sooner, click **Refresh** on the profile card.",
+      t("The tracker makes a profile with your Roblox name."),
+      t("Each profile has its own index. To add another player, click **Profiles**, then **Add new profile**, and enter their username and token."),
+      el("h3", "section-title mt-5 mb-1", t("Refresh your index")),
+      t("Your profile refreshes every time you open the page, and when you come back to the tab after 10 minutes. To refresh sooner, click **Refresh** on the profile card."),
     ],
   },
   {
     id: "list",
-    label: "Export",
+    label: t("Export"),
     blocks: () => [
-      el("h3", "section-title mb-1", "Export a pet list"),
-      "Make a list of pets to send to an index service, to trade, or to keep as notes. Under " +
-        "**Indexing tools**, click **Export pet list**. Choose which pets to include, then copy " +
-        "the list or download it.",
+      el("h3", "section-title mb-1", t("Export a pet list")),
+      t("Make a list of pets to send to an index service, to trade, or to keep as notes. Under **Indexing tools**, click **Export pet list**. Choose which pets to include, then copy the list or download it."),
       [
-        "**Match page filters** uses the filters set on the page.",
-        "**Text** is for Discord or notes. **Spreadsheet** is for Google Sheets or Excel.",
-        "You can edit the list before you copy it.",
+        t("**Match page filters** uses the filters set on the page."),
+        t("**Text** is for Discord or notes. **Spreadsheet** is for Google Sheets or Excel."),
+        t("You can edit the list before you copy it."),
       ],
-      el("h3", "section-title mt-5 mb-1", "Read the list"),
-      "In a text list, the tiers are shortened to N, G, T and Gal.",
-      "A spreadsheet has one column for each tier:",
+      el("h3", "section-title mt-5 mb-1", t("Read the list")),
+      t("In a text list, the tiers are shortened to N, G, T and Gal."),
+      t("A spreadsheet has one column for each tier:"),
       [
-        "A ✓ means you have indexed that tier.",
-        "A blank cell means it is missing.",
-        "A hyphen means the pet does not have that tier.",
+        t("A ✓ means you have indexed that tier."),
+        t("A blank cell means it is missing."),
+        t("A hyphen means the pet does not have that tier."),
       ],
     ],
   },
   {
     id: "screenshot",
-    label: "Screenshot",
+    label: t("Screenshot"),
     blocks: () => [
-      el("h3", "section-title mb-1", "Read pet names from screenshots"),
-      "Use **Scan screenshot** under **Indexing tools** to turn a screenshot of your pet " +
-        "inventory into a list of pets and tiers. Your index does not change.",
-      "For the best result, make sure each pet is fully visible, with its picture and " +
-        "percentage. Use a clear, full-size image.",
-      el("h3", "section-title mt-5 mb-1", "Fix a wrong match"),
-      "**Needs checking** shows the matches the tracker is not sure about. Click **Change** to " +
-        "pick the right pet.",
-      el("h3", "section-title mt-5 mb-1", "Choose what goes in the list"),
-      "**Select missing** keeps only the pets you have not indexed yet.",
-      "**Show** works the same as in **Export pet list**.",
+      el("h3", "section-title mb-1", t("Read pet names from screenshots")),
+      t("Use **Scan screenshot** under **Indexing tools** to turn a screenshot of your pet inventory into a list of pets and tiers. Your index does not change."),
+      t("For the best result, make sure each pet is fully visible, with its picture and percentage. Use a clear, full-size image."),
+      el("h3", "section-title mt-5 mb-1", t("Fix a wrong match")),
+      t("**Needs checking** shows the matches the tracker is not sure about. Click **Change** to pick the right pet."),
+      el("h3", "section-title mt-5 mb-1", t("Choose what goes in the list")),
+      t("**Select missing** keeps only the pets you have not indexed yet."),
+      t("**Show** works the same as in **Export pet list**."),
     ],
   },
 ];
 
 function buildHelpDialog() {
-  const dialog = createDialog("Help");
-  dialog.append(el("h2", null, "Help"));
+  const dialog = createDialog(t("Help"));
+  dialog.append(el("h2", null, t("Help")));
 
   const tabs = el("div", "tabs mt-4");
   tabs.setAttribute("role", "tablist");

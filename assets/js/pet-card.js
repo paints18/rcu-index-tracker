@@ -11,6 +11,7 @@
  * and holds no state of its own beyond which pet and which slide it is on.
  */
 
+import { t, formatNumber, formatDate } from "./i18n.js";
 import { createDialog, showDialog } from "./modal.js";
 import { imageUrl } from "./grid-view.js";
 import { existCount, existCountsLoaded, loadExistCounts } from "./exist-counts.js";
@@ -32,13 +33,8 @@ function el(tag, className, text) {
   return node;
 }
 
-const count = new Intl.NumberFormat("en-US");
-
-const dayFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" });
-const day = (iso) => new Date(`${iso}T00:00:00`);
-
 /** "September 4, 2026". */
-const dateText = (iso) => dayFormat.format(day(iso));
+const dateText = (iso) => formatDate(new Date(`${iso}T00:00:00`));
 
 /**
  * @param {object} deps
@@ -58,7 +54,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
   const tiersOf = () => getIndex().variants.filter((v) => pet.variants.includes(v.id));
 
   function build() {
-    dialog = createDialog("Pet details", "pet-card");
+    dialog = createDialog(t("Pet details"), "pet-card");
 
     const stage = el("div", "pc-stage");
     const frame = el("div", "pc-frame");
@@ -66,11 +62,12 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     caption.setAttribute("aria-live", "polite");
     const thumbs = el("div", "pc-thumbs");
     thumbs.setAttribute("role", "group");
-    thumbs.setAttribute("aria-label", "Tiers");
+    thumbs.setAttribute("aria-label", t("Tiers"));
     stage.append(frame);
 
     const head = el("div", "pc-head");
     const name = el("h2", "pc-name");
+    name.translate = false;
     const rarity = el("span", "pc-rarity");
     const world = el("span", "pc-world");
     head.append(name, el("div", "pc-tags", null));
@@ -80,8 +77,8 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     const table = el("table", "pc-tiers");
     const toggle = el("div", "pc-toggle");
     toggle.setAttribute("role", "group");
-    toggle.setAttribute("aria-label", "Figures shown");
-    for (const [key, label] of [["base", "Base"], ["shiny", "Shiny"]]) {
+    toggle.setAttribute("aria-label", t("Figures shown"));
+    for (const [key, label] of [["base", t("Base")], ["shiny", "Shiny"]]) {
       const button = el("button", "pc-toggle-btn", label);
       button.type = "button";
       button.dataset.mode = key;
@@ -157,14 +154,14 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     caption.textContent = `${tier.label}${tiers.length > 1 ? ` · ${slide + 1} / ${tiers.length}` : ""}`;
 
     thumbs.replaceChildren(
-      ...tiers.map((t, i) => {
+      ...tiers.map((other, i) => {
         const button = el("button", "pc-thumb");
         button.type = "button";
         button.dataset.slide = String(i);
-        button.dataset.tier = t.id;
-        button.setAttribute("aria-label", t.label);
+        button.dataset.tier = other.id;
+        button.setAttribute("aria-label", other.label);
         button.setAttribute("aria-pressed", String(i === slide));
-        const thumb = imageUrl(getImages(), pet.slug, t.id);
+        const thumb = imageUrl(getImages(), pet.slug, other.id);
         if (thumb) {
           const img = new Image();
           img.src = thumb;
@@ -172,7 +169,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
           img.draggable = false;
           button.append(img);
         } else {
-          button.append(el("span", null, t.label[0]));
+          button.append(el("span", null, other.label[0]));
         }
         return button;
       }),
@@ -193,10 +190,10 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
 
   function addedFacts() {
     const info = addedInfo(getIndex().releases, pet.added);
-    if (!info) return [...fact("Added in", "-", true), ...fact("Date added", "-", true)];
+    if (!info) return [...fact(t("Added in"), "-", true), ...fact(t("Date added"), "-", true)];
     return [
-      ...fact("Added in", info.label),
-      ...(info.date ? fact("Date added", dateText(info.date)) : fact("Date added", "-", true)),
+      ...fact(t("Added in"), info.label),
+      ...(info.date ? fact(t("Date added"), dateText(info.date)) : fact(t("Date added"), "-", true)),
     ];
   }
 
@@ -207,8 +204,8 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     // The main source first, then the others, in one line.
     const sources = pet.sources.filter((s) => s !== "-");
     facts.replaceChildren(
-      ...fact(sources.length > 1 ? "Sources" : "Source", sources.length ? sources.join(", ") : "Unknown", !sources.length),
-      ...fact("Clicks", clicksLabel(pet.clicks)),
+      ...fact(sources.length > 1 ? t("Sources") : t("Source"), sources.length ? sources.join(", ") : t("Unknown"), !sources.length),
+      ...fact(t("Clicks"), clicksLabel(pet.clicks)),
       ...addedFacts(),
     );
     parts.world.textContent = category?.label ?? "";
@@ -225,7 +222,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     // Supreme or Ultimate.
     const rainbow = !percent && pet.variants.includes("galaxy");
     const anyExist =
-      loaded && [...tiers.map((t) => t.id), ...(rainbow ? ["rainbow"] : [])].some((id) => existCount(pet.slug, id) != null);
+      loaded && [...tiers.map((tier) => tier.id), ...(rainbow ? ["rainbow"] : [])].some((id) => existCount(pet.slug, id) != null);
     // (either counter counts: the column stays when the switch moves to the other one)
 
     const currency = pet.currency;
@@ -244,7 +241,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
       // The Base/Shiny switch picks which of the two counters is shown.
       const exist = existCount(pet.slug, tierId, showShiny ? "shiny" : "normal");
       // 0 is a count the game has no entry for; a dash is one not filled in yet.
-      return el("td", exist == null ? "pc-none" : null, exist == null ? "—" : count.format(exist));
+      return el("td", exist == null ? "pc-none" : null, exist == null ? "—" : formatNumber(exist));
     };
     /** The tier's name and, where it differs from 1, its multiplier. */
     const tierCell = (tierId, name) => {
@@ -258,7 +255,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
 
     const thead = el("thead");
     const head = el("tr");
-    for (const label of ["Tier", "Clicks", ...(currency ? [currency.name] : []), ...(anyExist ? ["Exist"] : []), "Indexed"]) {
+    for (const label of [t("Tier"), t("Clicks"), ...(currency ? [currency.name] : []), ...(anyExist ? [t("Exist")] : []), t("Indexed")]) {
       head.append(el("th", null, label));
     }
     thead.append(head);
@@ -322,7 +319,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     if (!dialog) build();
     pet = found;
     const tiers = tiersOf();
-    slide = Math.max(0, tiers.findIndex((t) => t.id === variantId));
+    slide = Math.max(0, tiers.findIndex((tier) => tier.id === variantId));
     renderAll();
     showDialog(dialog);
 

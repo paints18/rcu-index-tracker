@@ -12,6 +12,7 @@
  * The preview is an editable textarea; changing any option regenerates it.
  */
 
+import { t } from "./i18n.js";
 import { showDialog, mountTrigger } from "./modal.js";
 import { loadIndex, sourceOptions } from "./data.js";
 import { createMenu } from "./ui.js";
@@ -23,35 +24,50 @@ const OPEN_PARAM = "export";
 const PREFS_KEY = "rcu:v1:export";
 
 const MODES = [
-  { id: "missing", label: "Missing pets", noun: "missing", empty: "Nothing missing" },
-  { id: "have", label: "Indexed pets", noun: "indexed", empty: "Nothing indexed" },
-  { id: "all", label: "All pets", noun: "listed", empty: "Nothing to list" },
+  {
+    id: "missing",
+    label: t("Missing pets"),
+    total: (count) => t("{{count}} pets missing", { count }),
+    empty: t("Nothing missing with these settings."),
+  },
+  {
+    id: "have",
+    label: t("Indexed pets"),
+    total: (count) => t("{{count}} pets indexed", { count }),
+    empty: t("Nothing indexed with these settings."),
+  },
+  {
+    id: "all",
+    label: t("All pets"),
+    total: (count) => t("{{count}} pets listed", { count }),
+    empty: t("Nothing to list with these settings."),
+  },
 ];
 
 // A sheet is copied tab-separated (Sheets and Excel split pasted text on tabs, so
 // a copied CSV would land in one column) and downloaded as CSV.
 const FORMATS = [
-  { id: "text", label: "Text", ext: "txt", mime: "text/plain" },
-  { id: "sheet", label: "Spreadsheet", ext: "csv", mime: "text/csv" },
+  { id: "text", label: t("Text"), ext: "txt", mime: "text/plain" },
+  { id: "sheet", label: t("Spreadsheet"), ext: "csv", mime: "text/csv" },
 ];
 
 const LAYOUTS = [
-  { id: "single", label: "One table" },
-  { id: "perCategory", label: "A table per category" },
+  { id: "single", label: t("One table") },
+  { id: "perCategory", label: t("A table per category") },
 ];
 
 /** The dropdowns; `key` is both the prefs key and the lookup. */
 const FIELDS = [
-  { key: "format", label: "Format", options: FORMATS },
-  { key: "mode", label: "List", options: MODES },
-  { key: "sheetLayout", label: "Spreadsheet layout", options: LAYOUTS },
+  { key: "format", label: t("Format"), options: FORMATS },
+  { key: "mode", label: t("List"), options: MODES },
+  { key: "sheetLayout", label: t("Spreadsheet layout"), options: LAYOUTS },
 ];
 
 /** What the list shows besides the pet's name, each a Show toggle. */
 const SHOW = [
-  { key: "showCategory", label: "Category" },
-  { key: "showSource", label: "Source" },
-  { key: "showRarity", label: "Rarity" },
+  { key: "showCategory", label: t("Category") },
+  { key: "showSource", label: t("Source") },
+  { key: "showRarity", label: t("Rarity") },
 ];
 
 /**
@@ -193,18 +209,18 @@ function buildMenu(id, label, config) {
 function buildDialog() {
   const dialog = document.createElement("dialog");
   dialog.className = "dialog";
-  dialog.setAttribute("aria-label", "Export pet list");
+  dialog.setAttribute("aria-label", t("Export pet list"));
 
   const closeForm = document.createElement("form");
   closeForm.method = "dialog";
   closeForm.className = "float-right -mt-2 -mr-1.5";
   const close = el("button", "dialog-x", "×");
   close.type = "button";
-  close.setAttribute("aria-label", "Close export pet list");
+  close.setAttribute("aria-label", t("Close"));
   close.addEventListener("click", () => dialog.close());
   closeForm.append(close);
 
-  const heading = el("h2", null, "Export pet list");
+  const heading = el("h2", null, t("Export pet list"));
 
   // The single-choice fields; a pick is saved and the preview rebuilt.
   const fieldFor = (key) => {
@@ -232,18 +248,18 @@ function buildDialog() {
   const matchPageText = matchPage.row.lastChild;
 
   const menus = {
-    categories: buildMenu("categories", "Categories", {
-      allLabel: "All categories",
-      countLabel: (n) => `${n} categories`,
+    categories: buildMenu("categories", t("Categories"), {
+      allLabel: t("All categories"),
+      countLabel: (n) => t("{{count}} categories", { count: n }),
     }),
-    sources: buildMenu("sources", "Sources", {
-      allLabel: "All sources",
-      countLabel: (n) => `${n} sources`,
-      searchLabel: "Search sources or categories",
+    sources: buildMenu("sources", t("Sources"), {
+      allLabel: t("All sources"),
+      countLabel: (n) => t("{{count}} sources", { count: n }),
+      searchLabel: t("Search sources or categories"),
     }),
-    rarities: buildMenu("rarities", "Rarities", {
-      allLabel: "All rarities",
-      countLabel: (n) => `${n} rarities`,
+    rarities: buildMenu("rarities", t("Rarities"), {
+      allLabel: t("All rarities"),
+      countLabel: (n) => t("{{count}} rarities", { count: n }),
     }),
   };
   const pickGrid = el("div", "grid grid-cols-1 sm:grid-cols-3 gap-x-3 gap-y-3 mt-3");
@@ -251,11 +267,11 @@ function buildDialog() {
 
   // Filled in once the index is loaded; the variants are data.
   const variantBox = el("div", "flex flex-wrap items-center gap-1 mt-3");
-  const filtersReset = el("button", "btn btn-sm btn-quiet ml-auto", "Reset filters");
+  const filtersReset = el("button", "btn btn-sm btn-quiet ml-auto", t("Reset filters"));
   filtersReset.type = "button";
   // Not one of this dialog's saved prefs: the page and Export pet list share it.
-  const hideZero = checkbox("Hide 0 exists", hidesZeroExists(), "text-sm flex gap-2 items-center");
-  hideZero.row.title = "Leave out tiers the game counts none of";
+  const hideZero = checkbox(t("Hide 0 exists"), hidesZeroExists(), "text-sm flex gap-2 items-center");
+  hideZero.row.title = t("Leave out tiers the game counts none of");
   const checks = el("div", "flex flex-wrap items-center gap-x-5 gap-y-2");
   checks.append(matchPage.row, hideZero.row);
   const matchRow = el("div", "flex items-center justify-between gap-3 mt-3");
@@ -281,29 +297,29 @@ function buildDialog() {
   textarea.rows = 12;
   textarea.spellcheck = false;
   textarea.className = "mt-2";
-  textarea.setAttribute("aria-label", "Export preview (editable)");
+  textarea.setAttribute("aria-label", t("Export preview (editable)"));
 
   const editNote = el("p", "text-[13px] mt-1.5");
   editNote.hidden = true;
-  const revert = el("button", "btn btn-sm btn-quiet", "Revert edits");
+  const revert = el("button", "btn btn-sm btn-quiet", t("Revert edits"));
   revert.type = "button";
   editNote.append(revert);
 
   const actions = el("div", "export-footer");
   const copyButton = el("button", "btn btn-primary");
   copyButton.type = "button";
-  iconLabel(copyButton, "copy", "Copy to clipboard");
+  iconLabel(copyButton, "copy", t("Copy to clipboard"));
   const downloadButton = el("button", "btn");
   downloadButton.type = "button";
-  iconLabel(downloadButton, "download", "Download");
+  iconLabel(downloadButton, "download", t("Download"));
   meta.className = "text-muted text-[13px] ml-auto text-right";
   actions.append(copyButton, downloadButton, meta);
 
   // Tier pills are added once the index is loaded, before the divider.
   variantBox.append(
-    el("span", "text-muted text-[13px] mr-1.5", "Tiers"),
+    el("span", "text-muted text-[13px] mr-1.5", t("Tiers")),
     tierEnd,
-    el("span", "text-muted text-[13px] mr-1.5", "Show"),
+    el("span", "text-muted text-[13px] mr-1.5", t("Show")),
     ...showPills,
   );
 
@@ -387,8 +403,8 @@ function syncFieldStates() {
   // "The page" is whatever tab the table is on, which is the whole index when that
   // tab is All. The tooltip names it so the checkbox does not look like it does nothing.
   const tab = host.getActiveCategory?.()?.label;
-  ui.matchPageText.textContent = "Match page filters";
-  ui.matchPageRow.title = tab ? `The ${tab} tab, with the filters set on the page` : "";
+  ui.matchPageText.textContent = t("Match page filters");
+  ui.matchPageRow.title = tab ? t("The {{tab}} tab, with the filters set on the page", { tab }) : "";
 }
 
 /** The pets the page is showing now, or null when the picks here are in charge. */
@@ -401,11 +417,11 @@ function pagePets() {
 
 function render() {
   syncFieldStates();
-  if (!index) return setPreview("", "Loading pet list…");
+  if (!index) return setPreview("", t("Loading pet list…"));
 
   // Hide 0 exists needs the counts, which load once per visit; this renders again when they land.
   const hide = hideZeroState(() => ui.dialog.open && render());
-  if (hide.state === "loading") return setPreview("", "Loading exist counts…");
+  if (hide.state === "loading") return setPreview("", t("Loading exist counts…"));
 
   const mode = MODES.find((m) => m.id === prefs.mode);
   const { text, pets, variants } = buildExport({
@@ -416,14 +432,11 @@ function render() {
     gone: hide.gone,
   });
   // Without the counts nothing can be left out, and the list should not look as if it had been.
-  const note = hide.state === "unavailable" ? " (exist counts unavailable, 0 exists not hidden)" : "";
+  const note = hide.state === "unavailable" ? ` ${t("(exist counts unavailable, 0 exists not hidden)")}` : "";
 
-  if (!pets) return setPreview("", `${mode.empty} with these settings.${note}`);
+  if (!pets) return setPreview("", mode.empty + note);
 
-  setPreview(
-    text,
-    `${variants.toLocaleString()} pet${variants === 1 ? "" : "s"} ${mode.noun}${note}`,
-  );
+  setPreview(text, mode.total(variants) + note);
 }
 
 /** Keep only picks that still exist, so a saved pick the data no longer has cannot silently empty the export. */
@@ -439,7 +452,7 @@ function renderFilters() {
   const everything = index.categories.find((c) => c.virtual) ?? index.categories[0];
   const sources = sourceOptions(index, everything);
   const rarities = [...rarityRank()].sort((a, b) => a[1] - b[1]).map(([name]) => ({ value: name, label: name }));
-  if ([...index.bySlug.values()].some((p) => !p.rarity)) rarities.push({ value: "", label: "No rarity listed" });
+  if ([...index.bySlug.values()].some((p) => !p.rarity)) rarities.push({ value: "", label: t("No rarity listed") });
 
   const options = { categories, sources, rarities };
   for (const [key, list] of Object.entries(options)) {
@@ -521,11 +534,11 @@ function wire() {
     if (!ui.textarea.value) return;
     try {
       await navigator.clipboard.writeText(ui.textarea.value);
-      toast("List copied.");
+      toast(t("List copied."));
     } catch {
       // Clipboard API needs a secure context; selecting the text is the fallback.
       ui.textarea.select();
-      toast("Press Ctrl+C to copy.");
+      toast(t("Press Ctrl+C to copy."));
     }
   });
 }

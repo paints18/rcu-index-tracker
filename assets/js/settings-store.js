@@ -11,12 +11,14 @@
  * and correcting itself.
  */
 
+import { LANGUAGES, t } from "./i18n.js";
+
 const KEY = "rcu:v1:settings";
 
 export const MODES = [
-  { id: "auto", label: "Auto" },
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
+  { id: "auto", label: t("Auto") },
+  { id: "light", label: t("Light") },
+  { id: "dark", label: t("Dark") },
 ];
 
 /**
@@ -38,38 +40,40 @@ export const MODES = [
  * `periwinkle` is the default and is the one theme that writes no attribute.
  */
 export const THEMES = [
-  { id: "periwinkle", label: "Periwinkle", colors: ["#7c9cff", "#48c98a"] },
-  { id: "sky", label: "Sky", colors: ["#56b6ff", "#7ee0ff"] },
-  { id: "meadow", label: "Meadow", colors: ["#43c98b", "#a8e05f"] },
-  { id: "toxic", label: "Toxic", colors: ["#6dd44a", "#d6f24a"] },
-  { id: "gold", label: "Gold", colors: ["#e8c14a", "#f0883e"] },
-  { id: "rose", label: "Rose", colors: ["#f2777a", "#ffb36b"] },
-  { id: "galaxy", label: "Galaxy", colors: ["#b07cf0", "#6f8cff"] },
-  { id: "cyan", label: "Cyan", colors: ["#4cc9d9", "#5be0a8"] },
+  { id: "periwinkle", label: t("Periwinkle"), colors: ["#7c9cff", "#48c98a"] },
+  { id: "sky", label: t("Sky"), colors: ["#56b6ff", "#7ee0ff"] },
+  { id: "meadow", label: t("Meadow"), colors: ["#43c98b", "#a8e05f"] },
+  { id: "toxic", label: t("Toxic", { context: "theme" }), colors: ["#6dd44a", "#d6f24a"] },
+  { id: "gold", label: t("Gold"), colors: ["#e8c14a", "#f0883e"] },
+  { id: "rose", label: t("Rose"), colors: ["#f2777a", "#ffb36b"] },
+  { id: "galaxy", label: t("Galaxy", { context: "theme" }), colors: ["#b07cf0", "#6f8cff"] },
+  { id: "cyan", label: t("Cyan"), colors: ["#4cc9d9", "#5be0a8"] },
 
-  { id: "rainbow", label: "Rainbow", colors: ["#ff8a4c", "#a86bf0"] },
-  { id: "trans", label: "Trans", colors: ["#5bcefa", "#f5a9b8"] },
-  { id: "lesbian", label: "Lesbian", colors: ["#ff9a56", "#d362a4"] },
-  { id: "bisexual", label: "Bisexual", colors: ["#f04a94", "#6f8cff"] },
-  { id: "pan", label: "Pansexual", colors: ["#ff4fa3", "#ffd63d"] },
-  { id: "nonbinary", label: "Non-binary", colors: ["#f2e34a", "#b47bea"] },
-  { id: "asexual", label: "Asexual", colors: ["#a86bd6", "#b9bcc6"] },
+  { id: "rainbow", label: t("Rainbow", { context: "theme" }), colors: ["#ff8a4c", "#a86bf0"] },
+  { id: "trans", label: t("Trans"), colors: ["#5bcefa", "#f5a9b8"] },
+  { id: "lesbian", label: t("Lesbian"), colors: ["#ff9a56", "#d362a4"] },
+  { id: "bisexual", label: t("Bisexual"), colors: ["#f04a94", "#6f8cff"] },
+  { id: "pan", label: t("Pansexual"), colors: ["#ff4fa3", "#ffd63d"] },
+  { id: "nonbinary", label: t("Non-binary"), colors: ["#f2e34a", "#b47bea"] },
+  { id: "asexual", label: t("Asexual"), colors: ["#a86bd6", "#b9bcc6"] },
 ];
 
-const THEME_IDS = new Set(THEMES.map((t) => t.id));
+const THEME_IDS = new Set(THEMES.map((theme) => theme.id));
 
 /**
  * Table columns that can be turned off, in table order. The pet name and the
  * variant columns are the point of the table, so they are not in here.
  */
 export const COLUMNS = [
-  { id: "source", label: "Source" },
-  { id: "rarity", label: "Rarity" },
-  { id: "clicks", label: "Clicks" },
-  { id: "exists", label: "Exists" },
+  { id: "source", label: t("Source") },
+  { id: "rarity", label: t("Rarity") },
+  { id: "clicks", label: t("Clicks") },
+  { id: "exists", label: t("Exists") },
 ];
 
 export const DEFAULTS = {
+  /** "auto" follows the browser; else an id of LANGUAGES. index.html's <head> reads it. */
+  language: "auto",
   mode: "auto",
   theme: "periwinkle",
   columns: Object.fromEntries(COLUMNS.map((c) => [c.id, true])),
@@ -121,6 +125,7 @@ function withDefaults(stored) {
     if (typeof fallback === "boolean" && key in rest && typeof rest[key] !== "boolean") delete rest[key];
   }
   if (typeof rest.updatesSeenId !== "string") delete rest.updatesSeenId;
+  if (!LANGUAGES.some((l) => l.id === rest.language)) delete rest.language;
   if (!MODES.some((m) => m.id === rest.mode)) delete rest.mode;
   for (const c of COLUMNS) if (typeof columns[c.id] !== "boolean") columns[c.id] = true;
 

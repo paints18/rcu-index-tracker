@@ -29,6 +29,34 @@
   } catch (e) {}
 })();
 </script>
+<!-- Picks the language: the Settings choice, else the browser's first supported one.
+     i18n.js reads it from <html lang>. The page stays hidden until its texts are in, so
+     the English does not flash first; the timeout is for when they never arrive. Keep
+     the list the same as LANGUAGES in assets/js/i18n.js. -->
+<style>html[data-lang-loading] body { visibility: hidden; }</style>
+<script>
+(function () {
+  var languages = ["en", "de", "es", "fr", "id", "pl", "pt-BR", "ru", "vi"];
+  var root = document.documentElement;
+  var language = "";
+  try {
+    var saved = JSON.parse(localStorage.getItem("rcu:v1:settings") || "{}").language;
+    if (languages.indexOf(saved) >= 0) language = saved;
+  } catch (e) {}
+  var base = function (tag) { return String(tag).toLowerCase().split("-")[0]; };
+  (navigator.languages || [navigator.language]).forEach(function (wanted) {
+    language = language || languages.filter(function (l) { return base(l) === base(wanted); })[0] || "";
+  });
+  if (!language || language === "en") return;
+  root.lang = language;
+  root.dataset.langLoading = "";
+  setTimeout(function () { delete root.dataset.langLoading; }, 5000);
+  window.__locale = fetch("data/locales/" + language + ".json", { cache: "no-cache" })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .catch(function () { return null; });
+})();
+</script>
+<link rel="modulepreload" href="assets/js/main.js">
 </head>
 <body>
 
@@ -36,7 +64,7 @@
 
 <header class="site-header" id="site-header">
   <div class="site-header-inner">
-    <a href="index.html" class="brand">RCU Index Tracker</a>
+    <a href="index.html" class="brand" translate="no">RCU Index Tracker</a>
     <!-- Ordered by how often it is needed, with the two that explain the site
          wrapped around the two that change it: Help first because it is the only
          one a first-time visitor needs, About last because it is the only one
@@ -53,7 +81,7 @@
 <main class="wrap pb-4">
 
   <div class="page-head">
-    <h1 class="page-title">Rebirth Champions Ultimate - Pet Index Tracker</h1>
+    <h1 class="page-title" translate="no">Rebirth Champions Ultimate - Pet Index Tracker</h1>
     <!-- <p class="page-sub"></p> -->
   </div>
 
@@ -74,7 +102,7 @@
           <img class="profile-avatar" id="profile-avatar" alt="" width="44" height="44"
                referrerpolicy="no-referrer" hidden>
           <div class="min-w-0">
-            <p class="profile-name" id="profile-name">&mdash;</p>
+            <p class="profile-name" id="profile-name" translate="no">&mdash;</p>
             <!-- The linked player, when the profile is not named after them,
                  and how long ago the profile was last refreshed. -->
             <p class="profile-player" id="profile-player" hidden></p>
@@ -137,7 +165,7 @@
         <button type="button" class="btn btn-quiet btn-sm" data-open-leaderboard
                 aria-haspopup="dialog">See all</button>
       </div>
-      <ol class="lb-list lb-top"></ol>
+      <ol class="lb-list lb-top" translate="no"></ol>
     </section>
     </div>
 
@@ -146,7 +174,7 @@
     <!-- Heads everything below it, not just the table: the filters narrow what
          you see *within* this category, so the category name comes first. -->
     <div class="flex flex-wrap items-baseline gap-3 mb-2">
-      <h2 class="text-[17px] font-semibold" id="cat-title">World 1</h2>
+      <h2 class="text-[17px] font-semibold" id="cat-title" translate="no">World 1</h2>
       <p class="text-muted text-[13px] tabular-nums" id="cat-count"></p>
       <p class="text-muted text-[13px]">Click a pet to see more details</p>
       <div class="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
@@ -155,7 +183,7 @@
              in-game order, so the whole control is hidden there. The direction button sits
              beside the menu, so the pair reads "Sort by: Clicks, Ascending". Both words are
              drawn and the unused one hidden, so the button keeps one width. -->
-        <div class="flex items-center gap-1.5" id="sort-group">
+        <div class="flex flex-wrap items-center gap-1.5" id="sort-group">
           <span class="text-muted text-[13px]" id="sort-label">Sort by</span>
           <div class="select-wrap menu compact">
             <button type="button" class="select-btn" id="filter-sort"
@@ -259,17 +287,17 @@
     <!-- Invisible stand-in for the grid's variant row. The list has no such row, so its
          window is made taller by this row's height (--gv-bar-h, set in main.js) and
          both views end at the same bottom edge. It wraps exactly as the real one does. -->
-    <div class="gv-bar gv-bar-twin" id="gv-bar-twin" aria-hidden="true" inert>
+    <div class="gv-bar gv-bar-twin" id="gv-bar-twin" aria-hidden="true" translate="no" inert>
       <div class="gv-variants">
         <span class="btn btn-sm btn-toggle">Normal</span><span class="btn btn-sm btn-toggle">Golden</span><span class="btn btn-sm btn-toggle">Toxic</span><span class="btn btn-sm btn-toggle">Galaxy</span>
       </div>
-      <p class="gv-count">Normal indexed (000/0000)</p>
+      <p class="gv-count"></p>
     </div>
     <section aria-label="Pet list" id="list-view" hidden>
       <div class="table-scroll sticky-head">
         <table class="pet-table" id="pet-table">
           <thead id="pet-thead"></thead>
-          <tbody id="pet-tbody"></tbody>
+          <tbody id="pet-tbody" translate="no"></tbody>
         </table>
       </div>
       <p class="py-7 px-3 text-center text-muted" id="empty-state" hidden>No pets match the current filters.</p>
@@ -285,7 +313,7 @@
            of rows show (--gv-rows in grid-view.css) and the rest scroll. -->
       <div class="gv-panel">
         <div class="gv-scroll" id="gv-scroll" tabindex="-1">
-          <div class="gv-grid" id="gv-grid"></div>
+          <div class="gv-grid" id="gv-grid" translate="no"></div>
         </div>
       </div>
       <p class="py-7 px-3 text-center text-muted" id="gv-empty" hidden>No pets match the current filters.</p>
@@ -334,13 +362,13 @@
     <div class="text-[13px]">
       <p class="field-label">How to get your access token</p>
       <ol class="list-decimal pl-5 mt-1.5 flex flex-col gap-1">
-        <li>Open
+        <li data-i18n-rich>Open
           <a class="linkish" href="https://rcu.powerfulstudio.xyz/access-tokens" target="_blank" rel="noopener noreferrer">https://rcu.powerfulstudio.xyz/access-tokens</a>.</li>
-        <li>Click <strong>Sign in with Roblox</strong> and log in to your Roblox account.</li>
-        <li>When Roblox asks, click <strong>Confirm and Give Access</strong>. This only lets the
+        <li data-i18n-rich>Click <strong>Sign in with Roblox</strong> and log in to your Roblox account.</li>
+        <li data-i18n-rich>When Roblox asks, click <strong>Confirm and Give Access</strong>. This only lets the
           site read your user ID and public profile.</li>
-        <li>On the access tokens page, click <strong>Generate</strong>.</li>
-        <li>Under <strong>Scopes</strong>, click <strong>Select scopes</strong> and make sure
+        <li data-i18n-rich>On the access tokens page, click <strong>Generate</strong>.</li>
+        <li data-i18n-rich>Under <strong>Scopes</strong>, click <strong>Select scopes</strong> and make sure
           <strong>Index</strong> is selected.</li>
         <li>Copy your token and paste it below.</li>
       </ol>
@@ -399,8 +427,8 @@
   <span id="toast-text" role="status" aria-live="polite"></span>
 </div>
 
-<script type="module" src="assets/js/main.js"></script>
-<noscript>
+<script type="module" src="assets/js/start.js"></script>
+<noscript translate="no">
   <p class="wrap">This tracker requires JavaScript.</p>
 </noscript>
 

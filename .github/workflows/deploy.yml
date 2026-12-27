@@ -55,7 +55,7 @@ jobs:
           v="${GITHUB_SHA:0:8}"
           for f in _site/index.html _site/settings.html _site/updates.html; do
             [ -f "$f" ] || continue
-            sed -i -E "s#href=\"assets/styles\.css\"#href=\"assets/styles.css?v=$v\"#; s#href=\"assets/grid-view\.css\"#href=\"assets/grid-view.css?v=$v\"#; s#href=\"assets/screenshot-modal\.css\"#href=\"assets/screenshot-modal.css?v=$v\"#; s#href=\"assets/pet-card\.css\"#href=\"assets/pet-card.css?v=$v\"#;s#src=\"assets/js/main\.js\"#src=\"assets/js/main.js?v=$v\"#" "$f"
+            sed -i -E "s#href=\"assets/styles\.css\"#href=\"assets/styles.css?v=$v\"#; s#href=\"assets/grid-view\.css\"#href=\"assets/grid-view.css?v=$v\"#; s#href=\"assets/screenshot-modal\.css\"#href=\"assets/screenshot-modal.css?v=$v\"#; s#href=\"assets/pet-card\.css\"#href=\"assets/pet-card.css?v=$v\"#;s#src=\"assets/js/start\.js\"#src=\"assets/js/start.js?v=$v\"#; s#href=\"assets/js/main\.js\"#href=\"assets/js/main.js?v=$v\"#" "$f"
           done
           # Static imports, and import("./x.js") for modules loaded on demand.
           find _site/assets/js -name '*.js' -exec \
@@ -84,3 +84,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/validate.py
+      - run: python tools/check_locales.py

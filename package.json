@@ -7,7 +7,7 @@
     "build": "tailwindcss -i styles/tailwind.css -o assets/styles.css --minify",
     "watch": "tailwindcss -i styles/tailwind.css -o assets/styles.css --watch",
     "serve": "python -m http.server 8765",
-    "check": "python tools/validate.py"
+    "check": "python tools/validate.py && python tools/check_locales.py"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",

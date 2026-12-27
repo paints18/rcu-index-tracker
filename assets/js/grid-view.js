@@ -16,6 +16,7 @@
  * tools/add_new_pets.py. A pet with no image for a variant gets a text tile.
  */
 
+import { t } from "./i18n.js";
 import { sourceKind } from "./source-kinds.js";
 import { existCount, loadExistCounts } from "./exist-counts.js";
 import { tierFigures } from "./pet-card-model.js";
@@ -59,7 +60,8 @@ export function petIconUrl(images, pet) {
 }
 
 function tileLabel(pet, variant, caught) {
-  return `${pet.name} — ${variant.label}, ${caught ? "indexed" : "not indexed"}`;
+  const names = { pet: pet.name, tier: variant.label };
+  return caught ? t("{{pet}} — {{tier}}, indexed", names) : t("{{pet}} — {{tier}}, not indexed", names);
 }
 
 /** The one grid on the page, as last drawn by renderGrid. */
@@ -331,7 +333,7 @@ function sourceIcon(source) {
 /** "150" and "1.5K" read as a multiplier; a percentage is shown as it is. */
 function clicksText(clicks) {
   if (clicks == null || clicks === "") return null;
-  return String(clicks).endsWith("%") ? `${clicks} Clicks` : `x${clicks} Clicks`;
+  return t("{{clicks}} Clicks", { clicks: String(clicks).endsWith("%") ? clicks : `x${clicks}` });
 }
 
 function row(icon, text) {
@@ -344,8 +346,8 @@ function row(icon, text) {
   return line;
 }
 
-/** "1,370 exists", the same digit grouping in every locale. */
-const existText = (count) => `${count.toLocaleString("en-US")} exists`;
+/** "1,370 exists". */
+const existText = (count) => t("{{count}} exists", { count });
 
 /**
  * A card that follows the tile under the pointer: name, rarity,
@@ -359,6 +361,7 @@ const existText = (count) => `${count.toLocaleString("en-US")} exists`;
 export function attachHoverCard(host, scroller, lookup) {
   const card = document.createElement("div");
   card.className = "gv-tip";
+  card.translate = false;
   card.setAttribute("aria-hidden", "true"); // the tile's aria-label already says what it is
   card.hidden = true;
   document.body.append(card);
@@ -372,11 +375,11 @@ export function attachHoverCard(host, scroller, lookup) {
 
   function place(tile) {
     const gap = 8;
-    const t = tile.getBoundingClientRect();
+    const box = tile.getBoundingClientRect();
     const c = card.getBoundingClientRect();
-    let top = t.top - c.height - gap;
-    if (top < 4) top = t.bottom + gap; // no room above: go below
-    const left = Math.min(Math.max(4, t.left + t.width / 2 - c.width / 2), innerWidth - c.width - 4);
+    let top = box.top - c.height - gap;
+    if (top < 4) top = box.bottom + gap; // no room above: go below
+    const left = Math.min(Math.max(4, box.left + box.width / 2 - c.width / 2), innerWidth - c.width - 4);
     card.style.left = `${left}px`;
     card.style.top = `${top}px`;
   }

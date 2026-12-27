@@ -5,6 +5,7 @@
  * store.js is local-only: everything here works fully offline.
  */
 
+import { t, formatNumber, formatDate } from "./i18n.js";
 import { loadSettings, applySettings } from "./settings-store.js";
 import { mountHelpModal } from "./help-modal.js";
 import { mountSettingsModal } from "./settings-modal.js";
@@ -151,14 +152,14 @@ const state = {
  * at all". "No filter" doesn't parse as a variant name, so it can't be
  * misread that way, even though it costs the visual parallel with Source/Rarity.
  */
-const FILTER_ALL = { source: "All sources", rarity: "All rarities", missing: "No filter" };
+const FILTER_ALL = { source: t("All sources"), rarity: t("All rarities"), missing: t("No filter") };
 
 const STATUS_OPTIONS = [
-  { value: "all", label: "All pets" },
-  { value: "incomplete", label: "Incomplete" },
-  { value: "complete", label: "Complete" },
-  { value: "untouched", label: "Not indexed" },
-  { value: "missing", label: "Missing" },
+  { value: "all", label: t("All pets") },
+  { value: "incomplete", label: t("Incomplete") },
+  { value: "complete", label: t("Complete") },
+  { value: "untouched", label: t("Not indexed") },
+  { value: "missing", label: t("Missing") },
 ];
 
 /**
@@ -183,10 +184,10 @@ const menus = {
   source: mountMenu({
     button: $("filter-source"),
     panel: $("source-panel"),
-    searchLabel: "Search sources or categories",
+    searchLabel: t("Search sources or categories"),
     multiple: true,
     allLabel: FILTER_ALL.source,
-    countLabel: (n) => `${n} sources`,
+    countLabel: (n) => t("{{count}} sources", { count: n }),
     onChange: (value) => {
       state.filters.sources = value;
       saveFilters();
@@ -198,7 +199,7 @@ const menus = {
     panel: $("rarity-panel"),
     multiple: true,
     allLabel: FILTER_ALL.rarity,
-    countLabel: (n) => `${n} rarities`,
+    countLabel: (n) => t("{{count}} rarities", { count: n }),
     onChange: (value) => {
       state.filters.rarities = value;
       saveFilters();
@@ -224,7 +225,7 @@ const menus = {
     panel: $("missing-panel"),
     multiple: true,
     allLabel: FILTER_ALL.missing,
-    countLabel: (n) => `${n} tiers`,
+    countLabel: (n) => t("{{count}} tiers", { count: n }),
     onChange: (value) => {
       state.filters.missing = value;
       saveFilters();
@@ -341,8 +342,22 @@ function renderProfileMeta() {
   const link = profile ? store.getLink(profile.id) : null;
   const synced = syncedAgo(link?.syncedAt);
   const parts = profile ? [otherPlayer(profile), synced].filter(Boolean) : [];
-  dom.profilePlayer.textContent = parts.join(" \u00b7 ");
-  dom.profilePlayer.title = synced ? `Last refreshed ${new Date(link.syncedAt).toLocaleString()}` : "";
+  // One line where there is room; on desktop CSS drops the dot and gives each
+  // part its own line, since the pane beside the avatar is narrow.
+  dom.profilePlayer.replaceChildren(...parts.flatMap((part, i) => {
+    const nodes = [document.createElement("span")];
+    nodes[0].textContent = part;
+    if (i > 0) {
+      const dot = document.createElement("span");
+      dot.className = "profile-dot";
+      dot.textContent = " \u00b7 ";
+      nodes.unshift(dot);
+    }
+    return nodes;
+  }));
+  dom.profilePlayer.title = synced
+    ? t("Last refreshed {{time}}", { time: formatDate(new Date(link.syncedAt), { dateStyle: "short", timeStyle: "medium" }) })
+    : "";
   dom.profilePlayer.hidden = !parts.length;
 }
 
@@ -383,8 +398,8 @@ function renderProfiles() {
   const guest = !hasProfiles;
 
   // A guest's button is the call to import; once there are profiles it opens them.
-  if (guest) dom.profileSwitch.textContent = "Import from game";
-  else iconLabel(dom.profileSwitch, "users", "Profiles");
+  if (guest) dom.profileSwitch.textContent = t("Import from game");
+  else iconLabel(dom.profileSwitch, "users", t("Profiles"));
   dom.profileSwitch.classList.toggle("btn-primary", guest);
   dom.profileSwitch.classList.toggle("btn-quiet", !guest);
   dom.profileSwitch.closest(".status-bar").classList.toggle("is-guest", guest);
@@ -402,7 +417,7 @@ function renderProfiles() {
       setApiStatus(form, "");
     }
     renderApiLink();
-    dom.profileName.textContent = guest ? "No profile" : "\u2014";
+    dom.profileName.textContent = guest ? t("No profile") : "\u2014";
     dom.profileName.title = "";
     dom.profilePlayer.hidden = true;
     showAvatar(null);
@@ -457,7 +472,7 @@ function renderSwitchList() {
 
     const count = document.createElement("span");
     count.className = "profile-row-count";
-    count.textContent = `${ticks.toLocaleString()} / ${state.index.totalTicks.toLocaleString()}`;
+    count.textContent = `${formatNumber(ticks)} / ${formatNumber(state.index.totalTicks)}`;
 
     // A profile that is linked to the game shows its player beside the name,
     // unless the name already is the player.
@@ -490,14 +505,14 @@ function renderCounts() {
   const category = activeCategory();
 
   // Overall
-  dom.summaryValue.textContent = counts.total.toLocaleString();
-  dom.summaryTotal.textContent = `/ ${index.totalTicks.toLocaleString()}`;
+  dom.summaryValue.textContent = formatNumber(counts.total);
+  dom.summaryTotal.textContent = `/ ${formatNumber(index.totalTicks)}`;
   const pct = percent(counts.total, index.totalTicks);
   dom.summaryBar.style.width = `${pct}%`;
   dom.summaryPct.textContent = `${pct}%`;
   dom.summaryBarWrap.setAttribute(
     "aria-label",
-    `${counts.total} of ${index.totalTicks} indexed, ${pct} percent`,
+    t("{{done}} of {{total}} indexed, {{percent}} percent", { done: counts.total, total: index.totalTicks, percent: pct }),
   );
 
   dom.variantSummary.replaceChildren(
@@ -511,8 +526,8 @@ function renderCounts() {
   const catDone = counts.perCategory.get(category.id) ?? 0;
   dom.catTitle.textContent = category.label;
   dom.catCount.textContent = category.totalTicks
-    ? `${catDone.toLocaleString()} / ${category.totalTicks.toLocaleString()} pets`
-    : "No pets listed in this category yet";
+    ? t("{{done}} / {{count}} pets", { done: catDone, count: category.totalTicks })
+    : t("No pets listed in this category yet");
 
   return counts;
 }
@@ -699,10 +714,9 @@ function renderTable() {
 
   if (category.pets.length === 0) {
     dom.emptyState.hidden = false;
-    dom.emptyState.textContent =
-      "No pets listed in this category yet.";
+    dom.emptyState.textContent = t("No pets listed in this category yet.");
   } else {
-    dom.emptyState.textContent = "No pets match the current filters.";
+    dom.emptyState.textContent = t("No pets match the current filters.");
   }
 }
 
@@ -823,18 +837,20 @@ function renderGridView() {
   if (!variant) {
     clearGrid(dom.grid);
     dom.gridCount.textContent = "";
-    dom.gridEmpty.textContent = "No pets listed in this category yet.";
+    dom.gridEmpty.textContent = t("No pets listed in this category yet.");
     dom.gridEmpty.hidden = false;
     return;
   }
-  dom.gridEmpty.textContent = "No pets match the current filters.";
+  dom.gridEmpty.textContent = t("No pets match the current filters.");
 
   // Progress is passed as a function: tiles are drawn as you scroll, and state.progress
   // is replaced on every edit.
   const { done, total } = renderGrid(dom.grid, pets, () => state.progress, variant, state.petImages);
-  dom.gridCount.textContent = `${variant.label} indexed (${done}/${total})`;
+  dom.gridCount.textContent = gridCountText(variant.label, `${done}/${total}`);
   dom.gridEmpty.hidden = total > 0;
 }
+
+const gridCountText = (tier, progress) => t("{{tier}} indexed ({{progress}})", { tier, progress });
 
 /** Show another variant in the grid. */
 function setGridVariant(variantId) {
@@ -853,6 +869,7 @@ function syncListHeight() {
   const twin = $("gv-bar-twin");
   const views = twin?.parentElement;
   if (!twin || !views) return;
+  twin.querySelector(".gv-count").textContent = gridCountText("Normal", "000/0000");
   const publish = () => {
     const margin = parseFloat(getComputedStyle(twin).marginBottom) || 0;
     views.style.setProperty("--gv-bar-h", `${twin.getBoundingClientRect().height + margin}px`);
@@ -974,8 +991,7 @@ function openDeleteDialog() {
   if (!profile) return;
 
   const ticks = Object.values(state.progress).reduce((sum, v) => sum + v.length, 0);
-  dom.deleteDialogBody.textContent =
-    `"${profile.name}" has ${ticks.toLocaleString()} ${ticks === 1 ? "pet" : "pets"} indexed.`;
+  dom.deleteDialogBody.textContent = t('"{{name}}" has {{count}} pets indexed.', { name: profile.name, count: ticks });
 
   dom.deleteDialog.showModal();
   // Focus Cancel, not Delete — this dialog is destructive and a stray Enter
@@ -997,7 +1013,7 @@ function confirmDelete() {
   dom.deleteDialog.close();
   renderProfiles();
   renderAll();
-  toast(`Deleted "${profile.name}".`);
+  toast(t('Deleted "{{name}}".', { name: profile.name }));
 }
 
 /* ---------- import dialog ---------- */
@@ -1007,8 +1023,8 @@ function openOnboardDialog() {
   const adding = store.listProfiles().length > 0;
   dom.onboardIntro.hidden = adding;
   dom.onboardAdd.hidden = !adding;
-  onboardForm.dismiss.textContent = adding ? "Cancel" : "Skip for now";
-  onboardForm.connect.textContent = adding ? "Add profile" : "Import from game";
+  onboardForm.dismiss.textContent = adding ? t("Cancel") : t("Skip for now");
+  onboardForm.connect.textContent = adding ? t("Add profile") : t("Import from game");
   fillApiForms();
   if (!dom.onboardDialog.open) dom.onboardDialog.showModal();
   apiForms[0].user.focus();
@@ -1086,7 +1102,7 @@ function setApiBusy(busy) {
   for (const form of apiForms) form.connect.disabled = busy;
   dom.apiRefresh.disabled = busy;
   // An icon button: the label lives in aria-label/title, and the arrows spin while busy.
-  const label = busy ? "Refreshing from game…" : "Refresh from game";
+  const label = busy ? t("Refreshing from game…") : t("Refresh from game");
   dom.apiRefresh.setAttribute("aria-label", label);
   dom.apiRefresh.title = label;
   dom.apiRefresh.setAttribute("aria-busy", String(busy));
@@ -1119,7 +1135,7 @@ function planApiIndex(profileId, body) {
   }
 
   if (countTicks(progress) === 0 && countTicks(current) > 0) {
-    throw new ApiImportError("The API reported no pets for this player, so nothing was changed.");
+    throw new ApiImportError(t("The API reported no pets for this player, so nothing was changed."));
   }
   return { progress, added, removed, unmatched, unsupported };
 }
@@ -1140,21 +1156,22 @@ function applyApiIndex(profileId, link, plan) {
 }
 
 function describeSync({ added, removed, unmatched, unsupported }) {
-  const ticks = (n) => `${n.toLocaleString()} ${n === 1 ? "pet" : "pets"}`;
-  let message = added ? `Added ${ticks(added)}.` : removed ? "" : "No new pets.";
-  if (removed) message += ` Removed ${ticks(removed)} not in your index.`;
-  message = message.trim();
+  const parts = [];
+  if (added) parts.push(t("Added {{count}} pets.", { count: added }));
+  else if (!removed) parts.push(t("No new pets."));
+  if (removed) parts.push(t("Removed {{count}} pets not in your index.", { count: removed }));
   if (unmatched.length) {
     // Names come from the API squashed together ("nuclearcow"), which is still
     // enough to recognise the pet.
-    const shown = unmatched.slice(0, 5).join(", ");
-    const more = unmatched.length > 5 ? `, and ${unmatched.length - 5} more` : "";
-    message += ` Not in the tracker yet: ${shown}${more}.`;
+    const names = unmatched.slice(0, 5).join(", ");
+    parts.push(
+      unmatched.length > 5
+        ? t("Not in the tracker yet: {{names}}, and {{more}} more.", { names, more: unmatched.length - 5 })
+        : t("Not in the tracker yet: {{names}}.", { names }),
+    );
   }
-  if (unsupported) {
-    message += ` ${unsupported.toLocaleString()} ${unsupported === 1 ? "entry" : "entries"} skipped.`;
-  }
-  return message;
+  if (unsupported) parts.push(t("{{count}} entries skipped.", { count: unsupported }));
+  return parts.join(" ");
 }
 
 async function runApiConnect(form) {
@@ -1162,12 +1179,12 @@ async function runApiConnect(form) {
 
   const link = { user: form.user.value.trim(), token: form.token.value.trim(), syncedAt: null };
   if (!link.user || !link.token) {
-    setApiStatus(form, "Enter your Roblox username and access token.", "error");
+    setApiStatus(form, t("Enter your Roblox username and access token."), "error");
     return;
   }
 
   setApiBusy(true);
-  setApiStatus(form, "Importing…");
+  setApiStatus(form, t("Importing…"));
   try {
     const body = await fetchPlayerIndex(link);
     link.userId = body.userId;
@@ -1188,7 +1205,7 @@ async function runApiConnect(form) {
     if (existing?.userId && existing.userId !== body.userId) {
       setApiStatus(
         form,
-        `"${profile.name}" is linked to a different player. Switch to another profile.`,
+        t('"{{name}}" is linked to a different player. Switch to another profile.', { name: profile.name }),
         "error",
       );
       return;
@@ -1198,11 +1215,15 @@ async function runApiConnect(form) {
     // The link now holds the player's username, which the profile card shows.
     renderProfiles();
     fillApiForms();
-    setApiStatus(form, `${describeSync(result)} Profile: "${profile.name}".`, "ok");
-    toast(created ? `Created "${profile.name}" from the game.` : `Imported into "${profile.name}".`);
+    setApiStatus(form, `${describeSync(result)} ${t('Profile: "{{name}}".', { name: profile.name })}`, "ok");
+    toast(
+      created
+        ? t('Created "{{name}}" from the game.', { name: profile.name })
+        : t('Imported into "{{name}}".', { name: profile.name }),
+    );
     form.onSuccess?.();
   } catch (error) {
-    setApiStatus(form, error instanceof ApiImportError ? error.message : "Something went wrong. Try again.", "error");
+    setApiStatus(form, error instanceof ApiImportError ? error.message : t("Something went wrong. Try again."), "error");
   } finally {
     setApiBusy(false);
   }
@@ -1232,11 +1253,11 @@ async function runApiRefresh({ quiet = false } = {}) {
       planApiIndex(profileId, body),
     );
     if (!quiet || result.added || result.removed) {
-      toast(`Refreshed from the game. ${describeSync(result)}`);
+      toast(`${t("Refreshed from the game.")} ${describeSync(result)}`);
     }
   } catch (error) {
     // A silent refresh on page load should not nag; an explicit one should.
-    if (!quiet) toast(error instanceof ApiImportError ? error.message : "Could not refresh from the game.");
+    if (!quiet) toast(error instanceof ApiImportError ? error.message : t("Could not refresh from the game."));
     else console.warn("API refresh failed:", error.message);
   } finally {
     setApiBusy(false);
@@ -1435,8 +1456,11 @@ async function boot() {
   try {
     state.index = await loadIndex();
   } catch (error) {
-    document.querySelector("main").innerHTML =
-      `<p class="card" style="margin:40px 0">Could not load the pet list. ${error.message}</p>`;
+    const note = document.createElement("p");
+    note.className = "card";
+    note.style.margin = "40px 0";
+    note.textContent = `${t("Could not load the pet list.")} ${error.message}`;
+    document.querySelector("main").replaceChildren(note);
     return;
   }
 
@@ -1450,14 +1474,14 @@ async function boot() {
   fillSizer(dom.raritySizer, [...state.index.widest.rarity, FILTER_ALL.rarity]);
   fillSizer(dom.statusSizer, STATUS_OPTIONS.map((o) => o.label));
   fillSizer(dom.sortSizer, SORT_OPTIONS.map((o) => o.label));
-  fillSizer(dom.missingSizer, [...state.index.variants.map((v) => v.label), FILTER_ALL.missing, `${state.index.variants.length} tiers`]);
+  fillSizer(dom.missingSizer, [...state.index.variants.map((v) => v.label), FILTER_ALL.missing, t("{{count}} tiers", { count: state.index.variants.length })]);
 
   state.profileId = store.getActiveProfileId();
   state.categoryId = initialCategoryId(state.profileId);
   state.progress = store.getProgress(state.profileId);
 
   if (!store.storageAvailable) {
-    toast("Local storage is blocked. Progress will not be saved.");
+    toast(t("Local storage is blocked. Progress will not be saved."));
   }
 
   state.view = initialView();
@@ -1470,7 +1494,7 @@ async function boot() {
   syncListHeight();
   onboardForm = mountApiForm(dom.onboardApiForm, {
     onSuccess: () => dom.onboardDialog.close(),
-    dismissLabel: "Skip for now",
+    dismissLabel: t("Skip for now"),
   });
   wireEvents();
   renderProfiles();

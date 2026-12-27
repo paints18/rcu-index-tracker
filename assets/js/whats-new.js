@@ -14,6 +14,7 @@
  * to them, so the entry is marked as seen without showing it.
  */
 
+import { t } from "./i18n.js";
 import { createDialog, showDialog } from "./modal.js";
 import { fetchUpdates, sortEntries, renderEntryBody, openUpdates } from "./updates-modal.js";
 import { loadSettings, saveSettings } from "./settings-store.js";
@@ -26,22 +27,23 @@ function el(tag, className, text) {
 }
 
 function buildDialog(entry) {
-  const dialog = createDialog("What's new");
+  const dialog = createDialog(t("What's new"));
 
-  dialog.append(el("h2", null, "What's new"));
+  dialog.append(el("h2", null, t("What's new")));
 
   const body = el("div", "mt-4");
+  body.lang = "en"; // entries are not translated
   body.append(...renderEntryBody(entry));
   dialog.append(body);
 
   const footer = el("div", "flex items-center justify-between gap-3 mt-5");
-  const all = el("button", "btn btn-quiet", "All updates →");
+  const all = el("button", "btn btn-quiet", t("All updates →"));
   all.type = "button";
   all.addEventListener("click", () => {
     dialog.close();
     openUpdates();
   });
-  const done = el("button", "btn btn-primary", "Got it");
+  const done = el("button", "btn btn-primary", t("Got it"));
   done.type = "button";
   done.addEventListener("click", () => dialog.close());
   footer.append(all, done);

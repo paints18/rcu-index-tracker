@@ -1,5 +1,6 @@
 /** Pure rendering helpers. These build DOM; main.js owns state and events. */
 
+import { t, formatNumber, formatDate } from "./i18n.js";
 import { moreSourcesText } from "./data.js";
 import { existCount, existCountsLoaded } from "./exist-counts.js";
 
@@ -44,14 +45,14 @@ export function syncedAgo(iso, now = Date.now()) {
   const time = Date.parse(iso ?? "");
   if (!Number.isFinite(time)) return "";
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
-  if (minutes < 1) return "Refreshed just now";
-  if (minutes < 60) return `Refreshed ${minutes} min ago`;
+  if (minutes < 1) return t("Refreshed just now");
+  if (minutes < 60) return t("Refreshed {{minutes}} min ago", { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Refreshed ${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  if (hours < 24) return t("Refreshed {{count}} hours ago", { count: hours });
   const days = Math.floor(hours / 24);
-  if (days === 1) return "Refreshed yesterday";
-  if (days < 30) return `Refreshed ${days} days ago`;
-  return `Refreshed ${new Date(time).toLocaleDateString()}`;
+  if (days === 1) return t("Refreshed yesterday");
+  if (days < 30) return t("Refreshed {{count}} days ago", { count: days });
+  return t("Refreshed {{date}}", { date: formatDate(new Date(time), {}) });
 }
 
 /* ---------- fitting text to a fixed column ---------- */
@@ -210,10 +211,10 @@ export function renderCategoryNav(index, perCategory, activeId) {
       // Categories with no pets yet (event eggs awaiting data) stay visible but
       // muted, so it is obvious they exist and are simply not filled in.
       button.classList.add("is-empty");
-      button.append(el("span", "pill-count", "pending"));
+      button.append(el("span", "pill-count", t("pending")));
     } else {
       const done = perCategory.get(cat.id) ?? 0;
-      button.append(el("span", "pill-count", `${done.toLocaleString()}/${cat.totalTicks.toLocaleString()}`));
+      button.append(el("span", "pill-count", `${formatNumber(done)}/${formatNumber(cat.totalTicks)}`));
     }
 
     if (cat.id === activeId) {
@@ -236,12 +237,12 @@ export function renderVariantSummary(variants, doneByVariant, totalByVariant) {
 
     const item = tagVariant(el("li"), variant.id);
     item.append(el("div", "vs-label", variant.label));
-    item.append(el("div", "vs-value", `${done.toLocaleString()} / ${total.toLocaleString()}`));
+    item.append(el("div", "vs-value", `${formatNumber(done)} / ${formatNumber(total)}`));
     // How far through the tier, and what is left of it.
     const missing = total - done;
     item.append(el("div", "vs-meta", missing > 0
-      ? `${tierPercent(done, total)}% \u00b7 ${missing.toLocaleString()} missing`
-      : "Complete"));
+      ? `${formatNumber(tierPercent(done, total))}% \u00b7 ${t("{{count}} missing", { count: missing })}`
+      : t("Complete", { context: "tier" })));
     fragment.append(item);
   }
   return fragment;
@@ -364,7 +365,7 @@ function existsHead(tiers) {
   const cell = el("th", "col-exists");
   cell.scope = "col";
   const wrap = el("span", "exists-head");
-  const name = el("button", "sort-btn", "Exists");
+  const name = el("button", "sort-btn", t("Exists"));
   name.type = "button";
   name.dataset.sort = "total";
   wrap.append(name);
@@ -388,10 +389,10 @@ function tierColumnClass(i, count) {
 
 export function renderTableHead(variants, category, counts, widest = {}) {
   const row = el("tr");
-  row.append(textHead("col-name", "Pet Name", widest.name, "name"));
-  row.append(textHead("col-source", "Source", widest.source, "source"));
-  row.append(textHead("col-rarity", "Rarity", widest.rarity, "rarity"));
-  row.append(textHead("col-clicks", "Clicks", widest.clicks, "clicks"));
+  row.append(textHead("col-name", t("Pet Name"), widest.name, "name"));
+  row.append(textHead("col-source", t("Source"), widest.source, "source"));
+  row.append(textHead("col-rarity", t("Rarity"), widest.rarity, "rarity"));
+  row.append(textHead("col-clicks", t("Clicks"), widest.clicks, "clicks"));
 
   // Only show variant columns that at least one pet in this category has. Note
   // this is the CATEGORY, not the filtered scope: columns appearing and
@@ -674,7 +675,7 @@ export function mountMenu({ button, panel, multiple = false, searchLabel = "", a
 
   // Built once and kept across renderPanel, so typing is not lost when the rows are rebuilt.
   const search = multiple && searchLabel ? el("input", "menu-search") : null;
-  const noMatch = search ? el("div", "menu-empty", "No matches") : null;
+  const noMatch = search ? el("div", "menu-empty", t("No matches")) : null;
   if (search) {
     search.type = "text";
     search.placeholder = searchLabel;
@@ -821,7 +822,7 @@ export function mountMenu({ button, panel, multiple = false, searchLabel = "", a
       return;
     }
 
-    const clear = el("button", "menu-row menu-clear", "Clear");
+    const clear = el("button", "menu-row menu-clear", t("Clear"));
     clear.type = "button";
     clear.disabled = selected.length === 0;
     clear.addEventListener("click", () => {

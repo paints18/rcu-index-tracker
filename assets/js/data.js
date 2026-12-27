@@ -6,6 +6,8 @@
  * on it, so pets can be reordered or inserted freely.
  */
 
+import { t } from "./i18n.js";
+
 const DATA_URL = new URL("../../data/pets.json", import.meta.url);
 
 /**
@@ -105,7 +107,7 @@ export async function loadIndex() {
   const response = await fetch(DATA_URL, { cache: "no-cache" });
 
   if (!response.ok) {
-    throw new Error(`Could not load pet data (HTTP ${response.status}).`);
+    throw new Error(t("Could not load pet data (HTTP {{status}}).", { status: response.status }));
   }
 
   const doc = await response.json();
@@ -182,7 +184,7 @@ export async function loadIndex() {
   const allPets = categories.flatMap((c) => c.pets);
   categories.unshift({
     id: "all",
-    label: "All",
+    label: t("All", { context: "categories" }),
     virtual: true,
     pets: allPets,
     sources: [...new Set(allPets.flatMap((p) => p.sources))],

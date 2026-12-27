@@ -10,6 +10,7 @@
  * a changelog does not change while you are reading it.
  */
 
+import { t, formatDate as localDate } from "./i18n.js";
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
 
 const UPDATES_URL = new URL("../../data/updates.json", import.meta.url);
@@ -61,15 +62,12 @@ function el(tag, className, text) {
 export function formatDate(value) {
   const date = new Date(`${value}T00:00:00`);
   if (Number.isNaN(date.valueOf())) return value ?? "";
-  return date.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return localDate(date);
 }
 
 function renderEntry(entry, isLatest) {
   const article = el("article", `update-entry${isLatest ? " is-latest" : ""}`);
+  article.lang = "en"; // entries are not translated
 
   article.append(...renderEntryBody(entry));
   return article;
@@ -93,7 +91,7 @@ export function renderEntryBody(entry) {
   const nodes = [];
 
   const head = el("div", "flex flex-wrap items-baseline gap-x-3 gap-y-1.5");
-  head.append(el("h3", "text-[17px] font-semibold", entry.title ?? "Untitled update"));
+  head.append(el("h3", "text-[17px] font-semibold", entry.title ?? t("Untitled update")));
 
   const time = el("time", "text-[13px] text-muted", formatDate(entry.date));
   if (entry.date) time.dateTime = entry.date;
@@ -120,9 +118,9 @@ export function renderEntryBody(entry) {
 }
 
 function buildDialog() {
-  const dialog = createDialog("Updates", "max-w-[820px]");
+  const dialog = createDialog(t("Updates"), "max-w-[820px]");
 
-  const title = el("h2", null, "Updates");
+  const title = el("h2", null, t("Updates"));
   const notice = el("p", "text-muted text-[13px] empty:hidden");
   const entries = el("section", "mt-5 empty:hidden");
   const status = el("p", `${STATUS} text-muted`);
@@ -137,7 +135,7 @@ async function loadEntries() {
     doc = await fetchUpdates();
   } catch (error) {
     ui.status.className = `${STATUS} text-danger`;
-    ui.status.textContent = `Could not load updates: ${error.message}`;
+    ui.status.textContent = t("Could not load updates: {{error}}", { error: error.message });
     return;
   }
 
@@ -146,7 +144,7 @@ async function loadEntries() {
 
   const entries = sortEntries(doc);
   if (!entries.length) {
-    ui.status.textContent = "No updates have been posted yet.";
+    ui.status.textContent = t("No updates have been posted yet.");
     return;
   }
 
@@ -162,7 +160,7 @@ export async function openUpdates() {
 
   if (loaded) return;
   ui.status.className = `${STATUS} text-muted`;
-  ui.status.textContent = "Loading…";
+  ui.status.textContent = t("Loading…");
   await loadEntries();
 }
 

@@ -11,7 +11,8 @@ overview.
   compiled file is committed and must be rebuilt after adding or removing
   Tailwind classes in `index.html` or `assets/js/`. `assets/grid-view.css`,
   `assets/screenshot-modal.css` and `assets/pet-card.css` are hand-written.
-- `npm run check` (`python tools/validate.py`) validates `data/pets.json`.
+- `npm run check` validates `data/pets.json` (`tools/validate.py`) and the
+  translations (`tools/check_locales.py`).
 
 ## Site
 
@@ -19,7 +20,7 @@ overview.
   `assets/js/`. There is no framework and no bundler.
 - `settings.html` and `updates.html` are redirect stubs to dialogs on the tracker.
 - Progress, settings and profile links are stored in the visitor's
-  `localStorage`. The network calls are the pet data files, the pet icons, and the
+  `localStorage`. The network calls are the data files, the pet icons, and the
   Worker's import, leaderboard and exist counts.
 - `assets/styles.css` is one minified line, so never merge it by hand; re-run
   `npm run build`.
@@ -104,6 +105,7 @@ egg. It is free text, and a few conventions carry behavior:
 |---|---|
 | `tools/add_new_pets.py` | Adds new API pets, fills blank `clicks`, downloads icons. Dry run unless `--write`. |
 | `tools/validate.py` | Checks `pets.json`, `releases`, slug drift (`tools/slugs.lock`) and `pet-images.json`. `npm run check`. |
+| `tools/check_locales.py` | Checks `data/locales/` against the texts the site uses. `--list` prints them. `npm run check`. |
 | `tools/hatch_sources.py` | Collects each rare pet's egg from the game's hatch feed, so a new pet's source can be filled in. Polls only while it runs. |
 | `tools/xlsx_to_json.py` | One-time import from the original spreadsheet. Do not re-run it against a newer export; it would discard hand edits. |
 
@@ -215,6 +217,9 @@ Sp, O, N.
 
 | File | Role |
 |---|---|
+| `start.js` | The page's entry: loads the language, then imports `main.js`. |
+| `i18n.js`, `locale-en.js` | The languages: `t()`, number and date formats, and translating `index.html`; the English singulars (see "Languages"). |
+| `i18next.js` | The i18next library, unmodified. Its version and licence are at the top of the file. |
 | `main.js` | App controller: state, rendering, events, API import flow. |
 | `store.js` | `localStorage` store: profiles, progress, API links, per-profile filters and tab. |
 | `data.js` | Loads and indexes `pets.json`; `sourceOptions` builds the Source menu's options (shared by the page and the Export dialog). |
@@ -240,6 +245,47 @@ Sp, O, N.
 displayName, avatar, syncedAt), `rcu:v1:filters:<id>` and `rcu:v1:category:<id>`
 (the profile's last filters, sort and tab), `rcu:v1:view`, `rcu:v1:export` and
 `rcu:v1:settings`.
+
+## Languages
+
+Translation uses [i18next](https://www.i18next.com). The English text is the key, so the
+code and `index.html` contain the English and each other language is one file,
+`data/locales/<id>.json`.
+
+- A script in the `<head>` of `index.html` picks the language: the Settings choice, else
+  the browser's first supported one. It sets `<html lang>`, starts loading the file and
+  hides the page until `initI18n()` is done (5 seconds at most). If the file cannot be
+  loaded, the page is in English.
+- Modules look texts up while they load, so `start.js` imports `main.js` only after the
+  language is ready. Changing the language in Settings reloads the page.
+- `translatePage()` translates the text, `aria-label`, `title` and `placeholder` of
+  everything in `index.html` outside `translate="no"`. A sentence with a link or bold
+  words in it needs `data-i18n-rich`.
+- Not translated: the site's name, names of pets, sources, categories, rarities and tiers,
+  exported lists, `data/updates.json`, and the names of buttons on Roblox and the Powerful
+  Studio site.
+- Game terms keep the word players use, not its dictionary translation: Clicks (the
+  currency) and Exists stay in English everywhere, and index, tier and tracker are
+  loanwords. Russian spells those three in Cyrillic (индекс, тир, трекер), and German has
+  Stufe for tier, because Tier means animal. Everyday words such as pet, rarity and source
+  are translated where the language has its own common word.
+- `tServer()` translates the Worker's error messages, so a new `error:` text in
+  `worker/index.js` needs translations too.
+
+To add or change a text:
+
+1. Write it in English in the code: `t("No new pets.")`. The text must be one string
+   literal; values go in placeholders, as in `t("Deleted {{name}}.", { name })`.
+2. For a number that changes the wording, use `count`: `t("{{count}} pets", { count })`.
+   The key is the plural; add the singular to `locale-en.js` as `"{{count}} pets_one"`.
+3. If one English text needs two translations, pass a `context`. It becomes a suffix on
+   the key: `t("All", { context: "matches" })` is `"All_matches"`.
+4. Run `python tools/check_locales.py`. It lists the texts each language is missing and
+   the ones no longer used. Update every file in `data/locales/`.
+
+To add a language: add its file, then its id to `LANGUAGES` in `i18n.js`, to the list in
+the `<head>` script of `index.html`, and to `PLURALS` in `tools/check_locales.py`. The
+checker fails if the three lists differ.
 
 ## Startup prompts
 
@@ -499,6 +545,8 @@ dialog. A finished import closes it.
 
 ### Settings
 
+- Language: System, with the detected language in brackets, or one of the nine languages.
+  System is the browser's first supported language, else English.
 - Light, dark or auto mode, color themes, hidden columns (Source, Rarity,
   Clicks, Exists), and showing the profile name in the browser tab title (on by
   default).
@@ -548,13 +596,13 @@ Notes:
 
 1. Copy an allowlist (`index.html`, `updates.html`, `settings.html`, `sw.js`, the
    Google site-verification file, `data/`, `assets/`) into `_site`.
-2. Add a `?v=<commit>` query to the stylesheet, `main.js` and every module import,
+2. Add a `?v=<commit>` query to the stylesheets, `start.js`, `main.js` and every module import,
    because GitHub Pages caches files for about ten minutes and a stale module
    against new markup crashes boot.
 3. Check the site is complete and publish.
 
-A separate job runs `tools/validate.py`. A failure there does not block the
-deploy.
+A separate job runs `tools/validate.py` and `tools/check_locales.py`. A failure there does
+not block the deploy.
 
 `assets/pets/` holds about 5,600 192x192 WebP icons (roughly 45 MB on disk). They were PNGs
 (roughly 112 MB) until the grid proved slow to load; those PNGs are still in the

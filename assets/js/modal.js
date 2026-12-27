@@ -11,6 +11,8 @@
  * markup moves into a dialog alongside another page's.
  */
 
+import { t } from "./i18n.js";
+
 export function createDialog(label, className = "") {
   const dialog = document.createElement("dialog");
   dialog.className = `dialog${className ? ` ${className}` : ""}`;
@@ -27,7 +29,7 @@ export function createDialog(label, className = "") {
   const close = document.createElement("button");
   close.className = "dialog-x";
   close.textContent = "×";
-  close.setAttribute("aria-label", `Close ${label.toLowerCase()}`);
+  close.setAttribute("aria-label", t("Close"));
 
   form.append(close);
   dialog.append(form);

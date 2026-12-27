@@ -11,6 +11,7 @@
  * header with the active profile's rank, and a dialog with all 100 rows.
  */
 
+import { t, tServer, formatNumber, formatRelative } from "./i18n.js";
 import { PROXY_URL } from "./api-import.js";
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
 import { el } from "./prose-dialog.js";
@@ -45,16 +46,15 @@ export function rankEntries(entries) {
 export function shareOf(value, total) {
   if (!total) return "";
   const tenths = Math.min(1000, Math.floor((value * 1000) / total));
-  return `${(tenths / 10).toFixed(1)}%`;
+  return `${formatNumber(tenths / 10, { minimumFractionDigits: 1 })}%`;
 }
 
 /** "just now", "5 minutes ago", "2 hours ago". */
 export function ago(time, now = Date.now()) {
   const minutes = Math.max(0, Math.round((now - time) / 60_000));
-  if (minutes < 1) return "just now";
-  const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  if (minutes < 60) return format.format(-minutes, "minute");
-  return format.format(-Math.round(minutes / 60), "hour");
+  if (minutes < 1) return t("just now");
+  if (minutes < 60) return formatRelative(-minutes, "minute");
+  return formatRelative(-Math.round(minutes / 60), "hour");
 }
 
 /** Options from mountLeaderboard(). */
@@ -75,7 +75,7 @@ export async function fetchLeaderboard() {
   try {
     response = await fetch(`${PROXY_URL}/leaderboard`, { headers: { Accept: "application/json" } });
   } catch {
-    throw new Error("The leaderboard could not be reached. Check your connection.");
+    throw new Error(t("The leaderboard could not be reached. Check your connection."));
   }
   let body = null;
   try {
@@ -86,8 +86,8 @@ export async function fetchLeaderboard() {
   if (!response.ok || !Array.isArray(body?.entries)) {
     // The proxy's own messages are written to be shown; a 404 ("Not found")
     // would only mean the proxy has no such route.
-    const shown = response.status !== 404 && typeof body?.error === "string" ? body.error : "";
-    throw new Error(shown || "The leaderboard could not be loaded.");
+    const shown = response.status !== 404 && typeof body?.error === "string" ? tServer(body.error) : "";
+    throw new Error(shown || t("The leaderboard could not be loaded."));
   }
   return body;
 }
@@ -129,7 +129,7 @@ function total() {
 }
 
 function playerName(entry) {
-  return entry.name ?? `User ${entry.id}`;
+  return entry.name ?? t("User {{id}}", { id: String(entry.id) });
 }
 
 function avatar(entry, size) {
@@ -150,7 +150,7 @@ function avatar(entry, size) {
 /** Count and share; their own columns on wider screens, stacked on phones. */
 function score(entry) {
   const wrap = el("span", "lb-score");
-  wrap.append(el("span", "lb-value", entry.value.toLocaleString()), el("span", "lb-share", shareOf(entry.value, total())));
+  wrap.append(el("span", "lb-value", formatNumber(entry.value)), el("span", "lb-share", shareOf(entry.value, total())));
   return wrap;
 }
 
@@ -162,7 +162,7 @@ function row(entry, players, size) {
 
   const who = el("span", "lb-who");
   who.append(el("span", "lb-name", playerName(entry)));
-  if (me) who.append(el("span", "lb-you-tag", "You"));
+  if (me) who.append(el("span", "lb-you-tag", t("You")));
 
   li.append(
     el("span", "lb-rank", String(entry.rank)),
@@ -181,13 +181,13 @@ function youLine(players) {
   const entry = board.entries.find((e) => e.id === id);
   const line = el("p", "lb-you-line");
   if (!entry) {
-    line.textContent = `${profile.name} is not in the top ${board.entries.length}.`;
+    line.textContent = t("{{name}} is not in the top {{top}}.", { name: profile.name, top: board.entries.length });
     return line;
   }
   line.append(
-    "Your rank: ",
+    `${t("Your rank:")} `,
     el("strong", null, `#${entry.rank}`),
-    ` · ${playerName(entry)} · ${entry.value.toLocaleString()} · ${shareOf(entry.value, total())}`,
+    ` · ${playerName(entry)} · ${formatNumber(entry.value)} · ${shareOf(entry.value, total())}`,
   );
   return line;
 }
@@ -215,12 +215,17 @@ function renderChip(players) {
   const name = el("span", "lb-chip-name", profile.name);
   const parts = [];
   if (!entry) {
-    parts.push(name, el("span", "lb-chip-rest", ` \u00b7 not in top ${board.entries.length}`));
-    chip.title = `${profile.name} is not in the top ${board.entries.length}.`;
+    parts.push(name, el("span", "lb-chip-rest", ` \u00b7 ${t("not in top {{top}}", { top: board.entries.length })}`));
+    chip.title = t("{{name}} is not in the top {{top}}.", { name: profile.name, top: board.entries.length });
   } else {
     parts.push(avatar(entry, 20), name, el("span", "lb-chip-rest", ` \u00b7 #${entry.rank}`));
-    if (entry.rank > CARD_ROWS) parts.push(el("span", "lb-chip-dim", ` \u00b7 ${entry.value.toLocaleString()}`));
-    chip.title = `${profile.name}: #${entry.rank} of ${board.entries.length}, ${entry.value.toLocaleString()} pets indexed`;
+    if (entry.rank > CARD_ROWS) parts.push(el("span", "lb-chip-dim", ` \u00b7 ${formatNumber(entry.value)}`));
+    chip.title = t("{{name}}: #{{rank}} of {{total}}, {{count}} pets indexed", {
+      name: profile.name,
+      rank: entry.rank,
+      total: board.entries.length,
+      count: entry.value,
+    });
   }
   chip.replaceChildren(...parts);
   chip.hidden = false;
@@ -232,7 +237,7 @@ function renderCard() {
   const players = mine();
   renderChip(players);
   if (!board) {
-    list.replaceChildren(note(failed ? failed : "Loading…"));
+    list.replaceChildren(note(failed ? failed : t("Loading…")));
     return;
   }
   list.replaceChildren(...board.entries.slice(0, CARD_ROWS).map((e) => row(e, players, 24)));
@@ -244,13 +249,17 @@ function renderDialog() {
   const meta = dialog.querySelector(".lb-meta");
   if (!board) {
     meta.textContent = "";
-    body.replaceChildren(el("p", "lb-note", failed ? failed : "Loading…"));
+    body.replaceChildren(el("p", "lb-note", failed ? failed : t("Loading…")));
     return;
   }
   const players = mine();
-  meta.textContent =
-    `The game's top ${board.entries.length} by pets indexed. ` +
-    `Updated ${ago(board.fetchedAt)}${board.stale ? " (the game's leaderboard is not answering, so this is the last copy)" : ""}.`;
+  const updated = { ago: ago(board.fetchedAt) };
+  meta.textContent = [
+    t("The game's top {{top}} by pets indexed.", { top: board.entries.length }),
+    board.stale
+      ? t("Updated {{ago}} (the game's leaderboard is not answering, so this is the last copy).", updated)
+      : t("Updated {{ago}}.", updated),
+  ].join(" ");
   const list = el("ol", "lb-list lb-full");
   list.append(...board.entries.map((e) => row(e, players, 32)));
   const line = youLine(players);
@@ -263,8 +272,8 @@ function render() {
 }
 
 function buildDialog() {
-  dialog = createDialog("Index leaderboard", "lb-dialog");
-  dialog.append(el("h2", null, "Index leaderboard"), el("p", "lb-meta text-muted text-[13px]"), el("div", "lb-body mt-3"));
+  dialog = createDialog(t("Index leaderboard"), "lb-dialog");
+  dialog.append(el("h2", null, t("Index leaderboard")), el("p", "lb-meta text-muted text-[13px]"), el("div", "lb-body mt-3"));
 }
 
 function open() {

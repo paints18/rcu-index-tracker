@@ -12,6 +12,8 @@
  * so each key is matched to a pet by squashing its display name the same way.
  */
 
+import { t, tServer } from "./i18n.js";
+
 export const PROXY_URL = "https://rcu-index-proxy.xpoprod2.workers.dev";
 
 /** API tier number -> variant id in data/pets.json. */
@@ -50,11 +52,11 @@ export class ApiImportError extends Error {
 export async function fetchPlayerIndex({ user, userId, token } = {}) {
   const cleanUser = String(userId ?? "").trim() || String(user ?? "").trim();
   const cleanToken = String(token ?? "").trim();
-  if (!cleanUser) throw new ApiImportError("Enter your Roblox username or user ID.");
-  if (!cleanToken) throw new ApiImportError("Enter your access token.");
+  if (!cleanUser) throw new ApiImportError(t("Enter your Roblox username or user ID."));
+  if (!cleanToken) throw new ApiImportError(t("Enter your access token."));
   // Header values must be printable ASCII; anything else makes fetch throw before it sends.
   if (cleanToken.length > MAX_TOKEN_LENGTH || !/^[!-~]+(?: [!-~]+)*$/.test(cleanToken)) {
-    throw new ApiImportError("That access token looks wrong. Copy it again from the API page.");
+    throw new ApiImportError(t("That access token looks wrong. Copy it again from the API page."));
   }
 
   let response;
@@ -65,7 +67,7 @@ export async function fetchPlayerIndex({ user, userId, token } = {}) {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
-    throw new ApiImportError("Could not reach the import service. Check your connection and try again.");
+    throw new ApiImportError(t("Could not reach the import service. Check your connection and try again."));
   }
 
   let body = null;
@@ -77,7 +79,7 @@ export async function fetchPlayerIndex({ user, userId, token } = {}) {
 
   // The message is shown to the person, so only a short, non-empty string is trusted.
   const trimmed = typeof body?.error === "string" ? body.error.trim() : "";
-  const message = trimmed.length <= 200 ? trimmed : "";
+  const message = trimmed && trimmed.length <= 200 ? tServer(trimmed) : "";
 
   if (response.status === 429) {
     const wait = Math.ceil(Number(response.headers.get("Retry-After")));
@@ -85,7 +87,9 @@ export async function fetchPlayerIndex({ user, userId, token } = {}) {
     // A 429 with no wait is one waiting will not fix (a Roblox name lookup), and
     // the proxy's message says what to do instead.
     throw new ApiImportError(
-      seconds ? `Rate limited. Try again in ${seconds} seconds.` : message || "Rate limited. Try again in a moment.",
+      seconds
+        ? t("Rate limited. Try again in {{count}} seconds.", { count: seconds })
+        : message || t("Rate limited. Try again in a moment."),
       seconds,
     );
   }
@@ -94,8 +98,8 @@ export async function fetchPlayerIndex({ user, userId, token } = {}) {
       message
         ? message
         : response.ok
-          ? "The import service sent an unexpected response."
-          : `The import service returned an error (${response.status}).`,
+          ? t("The import service sent an unexpected response.")
+          : t("The import service returned an error ({{status}}).", { status: response.status }),
     );
   }
   return body;

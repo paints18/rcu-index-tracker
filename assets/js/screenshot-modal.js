@@ -13,6 +13,7 @@
  * when the dialog opens. Built on first open; `index.html?screenshot` opens it.
  */
 
+import { t } from "./i18n.js";
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
 import { el } from "./prose-dialog.js";
 import { buildExport } from "./export-format.js";
@@ -32,10 +33,10 @@ const MAX_FILES = 12;
 const MIN_PICKER = 220; // px: the search box and a few matches
 
 const TIPS = [
-  "Take a screenshot of the inventory with the pets visible. A photo of a screen is harder to read than a screenshot.",
-  "Leave some space around the outer pets. A pet cut off at the edge of the image can be missed.",
-  "Keep each whole pet visible, picture and percentage.",
-  "Use sharp, full-size images. Small or blurry images are more likely to be misread.",
+  t("Take a screenshot of the inventory with the pets visible. A photo of a screen is harder to read than a screenshot."),
+  t("Leave some space around the outer pets. A pet cut off at the edge of the image can be missed."),
+  t("Keep each whole pet visible, picture and percentage."),
+  t("Use sharp, full-size images. Small or blurry images are more likely to be misread."),
 ];
 
 /** Options from mountScreenshotModal(): `getIndex` returns the loaded pet index, `getProgress` the active profile's progress, `hasProfile` whether there is one. */
@@ -92,11 +93,13 @@ const CAN_PASTE = Boolean(navigator.clipboard?.read);
  * work on. Without the Paste from clipboard box, it says about Ctrl+V itself.
  */
 function dropContent(compact) {
-  const text = [
-    el("strong", null, compact ? "Add more screenshots" : "Choose screenshots"),
-    " or drag & drop",
-  ];
-  if (!CAN_PASTE) text.push(". You can also paste with ", el("kbd", null, "Ctrl+V"), ".");
+  const line = compact ? t("**Add more screenshots** or drag & drop") : t("**Choose screenshots** or drag & drop");
+  // The parts between ** are the bold ones.
+  const text = line.split("**").map((part, i) => (i % 2 ? el("strong", null, part) : part));
+  if (!CAN_PASTE) {
+    const [before, after] = t("You can also paste with {{keys}}.", { keys: "\u0001" }).split("\u0001");
+    text.push(". ", before, el("kbd", null, "Ctrl+V"), after);
+  }
   return text;
 }
 
@@ -108,21 +111,20 @@ function boxIcon(name) {
 }
 
 function buildDialog() {
-  const dialog = createDialog("Scan screenshot", "shot-dialog is-empty");
+  const dialog = createDialog(t("Scan screenshot"), "shot-dialog is-empty");
   // Start over sits up here, away from Copy and Download: it clears everything.
   const head = el("div", "shot-head");
   const clear = el("button", "btn btn-sm btn-quiet");
   clear.type = "button";
-  iconLabel(clear, "start-over", "Start over");
+  iconLabel(clear, "start-over", t("Start over"));
   clear.hidden = true;
-  head.append(el("h2", null, "Scan screenshot"), clear);
+  head.append(el("h2", null, t("Scan screenshot")), clear);
   dialog.append(head);
   dialog.append(
     el(
       "p",
       "text-muted text-[13px]",
-      "Get a list of pet names from screenshots of your pet inventory. " +
-        "Screenshots stay in this browser and are never uploaded.",
+      t("Get a list of pet names from screenshots of your pet inventory. Screenshots stay in this browser and are never uploaded."),
     ),
   );
 
@@ -132,7 +134,7 @@ function buildDialog() {
   confirmBar.setAttribute("role", "alert");
   confirmBar.hidden = true;
   const confirmText = el("p", "shot-confirm-text");
-  const keep = el("button", "btn btn-sm", "Keep editing");
+  const keep = el("button", "btn btn-sm", t("Keep editing"));
   keep.type = "button";
   const discard = el("button", "btn btn-sm btn-danger");
   discard.type = "button";
@@ -159,7 +161,7 @@ function buildDialog() {
     boxIcon("clipboard-paste"),
     el("span", "shot-drop-text", null),
   );
-  paste.lastChild.append(el("strong", null, "Paste from clipboard"), " ", el("kbd", null, "Ctrl+V"));
+  paste.lastChild.append(el("strong", null, t("Paste from clipboard")), " ", el("kbd", null, "Ctrl+V"));
   paste.hidden = !CAN_PASTE;
 
   // Choose or drop on the left, paste on the right.
@@ -169,7 +171,7 @@ function buildDialog() {
   // Open until a screenshot is added, then out of the way.
   const tips = el("details", "shot-tips");
   tips.open = true;
-  tips.append(el("summary", null, "Tips for best results"));
+  tips.append(el("summary", null, t("Tips for best results")));
   const tipList = el("ul");
   for (const tip of TIPS) tipList.append(el("li", null, tip));
   tips.append(tipList);
@@ -179,13 +181,13 @@ function buildDialog() {
 
   // The list built from the matches. It sits beside them, so it stays in view while they scroll.
   const result = el("div", "shot-result");
-  const resultTitle = el("h3", "section-title", "Your list");
+  const resultTitle = el("h3", "section-title", t("Your list"));
   const resultCount = el("span", "shot-count");
   resultTitle.append(resultCount);
   // What the list shows besides the names: the same toggles as Export pet list, and
   // linked to them, so a choice made in either shows in the other.
   const showRow = el("div", "shot-show");
-  showRow.append(el("span", "text-muted text-[13px] mr-1", "Show"));
+  showRow.append(el("span", "text-muted text-[13px] mr-1", t("Show")));
   const shows = new Map();
   for (const { key, label } of LIST_STYLE_TOGGLES) {
     const pill = el("label", "toggle-pill");
@@ -202,7 +204,7 @@ function buildDialog() {
   const textarea = document.createElement("textarea");
   textarea.rows = 10;
   textarea.spellcheck = false;
-  textarea.setAttribute("aria-label", "Pet list (editable)");
+  textarea.setAttribute("aria-label", t("Pet list (editable)"));
   result.append(resultTitle, showRow, textarea);
 
   // Copy and Download, right under the list. On a narrow screen they stay
@@ -210,29 +212,29 @@ function buildDialog() {
   const actions = el("div", "shot-actions");
   const copy = el("button", "btn btn-primary");
   copy.type = "button";
-  const copyLabel = iconLabel(copy, "copy", "Copy to clipboard");
+  const copyLabel = iconLabel(copy, "copy", t("Copy to clipboard"));
   const download = el("button", "btn");
   download.type = "button";
-  iconLabel(download, "download", "Download");
+  iconLabel(download, "download", t("Download"));
   const footCount = el("span", "shot-foot-count text-[13px]");
   actions.append(copy, download, footCount);
 
   // "Matches" with the tile counts across from it, then the filter and
   // select all / none. They stay put; the matches scroll under them.
   const matchesHead = el("div", "shot-matches-head");
-  const matchesTitle = el("h3", "section-title shot-matches-title", "Matches");
+  const matchesTitle = el("h3", "section-title shot-matches-title", t("Matches"));
   const summary = el("p", "shot-summary text-[13px]");
   matchesHead.append(matchesTitle, summary);
   const toolbar = el("div", "shot-toolbar");
-  const filterAll = el("button", "shot-filter", "All");
-  const filterCheck = el("button", "shot-filter", "Needs checking");
+  const filterAll = el("button", "shot-filter", t("All", { context: "matches" }));
+  const filterCheck = el("button", "shot-filter");
   for (const button of [filterAll, filterCheck]) button.type = "button";
-  const selectAll = el("button", "btn btn-sm btn-quiet", "Select all");
-  const selectNone = el("button", "btn btn-sm btn-quiet", "Select none");
+  const selectAll = el("button", "btn btn-sm btn-quiet", t("Select all"));
+  const selectNone = el("button", "btn btn-sm btn-quiet", t("Select none"));
   // Only the pets in the screenshots that are not yet marked in the tracker. A
   // solid color of its own so it stands apart from the plain select buttons.
   const selectMissing = el("button", "btn btn-sm shot-select-missing");
-  selectMissing.title = "Select only the pets you have not indexed yet";
+  selectMissing.title = t("Select only the pets you have not indexed yet");
   for (const button of [selectAll, selectNone, selectMissing]) button.type = "button";
   const selects = el("span", "shot-selects");
   selects.append(selectMissing, selectAll, selectNone);
@@ -243,14 +245,14 @@ function buildDialog() {
   const leftOut = el("details", "shot-leftout");
   leftOut.hidden = true;
   const leftOutTitle = el("summary");
-  const leftOutNote = el("p", "text-muted text-[13px]", "These pets are not in the index, so they are not added to the list.");
+  const leftOutNote = el("p", "text-muted text-[13px]", t("These pets are not in the index, so they are not added to the list."));
   const leftOutList = el("div", "shot-list");
   leftOut.append(leftOutTitle, leftOutNote, leftOutList);
 
   const matchesScroll = el("div", "shot-matches-scroll");
   matchesScroll.append(list, leftOut);
   const matches = el("section", "shot-matches");
-  matches.setAttribute("aria-label", "Matches");
+  matches.setAttribute("aria-label", t("Matches"));
   matches.append(matchesHead, toolbar, matchesScroll);
 
   // What was uploaded, with the tiles that were found outlined. In view beside
@@ -370,12 +372,11 @@ function holdFor(action) {
     return false;
   }
   confirming = action;
-  const what = plural(fixes, "match you fixed", "matches you fixed");
   ui.confirmText.textContent =
     action === "close"
-      ? `Closing clears the screenshots and the ${what}.`
-      : `Starting over clears the screenshots and the ${what}.`;
-  ui.discard.textContent = action === "close" ? "Close anyway" : "Start over";
+      ? t("Closing clears the screenshots and the {{count}} matches you fixed.", { count: fixes })
+      : t("Starting over clears the screenshots and the {{count}} matches you fixed.", { count: fixes });
+  ui.discard.textContent = action === "close" ? t("Close anyway") : t("Start over");
   ui.confirmBar.hidden = false;
   ui.keep.focus({ preventScroll: true });
   return true;
@@ -411,7 +412,7 @@ async function handleFiles(files) {
   if (busy) return;
   const images = files.filter((file) => file.type.startsWith("image/"));
   if (!images.length) {
-    setStatus("That is not an image. Use a PNG, JPEG or WebP screenshot.", "error");
+    setStatus(t("That is not an image. Use a PNG, JPEG or WebP screenshot."), "error");
     return;
   }
 
@@ -420,7 +421,7 @@ async function handleFiles(files) {
   ui.paste.disabled = true;
   try {
     if (!model) {
-      setStatus("Loading the screenshot scanner (about 24 MB the first time)…");
+      setStatus(t("Loading the screenshot scanner (about 24 MB the first time)…"));
       try {
         model = await import("./screenshot-model.js");
         models = await model.loadModels();
@@ -428,7 +429,7 @@ async function handleFiles(files) {
         console.warn("Screenshot reader failed to load:", error);
         model = null;
         models = null;
-        setStatus("Could not load the screenshot scanner. Check your connection and try again.", "error");
+        setStatus(t("Could not load the screenshot scanner. Check your connection and try again."), "error");
         return;
       }
     }
@@ -437,8 +438,8 @@ async function handleFiles(files) {
     // A file the browser cannot decode is reported by name; the others are still read.
     const unreadable = [];
     for (let i = 0; i < used.length; i += 1) {
-      const name = used[i].name || `screenshot ${i + 1}`;
-      setStatus(`Reading screenshot ${i + 1} of ${used.length}…`);
+      const name = used[i].name || t("screenshot {{number}}", { number: i + 1 });
+      setStatus(t("Reading screenshot {{number}} of {{total}}…", { number: i + 1, total: used.length }));
       // Let the status paint: reading blocks the page for a second or two.
       await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
       let read;
@@ -461,12 +462,12 @@ async function handleFiles(files) {
     const skipped = images.length - used.length;
     if (found) ui.tips.open = false;
     if (unreadable.length) {
-      setStatus(`Could not read ${unreadable.join(", ")}. Use a PNG, JPEG or WebP screenshot.`, "error");
+      setStatus(t("Could not read {{names}}. Use a PNG, JPEG or WebP screenshot.", { names: unreadable.join(", ") }), "error");
     } else {
       setStatus(
         found
-          ? skipped ? `Only the first ${MAX_FILES} screenshots were read.` : ""
-          : "No pets found. Use a screenshot of the pet inventory with the pets in view.",
+          ? skipped ? t("Only the first {{max}} screenshots were read.", { max: MAX_FILES }) : ""
+          : t("No pets found. Use a screenshot of the pet inventory with the pets in view."),
         found ? "" : "error",
       );
     }
@@ -485,20 +486,20 @@ async function pasteFromClipboard() {
     items = await navigator.clipboard.read();
   } catch (error) {
     console.warn("Could not read the clipboard:", error);
-    setStatus("Could not read the clipboard. Allow clipboard access and try again.", "error");
+    setStatus(t("Could not read the clipboard. Allow clipboard access and try again."), "error");
     return;
   }
   const files = [];
   for (const item of items) {
-    const type = item.types.find((t) => t.startsWith("image/"));
+    const type = item.types.find((mime) => mime.startsWith("image/"));
     if (!type) continue;
     const blob = await item.getType(type);
     const extension = type.slice("image/".length).replace("jpeg", "jpg");
-    const name = files.length ? `Pasted screenshot ${files.length + 1}` : "Pasted screenshot";
+    const name = files.length ? t("Pasted screenshot {{number}}", { number: files.length + 1 }) : t("Pasted screenshot");
     files.push(new File([blob], `${name}.${extension}`, { type }));
   }
   if (!files.length) {
-    setStatus("No image in the clipboard. Copy a screenshot first.", "error");
+    setStatus(t("No image in the clipboard. Copy a screenshot first."), "error");
     return;
   }
   handleFiles(files);
@@ -557,7 +558,7 @@ function renderList() {
   ui.textarea.value = text;
   ui.copy.disabled = !text;
   ui.download.disabled = !text;
-  const count = pets ? plural(pets, "pet", "pets") : "";
+  const count = pets ? t("{{count}} pets", { count: pets }) : "";
   ui.resultCount.textContent = count;
   ui.footCount.textContent = count;
   ui.clear.hidden = !shots.length && !cards.length;
@@ -580,24 +581,20 @@ function isUnsure(card) {
   return !card.confirmed && card.guess.p < SURE && resolve(card.guess).status === "ok";
 }
 
-function plural(n, one, many) {
-  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
-}
-
 /** How many were found, how many are out, how many need a look. */
 function renderSummary() {
   const leftOut = cards.filter((c) => resolve(c.guess).status !== "ok").length;
   const check = cards.filter(isUnsure).length;
-  const parts = [`${cards.length.toLocaleString()} found`];
-  if (leftOut) parts.push(`${leftOut.toLocaleString()} not in the index`);
-  if (check) parts.push(`${check.toLocaleString()} to check`);
+  const parts = [t("{{count}} found", { count: cards.length })];
+  if (leftOut) parts.push(t("{{count}} not in the index", { count: leftOut }));
+  if (check) parts.push(t("{{count}} to check", { count: check }));
   ui.summary.textContent = parts.join(" · ");
-  ui.filterCheck.textContent = `Needs checking (${check})`;
+  ui.filterCheck.textContent = t("Needs checking ({{total}})", { total: check });
   // Nothing to check: the filter would show an empty list, so it is off.
   ui.filterCheck.disabled = check === 0;
   if (!check && filter === "check") filter = "all";
   const fresh = missingPets().size;
-  ui.selectMissing.textContent = `Select missing (${fresh.toLocaleString()})`;
+  ui.selectMissing.textContent = t("Select missing ({{total}})", { total: fresh });
   ui.selectMissing.disabled = fresh === 0;
   // Without a profile nothing is marked as indexed, so every pet would count as missing.
   ui.selectMissing.hidden = !host.hasProfile?.();
@@ -647,14 +644,14 @@ async function copyList() {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    ui.copyLabel.textContent = "Copied";
+    ui.copyLabel.textContent = t("Copied");
   } catch {
     // The Clipboard API needs a secure context; selecting the text is the fallback.
     ui.textarea.select();
-    ui.copyLabel.textContent = "Press Ctrl+C";
+    ui.copyLabel.textContent = t("Press Ctrl+C");
   }
   setTimeout(() => {
-    ui.copyLabel.textContent = "Copy to clipboard";
+    ui.copyLabel.textContent = t("Copy to clipboard");
   }, 1800);
 }
 
@@ -682,7 +679,7 @@ function downloadList() {
 /** Each uploaded screenshot with a box over every tile that was found. */
 function renderPreviews() {
   ui.previewsBox.hidden = shots.length === 0;
-  ui.previewsTitle.textContent = `${plural(shots.length, "screenshot", "screenshots")}`;
+  ui.previewsTitle.textContent = t("{{count}} screenshots", { count: shots.length });
   ui.drop.classList.toggle("is-compact", shots.length > 0);
   ui.paste.classList.toggle("is-compact", shots.length > 0);
   ui.dropText.replaceChildren(...dropContent(shots.length > 0));
@@ -691,7 +688,7 @@ function renderPreviews() {
       const frame = el("figure", "shot-preview");
       const image = el("img");
       image.src = shot.url;
-      image.alt = `Uploaded screenshot ${shot.name}`;
+      image.alt = t("Uploaded screenshot {{name}}", { name: shot.name });
       const layer = el("div", "shot-boxes");
       for (const card of cards.filter((c) => c.shot === shot)) {
         const [x, y, size] = card.tile.box;
@@ -707,11 +704,12 @@ function renderPreviews() {
       picture.append(image, layer);
       const drop = el("button", "shot-remove-shot", "×");
       drop.type = "button";
-      drop.title = "Remove this screenshot and its matches";
-      drop.setAttribute("aria-label", `Remove screenshot ${shot.name}`);
+      drop.title = t("Remove this screenshot and its matches");
+      drop.setAttribute("aria-label", t("Remove screenshot {{name}}", { name: shot.name }));
       drop.addEventListener("click", () => removeShot(shot));
       picture.append(drop);
-      frame.append(picture, el("figcaption", null, `${shot.name} - ${cards.filter((c) => c.shot === shot).length} found`));
+      const found = cards.filter((c) => c.shot === shot).length;
+      frame.append(picture, el("figcaption", null, `${shot.name} - ${t("{{count}} found", { count: found })}`));
       return frame;
     }),
   );
@@ -738,6 +736,9 @@ function syncBox(card) {
 function highlightBox(card, on) {
   card.shot?.boxes.get(card.id)?.classList.toggle("is-active", on);
 }
+
+const toggleLabel = ({ name }, open) =>
+  open ? t("Hide the matches read as {{name}}", { name }) : t("Show the matches read as {{name}}", { name });
 
 /** The pets in the list, one entry per pet, with the tiles read as it. */
 function petGroups(list) {
@@ -796,7 +797,7 @@ function renderCards() {
 
   ui.list.replaceChildren(...visible.map(renderPet));
   ui.leftOut.hidden = notIn.length === 0;
-  ui.leftOutTitle.textContent = `Not in the index (${notIn.length})`;
+  ui.leftOutTitle.textContent = t("Not in the index ({{total}})", { total: notIn.length });
   ui.leftOutList.replaceChildren(...leftOutGroups(notIn).map(renderLeftOutPet));
 
   ui.filterAll.classList.toggle("is-active", filter === "all");
@@ -840,12 +841,12 @@ function renderPet(group) {
   const title = el("div", "shot-pet-title");
   title.append(el("span", "shot-name", group.name));
   // A count only when there is more than one tile to count.
-  if (group.cards.length > 1) title.append(el("span", "shot-pet-count", `${group.cards.length.toLocaleString()} found`));
+  if (group.cards.length > 1) title.append(el("span", "shot-pet-count", t("{{count}} found", { count: group.cards.length })));
   // Open, the tiles' own check and Change buttons already say which need a
   // look; closed, the count says so.
-  if (unsure && !open) title.append(el("span", "shot-unsure", `${unsure} not sure`));
+  if (unsure && !open) title.append(el("span", "shot-unsure", t("{{count}} not sure", { count: unsure })));
   const edited = group.cards.filter(isEdited).length;
-  if (edited) title.append(el("span", "shot-edited", `${edited} fixed`));
+  if (edited) title.append(el("span", "shot-edited", t("{{count}} fixed", { count: edited })));
   const chips = el("div", "shot-chips");
   for (const variant of variants) {
     const tiles = byVariant.get(variant);
@@ -853,7 +854,7 @@ function renderPet(group) {
     const chip = el("button", `shot-chip v-${variant}`);
     chip.type = "button";
     chip.setAttribute("aria-pressed", String(on));
-    chip.title = on ? "In the list. Click to leave it out." : "Left out. Click to add it to the list.";
+    chip.title = on ? t("In the list. Click to leave it out.") : t("Left out. Click to add it to the list.");
     // A check on a variant that is in the list, so the pill reads as a toggle.
     if (on) chip.append(icon("check", 12));
     chip.append(el("span", null, variantLabel(variant)));
@@ -872,7 +873,7 @@ function renderPet(group) {
   toggle.type = "button";
   toggle.append(icon("chevron-down", 18));
   toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", `${open ? "Hide" : "Show"} the matches read as ${group.name}`);
+  toggle.setAttribute("aria-label", toggleLabel(group, open));
   toggle.addEventListener("click", () => togglePet(group));
 
   const top = el("div", "shot-pet-top");
@@ -933,17 +934,17 @@ function renderLeftOutPet(group) {
   const main = el("div", "shot-pet-main");
   const title = el("div", "shot-pet-title");
   title.append(el("span", "shot-name", group.name));
-  if (group.cards.length > 1) title.append(el("span", "shot-pet-count", `${group.cards.length.toLocaleString()} found`));
-  if (unsure && !open) title.append(el("span", "shot-unsure", `${unsure} not sure`));
+  if (group.cards.length > 1) title.append(el("span", "shot-pet-count", t("{{count}} found", { count: group.cards.length })));
+  if (unsure && !open) title.append(el("span", "shot-unsure", t("{{count}} not sure", { count: unsure })));
   const edited = group.cards.filter(isEdited).length;
-  if (edited) title.append(el("span", "shot-edited", `${edited} fixed`));
+  if (edited) title.append(el("span", "shot-edited", t("{{count}} fixed", { count: edited })));
   main.append(title);
 
   const toggle = el("button", "shot-pet-toggle");
   toggle.type = "button";
   toggle.append(icon("chevron-down", 18));
   toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", `${open ? "Hide" : "Show"} the matches read as ${group.name}`);
+  toggle.setAttribute("aria-label", toggleLabel(group, open));
   toggle.addEventListener("click", () => togglePet(group));
 
   const top = el("div", "shot-pet-top");
@@ -998,7 +999,7 @@ function renderTile(card) {
   const ignored = verdict.status === "ignored";
   const name = ignored ? card.guess.name.replace(/ \(ignored\)$/, "") : card.guess.name;
   const variant = card.guess.variant && !ignored ? variantLabel(card.guess.variant) : "";
-  hit.setAttribute("aria-label", `Change this match: ${name}${variant ? `, ${variant}` : ""}`);
+  hit.setAttribute("aria-label", t("Change this match: {{name}}", { name: `${name}${variant ? `, ${variant}` : ""}` }));
 
   const crop = card.tile.crop;
   crop.className = "shot-crop";
@@ -1020,7 +1021,7 @@ function renderTile(card) {
   const meta = el("span", "shot-meta");
   if (variant) meta.append(el("span", `shot-variant v-${card.guess.variant}`, variant));
   const edited = isEdited(card);
-  if (edited) meta.append(el("span", "shot-edited", `Fixed, was ${describe(card.original)}`));
+  if (edited) meta.append(el("span", "shot-edited", t("Fixed, was {{name}}", { name: describe(card.original) })));
   if (shots.length > 1) meta.append(el("span", "shot-from", card.shot.name));
   text.append(meta);
   hit.append(pair, text);
@@ -1038,9 +1039,9 @@ function renderTile(card) {
   if (unsure && !card.open) {
     const confirm = el("button", "btn btn-sm shot-change-button shot-confirm-button");
     confirm.type = "button";
-    iconLabel(confirm, "check", "Looks right");
-    confirm.title = "Looks right";
-    confirm.setAttribute("aria-label", `Looks right: this match is ${describe(card.guess)}`);
+    iconLabel(confirm, "check", t("Looks right"));
+    confirm.title = t("Looks right");
+    confirm.setAttribute("aria-label", t("Looks right: this match is {{name}}", { name: describe(card.guess) }));
     confirm.addEventListener("click", (event) => {
       event.stopPropagation();
       confirmTile(card);
@@ -1048,7 +1049,7 @@ function renderTile(card) {
     actions.append(confirm);
   }
   if (unsure || card.open) {
-    const change = el("button", "btn btn-sm shot-change-button", card.open ? "Done" : "Change");
+    const change = el("button", "btn btn-sm shot-change-button", card.open ? t("Done") : t("Change"));
     change.type = "button";
     change.setAttribute("aria-expanded", String(card.open));
     change.addEventListener("click", (event) => {
@@ -1057,9 +1058,9 @@ function renderTile(card) {
     });
     actions.append(change);
   } else if (edited) {
-    const undo = el("button", "btn btn-sm btn-quiet shot-change-button", "Undo");
+    const undo = el("button", "btn btn-sm btn-quiet shot-change-button", t("Undo"));
     undo.type = "button";
-    undo.setAttribute("aria-label", `Undo: set this match back to ${card.original.name}`);
+    undo.setAttribute("aria-label", t("Undo: set this match back to {{name}}", { name: card.original.name }));
     undo.addEventListener("click", (event) => {
       event.stopPropagation();
       undoFix(card);
@@ -1094,8 +1095,8 @@ function renderChange(card) {
 
   const search = el("input", "shot-search");
   search.type = "search";
-  search.placeholder = "Search by name";
-  search.setAttribute("aria-label", "Search for the right pet");
+  search.placeholder = t("Search by name");
+  search.setAttribute("aria-label", t("Search for the right pet"));
   search.autocomplete = "off";
   search.spellcheck = false;
 
@@ -1112,7 +1113,7 @@ function renderChange(card) {
     found = options;
     list.replaceChildren();
     more();
-    if (!options.length) list.append(el("span", "text-muted text-[13px]", "No pet by that name in the tracker."));
+    if (!options.length) list.append(el("span", "text-muted text-[13px]", t("No pet by that name in the tracker.")));
     list.scrollTop = 0;
     active = 0;
     mark();
@@ -1336,7 +1337,7 @@ function optionButton(card, option) {
   button.append(
     el("span", "shot-alt-name", left ? option.name.replace(/ \(ignored\)$/, "") : option.name),
     left
-      ? el("span", "shot-left-label", "Not in the index")
+      ? el("span", "shot-left-label", t("Not in the index"))
       : el("span", `shot-variant v-${option.variant}`, variantLabel(option.variant)),
   );
   button.addEventListener("click", () => choose(card, option));

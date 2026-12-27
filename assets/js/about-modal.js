@@ -11,6 +11,7 @@
  * and fills the line in when it lands.
  */
 
+import { t, formatDate } from "./i18n.js";
 import { showDialog, mountTrigger } from "./modal.js";
 import { buildProseDialog, el } from "./prose-dialog.js";
 import { loadIndex } from "./data.js";
@@ -31,10 +32,10 @@ function sections() {
     {
       blocks: [
         stats,
-        "This tracker is updated manually. New pets may take a while to add.",
-        "Your profiles and progress stay in this browser. Only an import from the game sends anything out: your Roblox username and access token go through a proxy to the Powerful Studio API, which returns your index. The proxy does not store or log them. The token stays saved in this browser for refreshes.",
-        "Made by **paints**. Message me in the Powerful Studio Discord if a pet is missing or listed wrong, or if you have feedback for the tracker.",
-        "Not affiliated with Rebirth Champions Ultimate or Roblox.",
+        t("This tracker is updated manually. New pets may take a while to add."),
+        t("Your profiles and progress stay in this browser. Only an import from the game sends anything out: your Roblox username and access token go through a proxy to the Powerful Studio API, which returns your index. The proxy does not store or log them. The token stays saved in this browser for refreshes."),
+        t("Made by **paints**. Message me in the Powerful Studio Discord if a pet is missing or listed wrong, or if you have feedback for the tracker."),
+        t("Not affiliated with Rebirth Champions Ultimate or Roblox."),
       ],
     },
   ];
@@ -54,23 +55,20 @@ function lastUpdated(index) {
 
 function renderStats(index) {
   if (!index) {
-    stats.textContent = "The pet list could not be loaded.";
+    stats.textContent = t("The pet list could not be loaded.");
     return;
   }
 
   // A pet here is one entry in the game's index, so each tier counts, as on the page.
-  const parts = [`${index.totalTicks.toLocaleString()} pets`];
+  const parts = [t("{{count}} pets", { count: index.totalTicks })];
 
   const when = lastUpdated(index);
   if (when) {
     // Release days are plain dates; formatting in UTC keeps the day the same everywhere.
     parts.push(
-      `updated ${when.toLocaleDateString(undefined, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      })}`,
+      t("updated {{date}}", {
+        date: formatDate(when, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+      }),
     );
   }
 
@@ -80,14 +78,14 @@ function renderStats(index) {
 
 export async function openAbout() {
   dialog ??= buildProseDialog(
-    "About",
-    "A pet index tracker for Rebirth Champions Ultimate.",
+    t("About"),
+    t("A pet index tracker for Rebirth Champions Ultimate."),
     sections(),
   );
 
   const supplied = host.getIndex?.();
   if (supplied) renderStats(supplied);
-  else stats.textContent = "Counting the pet list…";
+  else stats.textContent = t("Counting the pet list…");
 
   showDialog(dialog);
   if (supplied) return;

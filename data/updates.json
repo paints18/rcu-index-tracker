@@ -3,6 +3,15 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-27-languages",
+      "date": "2026-12-27",
+      "title": "Languages",
+      "tags": [
+        "added"
+      ],
+      "body": "Added support for different languages. You can change the display language in settings. Machine translated, so some text may be incorrect."
+    },
+    {
       "id": "2026-12-21-hide-0-exists",
       "date": "2026-12-21",
       "title": "Hide 0 exists",

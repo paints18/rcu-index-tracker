@@ -33,6 +33,10 @@ and an access token.
   profile's rank.
 - Light, dark and auto mode, color themes, hideable columns and an optional
   profile name in the browser tab title.
+- Nine languages: English, German, Spanish, French, Indonesian, Polish,
+  Brazilian Portuguese, Russian and Vietnamese. The site uses the browser's
+  language, and Settings can change it. Names of pets, sources, categories,
+  rarities and tiers, exported lists and update notes are in English.
 - Search, Export pet list and Scan screenshot work without a profile.
 
 ## Importing from the game

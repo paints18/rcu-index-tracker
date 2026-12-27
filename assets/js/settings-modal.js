@@ -13,6 +13,7 @@
  * `data-open-settings`.
  */
 
+import { LANGUAGES, currentLanguage, systemLanguageName, t } from "./i18n.js";
 import {
   MODES,
   THEMES,
@@ -25,6 +26,7 @@ import {
 import { Store, PROBE_KEY } from "./store.js";
 import { loadIndex, countProgress } from "./data.js";
 import { createDialog, showDialog, mountTrigger } from "./modal.js";
+import { createMenu } from "./ui.js";
 import { iconLabel } from "./icons.js";
 
 /** Old settings.html bookmarks land on the tracker with ?settings — see settings.html. */
@@ -131,12 +133,12 @@ function toast(message) {
  */
 function buildConfirm() {
   const dialog = el("dialog", "dialog max-w-[460px]");
-  const title = el("h2", null, "Are you sure?");
+  const title = el("h2", null, t("Are you sure?"));
   const body = el("p", "text-muted text-[13px] mt-1.5");
 
   const actions = el("div", "flex gap-2 justify-end mt-5");
-  const cancel = button("btn btn-quiet", "Cancel");
-  const ok = button("btn btn-danger-solid", "Confirm");
+  const cancel = button("btn btn-quiet", t("Cancel"));
+  const ok = button("btn btn-danger-solid", t("Confirm"));
   actions.append(cancel, ok);
 
   dialog.append(title, body, actions);
@@ -146,7 +148,7 @@ function buildConfirm() {
   return { dialog, title, body, cancel, ok };
 }
 
-function confirmAction(titleText, bodyText, okLabel = "Confirm") {
+function confirmAction(titleText, bodyText, okLabel = t("Confirm")) {
   const { dialog, title, body, cancel, ok } = ui.confirm;
 
   title.textContent = titleText;
@@ -181,25 +183,46 @@ function confirmAction(titleText, bodyText, okLabel = "Confirm") {
 /* ------------------------------------------------------------------ */
 
 function buildDialog() {
-  const dialog = createDialog("Settings");
-  const title = el("h2", null, "Settings");
+  const dialog = createDialog(t("Settings"));
+  const title = el("h2", null, t("Settings"));
 
   const sub = el(
     "p",
     "text-muted text-[13px]",
-    "Applies to every profile.",
+    t("Applies to every profile."),
   );
 
   /* ---------- tracker: first, because it is what people come here to change ---------- */
 
-  const tracker = group("Tracker");
+  const tracker = group(t("Tracker"));
+
+  // Findable in a language you cannot read: the English word stays beside the translated one.
+  const english = currentLanguage() === "en";
+  const language = createMenu({
+    id: "settings-language",
+    ariaLabel: t("Language"),
+    onChange: (value) => {
+      saveSettings({ language: value });
+      // Texts are looked up while the page is built, so it is built again.
+      location.reload();
+    },
+  });
+  tracker.append(
+    row(
+      english ? t("Language") : `${t("Language")} (Language)`,
+      english
+        ? null
+        : t("Machine translated, so some text may be wrong. If you spot a mistake, message paints in the Powerful Studio Discord."),
+      language.element,
+    ),
+  );
 
   // Keyed by column id so renderPreferences and wire() do not have to know which
   // columns exist — that list lives in settings-store.js.
   const columns = new Map();
   const columnList = el("div", "flex flex-wrap gap-x-4 gap-y-1.5");
   columnList.setAttribute("role", "group");
-  columnList.setAttribute("aria-label", "Columns to show");
+  columnList.setAttribute("aria-label", t("Columns to show"));
 
   for (const column of COLUMNS) {
     const box = checkbox(column.label);
@@ -209,16 +232,16 @@ function buildDialog() {
 
   tracker.append(
     row(
-      "Columns to show",
+      t("Columns to show"),
       null,
       columnList,
     ),
   );
 
-  const profileInTitle = checkbox("Show");
+  const profileInTitle = checkbox(t("Show"));
   tracker.append(
     row(
-      "Show profile name in tab title",
+      t("Show profile name in tab title"),
       null,
       profileInTitle.label,
     ),
@@ -226,21 +249,21 @@ function buildDialog() {
 
   /* ---------- appearance ---------- */
 
-  const appearance = group("Appearance");
+  const appearance = group(t("Appearance"));
 
   const modeSeg = el("div", "seg");
   modeSeg.setAttribute("role", "group");
-  modeSeg.setAttribute("aria-label", "Light or dark");
+  modeSeg.setAttribute("aria-label", t("Light or dark"));
   appearance.append(
-    row("Light or dark", null, modeSeg),
+    row(t("Light or dark"), null, modeSeg),
   );
 
   const themeRow = el("div", "swatch-row");
   themeRow.setAttribute("role", "group");
-  themeRow.setAttribute("aria-label", "Color theme");
+  themeRow.setAttribute("aria-label", t("Color theme"));
   appearance.append(
     row(
-      "Color theme",
+      t("Color theme"),
       null,
       themeRow,
       "",
@@ -250,33 +273,33 @@ function buildDialog() {
 
   /* ---------- data ---------- */
 
-  const data = group("Your data");
+  const data = group(t("Your data"));
   data.append(
     el(
       "p",
       "setting-hint mb-3",
-      "Your data stays in this browser.",
+      t("Your data stays in this browser."),
     ),
   );
 
   const profileList = el("div", "flex flex-col");
   data.append(profileList);
 
-  const resetButton = button("btn btn-sm btn-quiet", "Reset");
+  const resetButton = button("btn btn-sm btn-quiet", t("Reset"));
   data.append(
     row(
-      "Reset settings",
-      "Progress is not affected.",
+      t("Reset settings"),
+      t("Progress is not affected."),
       resetButton,
     ),
   );
 
   const eraseButton = button("btn btn-sm btn-danger");
-  iconLabel(eraseButton, "trash", "Erase all data");
+  iconLabel(eraseButton, "trash", t("Erase all data"));
   data.append(
     row(
-      "Erase all data",
-      "Clears all profiles, progress, and settings.",
+      t("Erase all data"),
+      t("Clears all profiles, progress, and settings."),
       eraseButton,
       "text-danger",
     ),
@@ -291,6 +314,7 @@ function buildDialog() {
   return {
     dialog,
     toast: toastNode,
+    language,
     columns,
     profileInTitle: profileInTitle.input,
     modeSeg,
@@ -366,6 +390,12 @@ function renderThemes() {
 }
 
 function renderPreferences() {
+  // "Português (Brasil)" loses its own brackets inside these.
+  const system = systemLanguageName().replace(" (", ", ").replace(")", "");
+  ui.language.setOptions(
+    [{ value: "auto", label: t("System ({{language}})", { language: system }) }, ...LANGUAGES.map((l) => ({ value: l.id, label: l.label }))],
+    settings.language,
+  );
   renderSegment(ui.modeSeg, MODES, settings.mode, (mode) => update({ mode }));
   renderThemes();
 
@@ -379,7 +409,7 @@ function renderProfiles() {
 
   const profiles = store.listProfiles();
   if (!profiles.length) {
-    const note = el("p", "setting-hint pb-3", "No profiles yet. Import one from the game.");
+    const note = el("p", "setting-hint pb-3", t("No profiles yet. Import one from the game."));
     container.append(note);
     return;
   }
@@ -390,26 +420,25 @@ function renderProfiles() {
       ? countProgress(index, progress).total
       : Object.values(progress).reduce((sum, v) => sum + v.length, 0);
 
-    const pets = `${ticks.toLocaleString()} ${ticks === 1 ? "pet" : "pets"}`;
-    const label = `${pets} indexed`;
+    const label = t("{{count}} pets indexed", { count: ticks });
     const player = store.getPlayerName(profile.id);
     const hint = player && player.toLowerCase() !== profile.name.toLowerCase()
       ? `${player} · ${label}`
       : label;
     const remove = button("btn btn-sm btn-quiet btn-danger");
-    iconLabel(remove, "trash", "Delete");
+    iconLabel(remove, "trash", t("Delete"));
 
     remove.addEventListener("click", async () => {
       const ok = await confirmAction(
-        `Delete "${profile.name}"?`,
-        `This erases its index of ${pets}. It cannot be undone.`,
-        "Delete profile",
+        t('Delete "{{name}}"?', { name: profile.name }),
+        t("This erases its index of {{count}} pets. It cannot be undone.", { count: ticks }),
+        t("Delete profile"),
       );
       if (!ok) return;
 
       store.deleteProfile(profile.id);
       renderProfiles();
-      toast(`Deleted "${profile.name}".`);
+      toast(t('Deleted "{{name}}".', { name: profile.name }));
       host.onChange?.(settings);
     });
 
@@ -425,25 +454,26 @@ function renderProfiles() {
 
 async function resetPreferences() {
   const ok = await confirmAction(
-    "Reset settings?",
-    "Profiles and progress are not affected.",
-    "Reset settings",
+    t("Reset settings?"),
+    t("Profiles and progress are not affected."),
+    t("Reset settings"),
   );
   if (!ok) return;
 
+  const chosen = settings.language;
   settings = resetSettings();
+  if (chosen !== settings.language) return location.reload();
   renderPreferences();
-  toast("Settings reset.");
+  toast(t("Settings reset."));
   host.onChange?.(settings);
 }
 
 async function eraseEverything() {
   const profiles = store.listProfiles();
   const ok = await confirmAction(
-    "Erase all data?",
-    `This deletes ${profiles.length} profile${profiles.length === 1 ? "" : "s"}, all ` +
-      `progress, and your settings. It cannot be undone.`,
-    "Erase everything",
+    t("Erase all data?"),
+    t("This deletes {{count}} profiles, all progress, and your settings. It cannot be undone.", { count: profiles.length }),
+    t("Erase everything"),
   );
   if (!ok) return;
 
@@ -456,10 +486,12 @@ async function eraseEverything() {
     /* storage unavailable */
   }
 
+  const chosen = settings.language;
   settings = resetSettings();
+  if (chosen !== settings.language) return location.reload();
   renderPreferences();
   renderProfiles();
-  toast("All local data erased.");
+  toast(t("All local data erased."));
   host.onChange?.(settings);
 }
 
