@@ -11919,6 +11919,24 @@
           ]
         },
         {
+          "slug": "gingerbread-emperor",
+          "name": "Gingerbread Emperor",
+          "source": "Gingerbread Exclusive Egg",
+          "rarity": "Ultimate",
+          "clicks": "450%",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "125K"
+          },
+          "added": 90,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "money-shard",
           "name": "Money Shard",
           "source": "Supporter Pack",
@@ -11942,24 +11960,6 @@
             "normal",
             "golden",
             "toxic"
-          ]
-        },
-        {
-          "slug": "gingerbread-emperor",
-          "name": "Gingerbread Emperor",
-          "source": "Gingerbread Exclusive Egg",
-          "rarity": "Ultimate",
-          "clicks": "500%",
-          "currency": {
-            "name": "Christmas Candy",
-            "amount": "125K"
-          },
-          "added": 90,
-          "variants": [
-            "normal",
-            "golden",
-            "toxic",
-            "galaxy"
           ]
         }
       ]
