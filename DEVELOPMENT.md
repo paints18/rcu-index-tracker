@@ -75,8 +75,6 @@ egg. It is free text, and a few conventions carry behavior:
   card icon from it. A source matching none gets the star icon, so a new kind of
   source needs a pattern there and an icon in `grid-view.js` if it should get its
   own.
-- "Rcx Exclusive Dragon" (five Exclusives) is not an egg and its real meaning is
-  not recorded; it has been left as it was.
 - The rename was a one-off pass over `pets.json`: the key changed on every pet and
   " Egg" was appended to the old egg names. Anything stored under the old name
   was migrated: the hidden-columns setting (`columns.egg`, handled in

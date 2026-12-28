@@ -110,6 +110,9 @@
     "30": {
       "date": "2025-10-17"
     },
+    "31": {
+      "date": "2025-10-24"
+    },
     "32": {
       "date": "2025-10-31"
     },
@@ -6197,9 +6200,10 @@
         {
           "slug": "ancient-trophy",
           "name": "Ancient Trophy",
-          "source": null,
+          "source": "Ancient Clan Room",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 44,
           "variants": [
             "normal",
             "golden",
@@ -7779,9 +7783,10 @@
         {
           "slug": "rebirth-dragon",
           "name": "Rebirth Dragon",
-          "source": "-",
+          "source": "Starter Pack",
           "rarity": "Exclusive",
           "clicks": "50",
+          "added": "launch",
           "variants": [
             "normal",
             "golden",
@@ -7791,9 +7796,10 @@
         {
           "slug": "tutel",
           "name": "Tutel",
-          "source": "-",
+          "source": "Starter Pack",
           "rarity": "Exclusive",
           "clicks": "111",
+          "added": "launch",
           "variants": [
             "normal",
             "golden",
@@ -7803,9 +7809,10 @@
         {
           "slug": "fire-dominus",
           "name": "Fire Dominus",
-          "source": "-",
+          "source": "Epic Pack",
           "rarity": "Exclusive",
           "clicks": "250",
+          "added": "launch",
           "variants": [
             "normal",
             "golden",
@@ -7815,9 +7822,10 @@
         {
           "slug": "magic-shard",
           "name": "Magic Shard",
-          "source": "-",
+          "source": "Release Stock Pack",
           "rarity": "Exclusive",
           "clicks": "1.25K",
+          "added": "launch",
           "variants": [
             "normal",
             "golden",
@@ -7928,9 +7936,10 @@
         {
           "slug": "magma-shard",
           "name": "Magma Shard",
-          "source": "-",
+          "source": "Volcano Stock Pack",
           "rarity": "Exclusive",
           "clicks": "1.5M",
+          "added": 2,
           "variants": [
             "normal",
             "golden",
@@ -8121,9 +8130,10 @@
         {
           "slug": "deceitful-eye",
           "name": "Deceitful Eye",
-          "source": "-",
+          "source": "Circus Stock Pack",
           "rarity": "Exclusive",
           "clicks": "400M",
+          "added": 8,
           "variants": [
             "normal",
             "golden",
@@ -8184,13 +8194,14 @@
         {
           "slug": "sakura-kitsune",
           "name": "Sakura Kitsune",
-          "source": "-",
+          "source": "Sakura Stock Pack",
           "rarity": "Exclusive",
           "clicks": "5B",
           "currency": {
             "name": "Dungeon Damage",
             "amount": "75"
           },
+          "added": 11,
           "variants": [
             "normal",
             "golden",
@@ -8267,9 +8278,10 @@
         {
           "slug": "galaxy-shard",
           "name": "Galaxy Shard",
-          "source": "-",
+          "source": "Galaxy Stock Pack",
           "rarity": "Exclusive",
           "clicks": "100B",
+          "added": 15,
           "variants": [
             "normal",
             "golden",
@@ -8308,9 +8320,10 @@
         {
           "slug": "classic-ufo",
           "name": "Classic UFO",
-          "source": "-",
+          "source": "Classic Stock Pack",
           "rarity": "Exclusive",
           "clicks": "600B",
+          "added": 17,
           "variants": [
             "normal",
             "golden",
@@ -8349,13 +8362,14 @@
         {
           "slug": "dynamite-dragon",
           "name": "Dynamite Dragon",
-          "source": "-",
+          "source": "Miner Stock Pack",
           "rarity": "Exclusive",
           "clicks": "5T",
           "currency": {
             "name": "Pickaxe Damage",
             "amount": "125"
           },
+          "added": 20,
           "variants": [
             "normal",
             "golden",
@@ -8402,9 +8416,10 @@
         {
           "slug": "spaceship",
           "name": "Spaceship",
-          "source": "-",
+          "source": "Spaceship Stock Pack",
           "rarity": "Exclusive",
           "clicks": "12.5T",
+          "added": 21,
           "variants": [
             "normal",
             "golden",
@@ -8475,13 +8490,14 @@
         {
           "slug": "obsidian-shard",
           "name": "Obsidian Shard",
-          "source": "-",
+          "source": "Obsidian Stock Pack",
           "rarity": "Exclusive",
           "clicks": "75T",
           "currency": {
             "name": "Pickaxe Damage",
             "amount": "2.5K"
           },
+          "added": 24,
           "variants": [
             "normal",
             "golden",
@@ -8534,9 +8550,10 @@
         {
           "slug": "star-shard",
           "name": "Star Shard",
-          "source": "-",
+          "source": "Starfactory Stock Pack",
           "rarity": "Exclusive",
           "clicks": "800T",
+          "added": 27,
           "variants": [
             "normal",
             "golden",
@@ -8589,13 +8606,14 @@
         {
           "slug": "spider-shard",
           "name": "Spider Shard",
-          "source": "-",
+          "source": "Spider Stock Pack",
           "rarity": "Exclusive",
           "clicks": "4Qd",
           "currency": {
             "name": "Dungeon Damage",
             "amount": "7.5K"
           },
+          "added": 29,
           "variants": [
             "normal",
             "golden",
@@ -8657,9 +8675,10 @@
         {
           "slug": "hacker-dragon",
           "name": "Hacker Dragon",
-          "source": "Rcx Exclusive Dragon",
+          "source": "RCX Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "35Qd",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -8670,9 +8689,10 @@
         {
           "slug": "godly-axolotl",
           "name": "Godly Axolotl",
-          "source": "Rcx Exclusive Dragon",
+          "source": "RCX Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "40Qd",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -8683,9 +8703,10 @@
         {
           "slug": "cerberus",
           "name": "Cerberus",
-          "source": "Rcx Exclusive Dragon",
+          "source": "RCX Exclusive Egg",
           "rarity": "Exclusive",
           "clicks": "50Qd",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -8724,13 +8745,14 @@
         {
           "slug": "atlantis-shard",
           "name": "Atlantis Shard",
-          "source": "-",
+          "source": "Skylands Stock Pack",
           "rarity": "Exclusive",
           "clicks": "150Qd",
           "currency": {
             "name": "Fish Coins",
             "amount": "25"
           },
+          "added": 34,
           "variants": [
             "normal",
             "golden",
@@ -8791,9 +8813,10 @@
         {
           "slug": "bloom-shard",
           "name": "Bloom Shard",
-          "source": "-",
+          "source": "Garden Stock Pack",
           "rarity": "Exclusive",
           "clicks": "750Qd",
+          "added": 36,
           "variants": [
             "normal",
             "golden",
@@ -8954,13 +8977,14 @@
         {
           "slug": "frozen-shard",
           "name": "Frozen Shard",
-          "source": "-",
+          "source": "Frozen Stock Pack",
           "rarity": "Exclusive",
           "clicks": "200Qn",
           "currency": {
             "name": "Fish Coins",
             "amount": "1.2K"
           },
+          "added": 43,
           "variants": [
             "normal",
             "golden",
@@ -9039,9 +9063,10 @@
         {
           "slug": "monochrome-shard",
           "name": "Monochrome Shard",
-          "source": "-",
+          "source": "Monochrome Stock Pack",
           "rarity": "Exclusive",
           "clicks": "1Sx",
+          "added": 45,
           "variants": [
             "normal",
             "golden",
@@ -9134,9 +9159,10 @@
         {
           "slug": "neon-shard",
           "name": "Neon Shard",
-          "source": "-",
+          "source": "Neon Stock Pack",
           "rarity": "Exclusive",
           "clicks": "20Sx",
+          "added": 50,
           "variants": [
             "normal",
             "golden",
@@ -9321,9 +9347,10 @@
         {
           "slug": "crystal-shard",
           "name": "Crystal Shard",
-          "source": "-",
+          "source": "Crystal Stock Pack",
           "rarity": "Exclusive",
           "clicks": "22.5Sp",
+          "added": 59,
           "variants": [
             "normal",
             "golden",
@@ -9430,9 +9457,10 @@
         {
           "slug": "lunar-shard",
           "name": "Lunar Shard",
-          "source": "-",
+          "source": "Lunar Stock Pack",
           "rarity": "Exclusive",
           "clicks": "400Sp",
+          "added": 64,
           "variants": [
             "normal",
             "golden",
@@ -9613,9 +9641,10 @@
         {
           "slug": "flame-shard",
           "name": "Flame Shard",
-          "source": "-",
+          "source": "Flame Stock Pack",
           "rarity": "Exclusive",
           "clicks": "62O",
+          "added": 70,
           "variants": [
             "normal",
             "golden",
@@ -9654,9 +9683,10 @@
         {
           "slug": "mirage-shard",
           "name": "Mirage Shard",
-          "source": "-",
+          "source": "Mirage Stock Pack",
           "rarity": "Exclusive",
           "clicks": "160O",
+          "added": 72,
           "variants": [
             "normal",
             "golden",
@@ -10081,13 +10111,14 @@
         {
           "slug": "festive-serenity",
           "name": "Festive Serenity",
-          "source": "-",
+          "source": "Christmas Forever Pack",
           "rarity": "Supreme",
           "clicks": "100%",
           "currency": {
             "name": "Snowflakes",
             "amount": "15K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -10249,9 +10280,10 @@
         {
           "slug": "fossilized-guardian",
           "name": "Fossilized Guardian",
-          "source": "-",
+          "source": "Explorer's Room",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 21,
           "variants": [
             "normal",
             "golden",
@@ -10262,9 +10294,10 @@
         {
           "slug": "bitboy-trophy",
           "name": "Bitboy Trophy",
-          "source": "-",
+          "source": "Admin Wheel",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -10293,13 +10326,14 @@
         {
           "slug": "adventure-dragon",
           "name": "Adventure Dragon",
-          "source": "-",
+          "source": "Pet Adventures",
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
             "name": "Carrots",
             "amount": "30K"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -10310,9 +10344,10 @@
         {
           "slug": "igor-trophy",
           "name": "Igor Trophy",
-          "source": "-",
+          "source": "Admin Wheel",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -10341,7 +10376,7 @@
         {
           "slug": "foam-immortal",
           "name": "Foam Immortal",
-          "source": "-",
+          "source": "Summer Pack",
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
@@ -10358,9 +10393,10 @@
         {
           "slug": "woiz-trophy",
           "name": "Woiz Trophy",
-          "source": "-",
+          "source": "Admin Wheel",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -10371,13 +10407,14 @@
         {
           "slug": "easter-phantom",
           "name": "Easter Phantom",
-          "source": "-",
+          "source": "Easter Pack",
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
             "name": "Carrots",
             "amount": "30K"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -10406,13 +10443,14 @@
         {
           "slug": "spring-queen",
           "name": "Spring Queen",
-          "source": "-",
+          "source": "Spring Merchant",
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
             "name": "Carrots",
             "amount": "30K"
           },
+          "added": 55,
           "variants": [
             "normal",
             "golden",
@@ -10441,9 +10479,10 @@
         {
           "slug": "gifts-immortal",
           "name": "Gifts Immortal",
-          "source": "-",
+          "source": "Playtime Rewards",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 45,
           "variants": [
             "normal",
             "golden",
@@ -10454,9 +10493,10 @@
         {
           "slug": "roksek-trophy",
           "name": "Roksek Trophy",
-          "source": "-",
+          "source": "Admin Wheel",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -10467,9 +10507,10 @@
         {
           "slug": "adaspo-trophy",
           "name": "Adaspo Trophy",
-          "source": "-",
+          "source": "Admin Wheel",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -10585,9 +10626,10 @@
         {
           "slug": "mastery-lord",
           "name": "Mastery Lord",
-          "source": "-",
+          "source": "Any egg",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 58,
           "variants": [
             "normal",
             "golden",
@@ -10654,9 +10696,10 @@
         {
           "slug": "ashen-dragon",
           "name": "Ashen Dragon",
-          "source": "-",
+          "source": "Ashen Exclusive Egg",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 70,
           "variants": [
             "normal",
             "golden",
@@ -10717,13 +10760,14 @@
         {
           "slug": "celestial-sovereign",
           "name": "Celestial Sovereign",
-          "source": "-",
+          "source": "Santa Hunt",
           "rarity": "Supreme",
           "clicks": "125%",
           "currency": {
             "name": "Snowflakes",
             "amount": "30K"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -10779,9 +10823,10 @@
         {
           "slug": "blobfish",
           "name": "Blobfish",
-          "source": "Rcx Exclusive Dragon",
+          "source": "RCX Exclusive Egg",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -10988,13 +11033,14 @@
         {
           "slug": "summer-lord",
           "name": "Summer Lord",
-          "source": "-",
+          "source": "Summer Supporter Pack",
           "rarity": "Supreme",
           "clicks": "200%",
           "currency": {
             "name": "Summer Coins",
             "amount": "50K"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -11041,13 +11087,14 @@
         {
           "slug": "easter-lord",
           "name": "Easter Lord",
-          "source": "-",
+          "source": "Easter Supporter Pack",
           "rarity": "Supreme",
           "clicks": "200%",
           "currency": {
             "name": "Carrots",
             "amount": "50K"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -11058,9 +11105,10 @@
         {
           "slug": "money-dragon",
           "name": "Money Dragon",
-          "source": "-",
+          "source": "Supporter Pack",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 2,
           "variants": [
             "normal",
             "golden",
@@ -11070,9 +11118,10 @@
         {
           "slug": "melting-immortal",
           "name": "Melting Immortal",
-          "source": "-",
+          "source": "Ashen Exclusive Egg",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 70,
           "variants": [
             "normal",
             "golden",
@@ -11173,9 +11222,10 @@
         {
           "slug": "money-lord",
           "name": "Money Lord",
-          "source": "-",
+          "source": "Supporter Pack",
           "rarity": "Supreme",
           "clicks": "250%",
+          "added": 10,
           "variants": [
             "normal",
             "golden",
@@ -11488,13 +11538,14 @@
         {
           "slug": "festive-giftgiver",
           "name": "Festive Giftgiver",
-          "source": "-",
+          "source": "Christmas Forever Pack",
           "rarity": "Ultimate",
           "clicks": "400%",
           "currency": {
             "name": "Snowflakes",
             "amount": "50K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -11644,9 +11695,10 @@
         {
           "slug": "ashen-lord",
           "name": "Ashen Lord",
-          "source": "-",
+          "source": "Ashen Exclusive Egg",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 70,
           "variants": [
             "normal",
             "golden",
@@ -11674,9 +11726,10 @@
         {
           "slug": "king-of-tutels",
           "name": "King Of Tutels",
-          "source": "Rcx Exclusive Dragon",
+          "source": "RCX Exclusive Egg",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -11942,7 +11995,7 @@
           "source": "Supporter Pack",
           "rarity": "Ultimate",
           "clicks": "500%",
-          "added": 1,
+          "added": 33,
           "variants": [
             "normal",
             "golden",
@@ -11955,7 +12008,7 @@
           "source": "Supporter Pack",
           "rarity": "Ultimate",
           "clicks": "500%",
-          "added": 1,
+          "added": 41,
           "variants": [
             "normal",
             "golden",
@@ -13552,9 +13605,10 @@
         {
           "slug": "starfactory-trophy",
           "name": "Starfactory Trophy",
-          "source": null,
+          "source": "RNG Clan Battle",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 27,
           "variants": [
             "normal",
             "golden",
@@ -13565,9 +13619,10 @@
         {
           "slug": "thanksgiving-trophy",
           "name": "Thanksgiving Trophy",
-          "source": null,
+          "source": "RNG Clan Battle",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 35,
           "variants": [
             "normal",
             "golden",
@@ -13578,9 +13633,10 @@
         {
           "slug": "200m-trophy",
           "name": "200M Trophy",
-          "source": null,
+          "source": "RNG Clan Battle",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 57,
           "variants": [
             "normal",
             "golden",
@@ -13603,9 +13659,10 @@
         {
           "slug": "shieldbound",
           "name": "Shieldbound",
-          "source": null,
+          "source": "Total Clan Easter Eggs",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -13615,9 +13672,10 @@
         {
           "slug": "2026-trophy",
           "name": "2026 Trophy",
-          "source": null,
+          "source": "RNG Clan Battle",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 40,
           "variants": [
             "normal",
             "golden",
@@ -13641,9 +13699,10 @@
         {
           "slug": "petalbound",
           "name": "Petalbound",
-          "source": null,
+          "source": "Season 1 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "100%",
+          "added": 8,
           "variants": [
             "normal",
             "golden",
@@ -13680,9 +13739,10 @@
         {
           "slug": "party-shield",
           "name": "Party Shield",
-          "source": null,
+          "source": "Total Clan Cupcakes",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -13693,9 +13753,10 @@
         {
           "slug": "crystal-shield",
           "name": "Crystal Shield",
-          "source": null,
+          "source": "Season 5 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 34,
           "variants": [
             "normal",
             "golden",
@@ -13706,9 +13767,10 @@
         {
           "slug": "pumpkin-bucket",
           "name": "Pumpkin Bucket",
-          "source": null,
+          "source": "Total Clan Candy Corns",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -13719,9 +13781,10 @@
         {
           "slug": "lovely-shield",
           "name": "Lovely Shield",
-          "source": null,
+          "source": "Total Clan Hearts",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -13732,9 +13795,10 @@
         {
           "slug": "samurai-lucky-block",
           "name": "Samurai Lucky Block",
-          "source": null,
+          "source": "Season 7 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 48,
           "variants": [
             "normal",
             "golden",
@@ -13745,9 +13809,10 @@
         {
           "slug": "tiki-shield",
           "name": "Tiki Shield",
-          "source": null,
+          "source": "Total Clan Summer Coins",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -13776,9 +13841,10 @@
         {
           "slug": "earthbound",
           "name": "Earthbound",
-          "source": null,
+          "source": "Season 2 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 15,
           "variants": [
             "normal",
             "golden",
@@ -13788,9 +13854,10 @@
         {
           "slug": "festive-shield",
           "name": "Festive Shield",
-          "source": null,
+          "source": "Total Clan Snowflakes",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -13815,9 +13882,10 @@
         {
           "slug": "magic-rune",
           "name": "Magic Rune",
-          "source": null,
+          "source": "Season 6 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 42,
           "variants": [
             "normal",
             "golden",
@@ -13841,9 +13909,10 @@
         {
           "slug": "viking-shield",
           "name": "Viking Shield",
-          "source": null,
+          "source": "Season 10 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 71,
           "variants": [
             "normal",
             "golden",
@@ -13854,9 +13923,10 @@
         {
           "slug": "candy-shield",
           "name": "Candy Shield",
-          "source": null,
+          "source": "Season 9 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 63,
           "variants": [
             "normal",
             "golden",
@@ -13867,9 +13937,10 @@
         {
           "slug": "sunny-soul",
           "name": "Sunny Soul",
-          "source": null,
+          "source": "Total Clan Shells",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -13879,9 +13950,10 @@
         {
           "slug": "chocolate-shield",
           "name": "Chocolate Shield",
-          "source": null,
+          "source": "Total Clan Carrots",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -13892,9 +13964,10 @@
         {
           "slug": "anniversary-shield",
           "name": "Anniversary Shield",
-          "source": null,
+          "source": "Total Clan Anniversary Cakes",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -13905,9 +13978,10 @@
         {
           "slug": "duality-shield",
           "name": "Duality Shield",
-          "source": null,
+          "source": "Season 8 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 57,
           "variants": [
             "normal",
             "golden",
@@ -13918,9 +13992,10 @@
         {
           "slug": "shadow-warrior",
           "name": "Shadow Warrior",
-          "source": null,
+          "source": "Season 4 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 25,
           "variants": [
             "normal",
             "golden",
@@ -13931,9 +14006,10 @@
         {
           "slug": "super-console",
           "name": "Super Console",
-          "source": null,
+          "source": "Season 3 Clan Rebirths",
           "rarity": "Supreme",
           "clicks": "110%",
+          "added": 19,
           "variants": [
             "normal",
             "golden",
@@ -13957,9 +14033,10 @@
         {
           "slug": "egg-striker",
           "name": "Egg Striker",
-          "source": null,
+          "source": "Total Easter Eggs",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -13969,9 +14046,10 @@
         {
           "slug": "water-fairy",
           "name": "Water Fairy",
-          "source": null,
+          "source": "Season 2 Rebirths",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 15,
           "variants": [
             "normal",
             "golden",
@@ -13995,9 +14073,10 @@
         {
           "slug": "soul-hydra",
           "name": "Soul Hydra",
-          "source": null,
+          "source": "Total Candy Corns",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -14036,9 +14115,10 @@
         {
           "slug": "spring-orchid",
           "name": "Spring Orchid",
-          "source": null,
+          "source": "Season 1 Rebirths",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 8,
           "variants": [
             "normal",
             "golden",
@@ -14048,9 +14128,10 @@
         {
           "slug": "enemy-wave",
           "name": "Enemy Wave",
-          "source": null,
+          "source": "Season 3 Rebirths",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 19,
           "variants": [
             "normal",
             "golden",
@@ -14060,9 +14141,10 @@
         {
           "slug": "tropical-coconut",
           "name": "Tropical Coconut",
-          "source": null,
+          "source": "Total Shells",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -14072,9 +14154,10 @@
         {
           "slug": "demonic-wyvern",
           "name": "Demonic Wyvern",
-          "source": null,
+          "source": "Total Skulls",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -14113,9 +14196,10 @@
         {
           "slug": "shadow-eye",
           "name": "Shadow Eye",
-          "source": null,
+          "source": "Season 4 Rebirths",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 25,
           "variants": [
             "normal",
             "golden",
@@ -14139,9 +14223,10 @@
         {
           "slug": "ruby-heart",
           "name": "Ruby Heart",
-          "source": null,
+          "source": "Season 5 Rebirths",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 34,
           "variants": [
             "normal",
             "golden",
@@ -14207,7 +14292,7 @@
         {
           "slug": "immortal-drone",
           "name": "Immortal Drone",
-          "source": null,
+          "source": "Total Cash",
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 75,
@@ -14221,9 +14306,10 @@
         {
           "slug": "party-spirit",
           "name": "Party Spirit",
-          "source": null,
+          "source": "Total Cupcakes",
           "rarity": "Supreme",
           "clicks": "125%",
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -14304,9 +14390,10 @@
         {
           "slug": "christmas-sock",
           "name": "Christmas Sock",
-          "source": null,
+          "source": "Total Snowflakes",
           "rarity": "Supreme",
           "clicks": "150%",
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -14317,9 +14404,10 @@
         {
           "slug": "dark-orb",
           "name": "Dark Orb",
-          "source": null,
+          "source": "Season 6 Rebirths",
           "rarity": "Supreme",
           "clicks": "150%",
+          "added": 42,
           "variants": [
             "normal",
             "golden",
@@ -14330,9 +14418,10 @@
         {
           "slug": "lovely-hydra",
           "name": "Lovely Hydra",
-          "source": null,
+          "source": "Total Hearts",
           "rarity": "Supreme",
           "clicks": "150%",
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -14343,9 +14432,10 @@
         {
           "slug": "disco-overlord",
           "name": "Disco Overlord",
-          "source": null,
+          "source": "Total Anniversary Cakes",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -14384,9 +14474,10 @@
         {
           "slug": "shadow-demon",
           "name": "Shadow Demon",
-          "source": null,
+          "source": "Season 4 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 25,
           "variants": [
             "normal",
             "golden",
@@ -14397,9 +14488,10 @@
         {
           "slug": "summer-shard",
           "name": "Summer Shard",
-          "source": null,
+          "source": "Total Summer Coins",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -14422,9 +14514,10 @@
         {
           "slug": "fire-demon",
           "name": "Fire Demon",
-          "source": null,
+          "source": "Season 2 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 15,
           "variants": [
             "normal",
             "golden",
@@ -14460,9 +14553,10 @@
         {
           "slug": "holy-marigold",
           "name": "Holy Marigold",
-          "source": null,
+          "source": "Season 1 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 8,
           "variants": [
             "normal",
             "golden",
@@ -14484,9 +14578,10 @@
         {
           "slug": "vr-dragon",
           "name": "VR Dragon",
-          "source": null,
+          "source": "Season 3 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 19,
           "variants": [
             "normal",
             "golden",
@@ -14496,9 +14591,10 @@
         {
           "slug": "sunny-dragon",
           "name": "Sunny Dragon",
-          "source": null,
+          "source": "Total Shells",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -14536,9 +14632,10 @@
         {
           "slug": "valhalla-guardian",
           "name": "Valhalla Guardian",
-          "source": null,
+          "source": "Season 10 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 71,
           "variants": [
             "normal",
             "golden",
@@ -14549,9 +14646,10 @@
         {
           "slug": "magic-vixen",
           "name": "Magic Vixen",
-          "source": null,
+          "source": "Total Skulls",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -14576,9 +14674,10 @@
         {
           "slug": "radiant-bunny",
           "name": "Radiant Bunny",
-          "source": null,
+          "source": "Total Easter Eggs",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -14588,9 +14687,10 @@
         {
           "slug": "ice-sentinel",
           "name": "Ice Sentinel",
-          "source": null,
+          "source": "Season 8 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 57,
           "variants": [
             "normal",
             "golden",
@@ -14601,9 +14701,10 @@
         {
           "slug": "easter-shard",
           "name": "Easter Shard",
-          "source": null,
+          "source": "Total Carrots",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -14614,9 +14715,10 @@
         {
           "slug": "diamond-overlord",
           "name": "Diamond Overlord",
-          "source": null,
+          "source": "Season 5 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 34,
           "variants": [
             "normal",
             "golden",
@@ -14627,9 +14729,10 @@
         {
           "slug": "ghoul-emperor",
           "name": "Ghoul Emperor",
-          "source": null,
+          "source": "Total Candy Corns",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -14640,9 +14743,10 @@
         {
           "slug": "confetti-guardian",
           "name": "Confetti Guardian",
-          "source": null,
+          "source": "Total Cupcakes",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -14653,9 +14757,10 @@
         {
           "slug": "sweet-shard",
           "name": "Sweet Shard",
-          "source": null,
+          "source": "Season 9 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 63,
           "variants": [
             "normal",
             "golden",
@@ -14678,7 +14783,7 @@
         {
           "slug": "factory-shard",
           "name": "Factory Shard",
-          "source": null,
+          "source": "Total Cash",
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 75,
@@ -14692,9 +14797,10 @@
         {
           "slug": "plasma-lucky-block",
           "name": "Plasma Lucky Block",
-          "source": null,
+          "source": "Season 7 Rebirths",
           "rarity": "Supreme",
           "clicks": "200%",
+          "added": 48,
           "variants": [
             "normal",
             "golden",
@@ -14799,9 +14905,10 @@
         {
           "slug": "lovely-basket",
           "name": "Lovely Basket",
-          "source": null,
+          "source": "Total Hearts",
           "rarity": "Supreme",
           "clicks": "225%",
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -14812,9 +14919,10 @@
         {
           "slug": "enchanted-imp",
           "name": "Enchanted Imp",
-          "source": null,
+          "source": "Season 6 Rebirths",
           "rarity": "Supreme",
           "clicks": "225%",
+          "added": 42,
           "variants": [
             "normal",
             "golden",
@@ -14825,9 +14933,10 @@
         {
           "slug": "the-krampus",
           "name": "The Krampus",
-          "source": null,
+          "source": "Total Snowflakes",
           "rarity": "Supreme",
           "clicks": "225%",
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -14852,7 +14961,7 @@
         {
           "slug": "forge-hydra",
           "name": "Forge Hydra",
-          "source": null,
+          "source": "Total Cash",
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 75,
@@ -14880,9 +14989,10 @@
         {
           "slug": "candy-immortal",
           "name": "Candy Immortal",
-          "source": null,
+          "source": "Season 9 Rebirths",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 63,
           "variants": [
             "normal",
             "golden",
@@ -14893,9 +15003,10 @@
         {
           "slug": "volcano-seraph",
           "name": "Volcano Seraph",
-          "source": null,
+          "source": "Total Summer Coins",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -14906,9 +15017,10 @@
         {
           "slug": "runekeeper",
           "name": "Runekeeper",
-          "source": null,
+          "source": "Season 10 Rebirths",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 71,
           "variants": [
             "normal",
             "golden",
@@ -14919,9 +15031,10 @@
         {
           "slug": "egg-immortal",
           "name": "Egg Immortal",
-          "source": null,
+          "source": "Total Carrots",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -14932,9 +15045,10 @@
         {
           "slug": "cake-titan",
           "name": "Cake Titan",
-          "source": null,
+          "source": "Total Anniversary Cakes",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -14945,9 +15059,10 @@
         {
           "slug": "glitched-lucky-block",
           "name": "Glitched Lucky Block",
-          "source": null,
+          "source": "Season 7 Rebirths",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 48,
           "variants": [
             "normal",
             "golden",
@@ -14958,9 +15073,10 @@
         {
           "slug": "fire-warden",
           "name": "Fire Warden",
-          "source": null,
+          "source": "Season 8 Rebirths",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 57,
           "variants": [
             "normal",
             "golden",
@@ -14971,9 +15087,10 @@
         {
           "slug": "dungeon-seraph",
           "name": "Dungeon Seraph",
-          "source": null,
+          "source": "Total Skulls",
           "rarity": "Supreme",
           "clicks": "300%",
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -15040,9 +15157,10 @@
         {
           "slug": "pumpkin-trophy",
           "name": "Pumpkin Trophy",
-          "source": null,
+          "source": "Total Candy Corns",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -15053,9 +15171,10 @@
         {
           "slug": "party-trophy",
           "name": "Party Trophy",
-          "source": null,
+          "source": "Total Cupcakes",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -15066,9 +15185,10 @@
         {
           "slug": "spell-lord",
           "name": "Spell Lord",
-          "source": null,
+          "source": "Season 6 Rebirths",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 42,
           "variants": [
             "normal",
             "golden",
@@ -15079,9 +15199,10 @@
         {
           "slug": "summer-drink",
           "name": "Summer Drink",
-          "source": null,
+          "source": "Total Shells",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -15091,9 +15212,10 @@
         {
           "slug": "festive-trophy",
           "name": "Festive Trophy",
-          "source": null,
+          "source": "Total Snowflakes",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15104,9 +15226,10 @@
         {
           "slug": "lovely-trophy",
           "name": "Lovely Trophy",
-          "source": null,
+          "source": "Total Hearts",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -15117,9 +15240,10 @@
         {
           "slug": "crystal-titan",
           "name": "Crystal Titan",
-          "source": null,
+          "source": "Season 5 Rebirths",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 34,
           "variants": [
             "normal",
             "golden",
@@ -15130,9 +15254,10 @@
         {
           "slug": "rebirth-basket",
           "name": "Rebirth Basket",
-          "source": null,
+          "source": "Total Easter Eggs",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -15142,9 +15267,10 @@
         {
           "slug": "shadow-gem",
           "name": "Shadow Gem",
-          "source": null,
+          "source": "Season 4 Rebirths",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 25,
           "variants": [
             "normal",
             "golden",
@@ -15155,9 +15281,10 @@
         {
           "slug": "final-boss",
           "name": "Final Boss",
-          "source": null,
+          "source": "Season 3 Rebirths",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 19,
           "variants": [
             "normal",
             "golden",
@@ -15167,9 +15294,10 @@
         {
           "slug": "grand-bouquet",
           "name": "Grand Bouquet",
-          "source": null,
+          "source": "Season 1 Rebirths",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 8,
           "variants": [
             "normal",
             "golden",
@@ -15179,9 +15307,10 @@
         {
           "slug": "void-guardian",
           "name": "Void Guardian",
-          "source": null,
+          "source": "Season 2 Rebirths",
           "rarity": "Ultimate",
           "clicks": "400%",
+          "added": 15,
           "variants": [
             "normal",
             "golden",
@@ -15386,13 +15515,14 @@
         {
           "slug": "gingerbread-dog",
           "name": "Gingerbread Dog",
-          "source": null,
+          "source": "Gingerbread Egg",
           "rarity": "Common",
           "clicks": "100T",
           "currency": {
             "name": "Snowflakes",
             "amount": "1.2"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15403,13 +15533,14 @@
         {
           "slug": "gingerbread-bunny",
           "name": "Gingerbread Bunny",
-          "source": null,
+          "source": "Gingerbread Egg",
           "rarity": "Uncommon",
           "clicks": "200T",
           "currency": {
             "name": "Snowflakes",
             "amount": "1.5"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15420,13 +15551,14 @@
         {
           "slug": "gingerbread-butterfly",
           "name": "Gingerbread Butterfly",
-          "source": null,
+          "source": "Gingerbread Egg",
           "rarity": "Rare",
           "clicks": "300T",
           "currency": {
             "name": "Snowflakes",
             "amount": "2"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15437,13 +15569,14 @@
         {
           "slug": "gingerbread-dragon",
           "name": "Gingerbread Dragon",
-          "source": null,
+          "source": "Gingerbread Egg",
           "rarity": "Epic",
           "clicks": "500T",
           "currency": {
             "name": "Snowflakes",
             "amount": "7.5"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15454,13 +15587,14 @@
         {
           "slug": "elf",
           "name": "Elf",
-          "source": null,
+          "source": "Frozen Egg",
           "rarity": "Common",
           "clicks": "1Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "7.5"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15471,13 +15605,14 @@
         {
           "slug": "penguin",
           "name": "Penguin",
-          "source": null,
+          "source": "Frozen Egg",
           "rarity": "Uncommon",
           "clicks": "2Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "9"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15488,13 +15623,14 @@
         {
           "slug": "happy-gift",
           "name": "Happy Gift",
-          "source": null,
+          "source": "Frozen Egg",
           "rarity": "Rare",
           "clicks": "4Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "12"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15505,13 +15641,14 @@
         {
           "slug": "frozen-heart",
           "name": "Frozen Heart",
-          "source": null,
+          "source": "Frozen Egg",
           "rarity": "Epic",
           "clicks": "6Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "18"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15522,13 +15659,14 @@
         {
           "slug": "christmas-tree",
           "name": "Christmas Tree",
-          "source": null,
+          "source": "Frozen Egg",
           "rarity": "Legendary",
           "clicks": "8Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "35"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15539,13 +15677,14 @@
         {
           "slug": "wreath",
           "name": "Wreath",
-          "source": null,
+          "source": "Christmas Egg",
           "rarity": "Rare",
           "clicks": "10Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "15"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15556,13 +15695,14 @@
         {
           "slug": "rudolph",
           "name": "Rudolph",
-          "source": null,
+          "source": "Christmas Egg",
           "rarity": "Epic",
           "clicks": "16Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "25"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15573,13 +15713,14 @@
         {
           "slug": "happy-ornament",
           "name": "Happy Ornament",
-          "source": null,
+          "source": "Ornament Egg",
           "rarity": "Rare",
           "clicks": "20Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "25"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -15590,13 +15731,14 @@
         {
           "slug": "snow-globe",
           "name": "Snow Globe",
-          "source": null,
+          "source": "Ornament Egg",
           "rarity": "Epic",
           "clicks": "32Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "40"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -15607,13 +15749,14 @@
         {
           "slug": "winter-dragon",
           "name": "Winter Dragon",
-          "source": null,
+          "source": "Christmas Egg",
           "rarity": "Legendary",
           "clicks": "32Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "100"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15642,13 +15785,14 @@
         {
           "slug": "candy-cane-dragon",
           "name": "Candy Cane Dragon",
-          "source": null,
+          "source": "Ornament Egg",
           "rarity": "Legendary",
           "clicks": "64Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "150"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -15677,13 +15821,14 @@
         {
           "slug": "santa-adaspo",
           "name": "Santa Adaspo",
-          "source": null,
+          "source": "Christmas Admin Egg",
           "rarity": "Epic",
           "clicks": "75Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "75"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15694,13 +15839,14 @@
         {
           "slug": "snowman-igor",
           "name": "Snowman Igor",
-          "source": null,
+          "source": "Christmas Admin Egg",
           "rarity": "Legendary",
           "clicks": "100Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "110"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15729,13 +15875,14 @@
         {
           "slug": "ornament-dragon",
           "name": "Ornament Dragon",
-          "source": null,
+          "source": "Christmas Egg",
           "rarity": "Mythical",
           "clicks": "160Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "325"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15746,13 +15893,14 @@
         {
           "slug": "woiz-gift",
           "name": "Woiz Gift",
-          "source": null,
+          "source": "Christmas Admin Egg",
           "rarity": "Mythical",
           "clicks": "175Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "250"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15781,13 +15929,14 @@
         {
           "slug": "snow-hydra",
           "name": "Snow Hydra",
-          "source": null,
+          "source": "Ornament Egg",
           "rarity": "Mythical",
           "clicks": "320Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "500"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -15798,13 +15947,14 @@
         {
           "slug": "bitboy-ornament",
           "name": "Bitboy Ornament",
-          "source": null,
+          "source": "Christmas Admin Egg",
           "rarity": "Eternal",
           "clicks": "350Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "750"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15815,13 +15965,14 @@
         {
           "slug": "festive-guardian",
           "name": "Festive Guardian",
-          "source": null,
+          "source": "Christmas Forever Pack",
           "rarity": "Exclusive",
           "clicks": "500Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "2.5K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15850,13 +16001,14 @@
         {
           "slug": "sparky-owl",
           "name": "Sparky Owl",
-          "source": null,
+          "source": "2026 Egg",
           "rarity": "Mythical",
           "clicks": "640Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "750"
           },
+          "added": 40,
           "variants": [
             "normal",
             "golden",
@@ -15867,13 +16019,14 @@
         {
           "slug": "dapper-mint",
           "name": "Dapper Mint",
-          "source": null,
+          "source": "Christmas Egg",
           "rarity": "Eternal",
           "clicks": "720Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "1.2K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15884,13 +16037,14 @@
         {
           "slug": "star-ornament",
           "name": "Star Ornament",
-          "source": null,
+          "source": "Christmas Gift",
           "rarity": "Exclusive",
           "clicks": "750Qd",
           "currency": {
             "name": "Snowflakes",
             "amount": "1.75K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15908,6 +16062,7 @@
             "name": "Snowflakes",
             "amount": "2.8K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15936,13 +16091,14 @@
         {
           "slug": "ornamentium",
           "name": "Ornamentium",
-          "source": null,
+          "source": "Ornament Egg",
           "rarity": "Eternal",
           "clicks": "1.5Qn",
           "currency": {
             "name": "Snowflakes",
             "amount": "1.8K"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -15953,13 +16109,14 @@
         {
           "slug": "frozen-core",
           "name": "Frozen Core",
-          "source": null,
+          "source": "Christmas Shop",
           "rarity": "Exclusive",
           "clicks": "2Qn",
           "currency": {
             "name": "Snowflakes",
             "amount": "6.5K"
           },
+          "added": 38,
           "variants": [
             "normal",
             "golden",
@@ -15988,13 +16145,14 @@
         {
           "slug": "santa-dragon",
           "name": "Santa Dragon",
-          "source": null,
+          "source": "Santa Hunt",
           "rarity": "Exclusive",
           "clicks": "3Qn",
           "currency": {
             "name": "Snowflakes",
             "amount": "6K"
           },
+          "added": 39,
           "variants": [
             "normal",
             "golden",
@@ -16095,13 +16253,14 @@
         {
           "slug": "2026-shard",
           "name": "2026 Shard",
-          "source": null,
+          "source": "New Year Stock Pack",
           "rarity": "Exclusive",
           "clicks": "15Qn",
           "currency": {
             "name": "Snowflakes",
             "amount": "15K"
           },
+          "added": 40,
           "variants": [
             "normal",
             "golden",
@@ -16320,13 +16479,14 @@
         {
           "slug": "anniversary-balloon",
           "name": "Anniversary Balloon",
-          "source": null,
+          "source": "Cake Egg",
           "rarity": "Common",
           "clicks": "100Qd",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "1.2"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16337,13 +16497,14 @@
         {
           "slug": "anniversary-cupcake",
           "name": "Anniversary Cupcake",
-          "source": null,
+          "source": "Cake Egg",
           "rarity": "Uncommon",
           "clicks": "200Qd",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "1.5"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16354,13 +16515,14 @@
         {
           "slug": "anniversary-gift",
           "name": "Anniversary Gift",
-          "source": null,
+          "source": "Cake Egg",
           "rarity": "Rare",
           "clicks": "350Qd",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "2"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16371,13 +16533,14 @@
         {
           "slug": "disco-cat",
           "name": "Disco Cat",
-          "source": null,
+          "source": "Disco Egg",
           "rarity": "Common",
           "clicks": "400Qd",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "7.5"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16388,13 +16551,14 @@
         {
           "slug": "disco-ball",
           "name": "Disco Ball",
-          "source": null,
+          "source": "Disco Egg",
           "rarity": "Uncommon",
           "clicks": "500Qd",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "9"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16405,13 +16569,14 @@
         {
           "slug": "anniversary-cake",
           "name": "Anniversary Cake",
-          "source": null,
+          "source": "Cake Egg",
           "rarity": "Epic",
           "clicks": "750Qd",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "25"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16422,13 +16587,14 @@
         {
           "slug": "disco-fox",
           "name": "Disco Fox",
-          "source": null,
+          "source": "Disco Egg",
           "rarity": "Rare",
           "clicks": "1Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "12"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16439,13 +16605,14 @@
         {
           "slug": "disco-goat",
           "name": "Disco Goat",
-          "source": null,
+          "source": "Disco Egg",
           "rarity": "Epic",
           "clicks": "1.5Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "18"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16456,13 +16623,14 @@
         {
           "slug": "disco-octopus",
           "name": "Disco Octopus",
-          "source": null,
+          "source": "Disco Egg",
           "rarity": "Legendary",
           "clicks": "5Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "35"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16473,13 +16641,14 @@
         {
           "slug": "anniversary-duck",
           "name": "Anniversary Duck",
-          "source": null,
+          "source": "Anniversary Egg",
           "rarity": "Rare",
           "clicks": "80Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "15"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16490,13 +16659,14 @@
         {
           "slug": "anniversary-butterfly",
           "name": "Anniversary Butterfly",
-          "source": null,
+          "source": "Anniversary Egg",
           "rarity": "Epic",
           "clicks": "128Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "25"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16507,13 +16677,14 @@
         {
           "slug": "sparkle-cat",
           "name": "Sparkle Cat",
-          "source": null,
+          "source": "Sparkle Egg",
           "rarity": "Rare",
           "clicks": "160Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "22"
           },
+          "added": 52,
           "variants": [
             "normal",
             "golden",
@@ -16524,13 +16695,14 @@
         {
           "slug": "sparkle-slime",
           "name": "Sparkle Slime",
-          "source": null,
+          "source": "Sparkle Egg",
           "rarity": "Epic",
           "clicks": "256Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "38"
           },
+          "added": 52,
           "variants": [
             "normal",
             "golden",
@@ -16541,13 +16713,14 @@
         {
           "slug": "anniversary-dragon",
           "name": "Anniversary Dragon",
-          "source": null,
+          "source": "Anniversary Egg",
           "rarity": "Legendary",
           "clicks": "256Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "100"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16558,13 +16731,14 @@
         {
           "slug": "sparkle-serpent",
           "name": "Sparkle Serpent",
-          "source": null,
+          "source": "Sparkle Egg",
           "rarity": "Legendary",
           "clicks": "512Qn",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "150"
           },
+          "added": 52,
           "variants": [
             "normal",
             "golden",
@@ -16593,13 +16767,14 @@
         {
           "slug": "cupcake-trio",
           "name": "Cupcake Trio",
-          "source": null,
+          "source": "Anniversary Egg",
           "rarity": "Mythical",
           "clicks": "1.28Sx",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "325"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16610,13 +16785,14 @@
         {
           "slug": "sparkle-bat",
           "name": "Sparkle Bat",
-          "source": null,
+          "source": "Sparkle Egg",
           "rarity": "Mythical",
           "clicks": "2.6Sx",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "490"
           },
+          "added": 52,
           "variants": [
             "normal",
             "golden",
@@ -16663,13 +16839,14 @@
         {
           "slug": "confetti-immortal",
           "name": "Confetti Immortal",
-          "source": null,
+          "source": "Anniversary Egg",
           "rarity": "Eternal",
           "clicks": "6.4Sx",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "1.2K"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16698,13 +16875,14 @@
         {
           "slug": "firework-wyvern",
           "name": "Firework Wyvern",
-          "source": null,
+          "source": "Sparkle Egg",
           "rarity": "Eternal",
           "clicks": "12.8Sx",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "1.8K"
           },
+          "added": 52,
           "variants": [
             "normal",
             "golden",
@@ -16715,13 +16893,14 @@
         {
           "slug": "anniversary-hydra",
           "name": "Anniversary Hydra",
-          "source": null,
+          "source": "Anniversary Pack",
           "rarity": "Exclusive",
           "clicks": "15Sx",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "10K"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16732,13 +16911,14 @@
         {
           "slug": "balloon-dragon",
           "name": "Balloon Dragon",
-          "source": null,
+          "source": "Igor Quests",
           "rarity": "Exclusive",
           "clicks": "15Sx",
           "currency": {
             "name": "Anniversary Cakes",
             "amount": "10K"
           },
+          "added": 51,
           "variants": [
             "normal",
             "golden",
@@ -16986,13 +17166,14 @@
         {
           "slug": "pumpkin",
           "name": "Pumpkin",
-          "source": null,
+          "source": "Candy Corn Egg",
           "rarity": "Common",
           "clicks": "1T",
           "currency": {
             "name": "Candy Corns",
             "amount": "1.2"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17003,13 +17184,14 @@
         {
           "slug": "black-cat",
           "name": "Black Cat",
-          "source": null,
+          "source": "Candy Corn Egg",
           "rarity": "Uncommon",
           "clicks": "2T",
           "currency": {
             "name": "Candy Corns",
             "amount": "1.5"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17020,13 +17202,14 @@
         {
           "slug": "reaper",
           "name": "Reaper",
-          "source": null,
+          "source": "Candy Corn Egg",
           "rarity": "Rare",
           "clicks": "4T",
           "currency": {
             "name": "Candy Corns",
             "amount": "2"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17037,13 +17220,14 @@
         {
           "slug": "cauldron-fox",
           "name": "Cauldron Fox",
-          "source": null,
+          "source": "Cauldron Egg",
           "rarity": "Common",
           "clicks": "5T",
           "currency": {
             "name": "Candy Corns",
             "amount": "7.5"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17054,13 +17238,14 @@
         {
           "slug": "screaming-book",
           "name": "Screaming Book",
-          "source": null,
+          "source": "Cauldron Egg",
           "rarity": "Uncommon",
           "clicks": "10T",
           "currency": {
             "name": "Candy Corns",
             "amount": "9"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17071,13 +17256,14 @@
         {
           "slug": "venom-reaper",
           "name": "Venom Reaper",
-          "source": null,
+          "source": "Cauldron Egg",
           "rarity": "Rare",
           "clicks": "20T",
           "currency": {
             "name": "Candy Corns",
             "amount": "12"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17088,13 +17274,14 @@
         {
           "slug": "zombie-bat",
           "name": "Zombie Bat",
-          "source": null,
+          "source": "Cauldron Egg",
           "rarity": "Epic",
           "clicks": "30T",
           "currency": {
             "name": "Candy Corns",
             "amount": "18"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17105,13 +17292,14 @@
         {
           "slug": "cauldron-ghost",
           "name": "Cauldron Ghost",
-          "source": null,
+          "source": "Cauldron Egg",
           "rarity": "Legendary",
           "clicks": "50T",
           "currency": {
             "name": "Candy Corns",
             "amount": "35"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17122,13 +17310,14 @@
         {
           "slug": "halloween-dominus",
           "name": "Halloween Dominus",
-          "source": null,
+          "source": "Halloween Egg",
           "rarity": "Rare",
           "clicks": "80T",
           "currency": {
             "name": "Candy Corns",
             "amount": "15"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17139,13 +17328,14 @@
         {
           "slug": "witch-hydra",
           "name": "Witch Hydra",
-          "source": null,
+          "source": "Halloween Egg",
           "rarity": "Epic",
           "clicks": "125T",
           "currency": {
             "name": "Candy Corns",
             "amount": "25"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17156,13 +17346,14 @@
         {
           "slug": "zombie-golem",
           "name": "Zombie Golem",
-          "source": null,
+          "source": "Spooky Egg",
           "rarity": "Rare",
           "clicks": "160T",
           "currency": {
             "name": "Candy Corns",
             "amount": "25"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17173,13 +17364,14 @@
         {
           "slug": "halloween-slime",
           "name": "Halloween Slime",
-          "source": null,
+          "source": "Spooky Egg",
           "rarity": "Epic",
           "clicks": "250T",
           "currency": {
             "name": "Candy Corns",
             "amount": "40"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17190,13 +17382,14 @@
         {
           "slug": "venom-monster",
           "name": "Venom Monster",
-          "source": null,
+          "source": "Halloween Egg",
           "rarity": "Legendary",
           "clicks": "260T",
           "currency": {
             "name": "Candy Corns",
             "amount": "100"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17207,13 +17400,14 @@
         {
           "slug": "skeleton-shock",
           "name": "Skeleton Shock",
-          "source": null,
+          "source": "Spooky Egg",
           "rarity": "Legendary",
           "clicks": "520T",
           "currency": {
             "name": "Candy Corns",
             "amount": "150"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17224,13 +17418,14 @@
         {
           "slug": "ghost-dragon",
           "name": "Ghost Dragon",
-          "source": null,
+          "source": "Halloween Egg",
           "rarity": "Mythical",
           "clicks": "1.2Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "450"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17241,13 +17436,14 @@
         {
           "slug": "spooky-dragon",
           "name": "Spooky Dragon",
-          "source": null,
+          "source": "Spooky Egg",
           "rarity": "Mythical",
           "clicks": "2.4Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "675"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17258,13 +17454,14 @@
         {
           "slug": "halloween-demon",
           "name": "Halloween Demon",
-          "source": null,
+          "source": "Halloween Egg",
           "rarity": "Eternal",
           "clicks": "5Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "1.2K"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17275,13 +17472,14 @@
         {
           "slug": "zombie-overlord",
           "name": "Zombie Overlord",
-          "source": null,
+          "source": "Spooky Egg",
           "rarity": "Eternal",
           "clicks": "10Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "1.8K"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17292,13 +17490,14 @@
         {
           "slug": "impire",
           "name": "Impire",
-          "source": null,
+          "source": "Halloween Shop",
           "rarity": "Exclusive",
           "clicks": "15Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "9.5K"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17326,13 +17525,14 @@
         {
           "slug": "tormented-wraith",
           "name": "Tormented Wraith",
-          "source": null,
+          "source": "Halloween Pack",
           "rarity": "Exclusive",
           "clicks": "25Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "10K"
           },
+          "added": 31,
           "variants": [
             "normal",
             "golden",
@@ -17343,13 +17543,14 @@
         {
           "slug": "pumpkin-overlord",
           "name": "Pumpkin Overlord",
-          "source": null,
+          "source": "Pumpkin Hunt",
           "rarity": "Exclusive",
           "clicks": "35Qd",
           "currency": {
             "name": "Candy Corns",
             "amount": "7.5K"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17430,7 +17631,7 @@
         {
           "slug": "candycorn-gem",
           "name": "Candycorn Gem",
-          "source": "Halloween Reward",
+          "source": "Halloween Rewards",
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
@@ -17488,6 +17689,7 @@
             "name": "Candy Corns",
             "amount": "25K"
           },
+          "added": 32,
           "variants": [
             "normal",
             "golden",
@@ -17543,13 +17745,14 @@
         {
           "slug": "easter-cat",
           "name": "Easter Cat",
-          "source": null,
+          "source": "Flower Egg",
           "rarity": "Common",
           "clicks": "200Qd",
           "currency": {
             "name": "Carrots",
             "amount": "1.2"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17560,13 +17763,14 @@
         {
           "slug": "rose-fox",
           "name": "Rose Fox",
-          "source": null,
+          "source": "Flower Egg",
           "rarity": "Uncommon",
           "clicks": "400Qd",
           "currency": {
             "name": "Carrots",
             "amount": "1.5"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17577,13 +17781,14 @@
         {
           "slug": "spring-chick",
           "name": "Spring Chick",
-          "source": null,
+          "source": "Flower Egg",
           "rarity": "Rare",
           "clicks": "700Qd",
           "currency": {
             "name": "Carrots",
             "amount": "2"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17594,13 +17799,14 @@
         {
           "slug": "chocolate-dog",
           "name": "Chocolate Dog",
-          "source": null,
+          "source": "Chocolate Egg",
           "rarity": "Common",
           "clicks": "800Qd",
           "currency": {
             "name": "Carrots",
             "amount": "7.5"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17611,13 +17817,14 @@
         {
           "slug": "chocolate-cat",
           "name": "Chocolate Cat",
-          "source": null,
+          "source": "Chocolate Egg",
           "rarity": "Uncommon",
           "clicks": "1Qn",
           "currency": {
             "name": "Carrots",
             "amount": "9"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17628,13 +17835,14 @@
         {
           "slug": "flower-dragon",
           "name": "Flower Dragon",
-          "source": null,
+          "source": "Flower Egg",
           "rarity": "Epic",
           "clicks": "1.5Qn",
           "currency": {
             "name": "Carrots",
             "amount": "25"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17645,13 +17853,14 @@
         {
           "slug": "chocolate-bunny",
           "name": "Chocolate Bunny",
-          "source": null,
+          "source": "Chocolate Egg",
           "rarity": "Rare",
           "clicks": "2Qn",
           "currency": {
             "name": "Carrots",
             "amount": "12"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17662,13 +17871,14 @@
         {
           "slug": "chocolate-bee",
           "name": "Chocolate Bee",
-          "source": null,
+          "source": "Chocolate Egg",
           "rarity": "Epic",
           "clicks": "3Qn",
           "currency": {
             "name": "Carrots",
             "amount": "18"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17679,13 +17889,14 @@
         {
           "slug": "chocolate-heart",
           "name": "Chocolate Heart",
-          "source": null,
+          "source": "Chocolate Egg",
           "rarity": "Legendary",
           "clicks": "10Qn",
           "currency": {
             "name": "Carrots",
             "amount": "35"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17696,13 +17907,14 @@
         {
           "slug": "petal-deer",
           "name": "Petal Deer",
-          "source": null,
+          "source": "Easter 2026 Egg",
           "rarity": "Rare",
           "clicks": "640Qn",
           "currency": {
             "name": "Carrots",
             "amount": "15"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17713,13 +17925,14 @@
         {
           "slug": "egg-dragon",
           "name": "Egg Dragon",
-          "source": null,
+          "source": "Easter 2026 Egg",
           "rarity": "Epic",
           "clicks": "1Sx",
           "currency": {
             "name": "Carrots",
             "amount": "25"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17730,13 +17943,14 @@
         {
           "slug": "spring-ladybug",
           "name": "Spring Ladybug",
-          "source": null,
+          "source": "Spring 2026 Egg",
           "rarity": "Rare",
           "clicks": "1.28Sx",
           "currency": {
             "name": "Carrots",
             "amount": "23"
           },
+          "added": 55,
           "variants": [
             "normal",
             "golden",
@@ -17747,13 +17961,14 @@
         {
           "slug": "nesting-chick",
           "name": "Nesting Chick",
-          "source": null,
+          "source": "Easter 2026 Egg",
           "rarity": "Legendary",
           "clicks": "2Sx",
           "currency": {
             "name": "Carrots",
             "amount": "100"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17764,13 +17979,14 @@
         {
           "slug": "spring-bird",
           "name": "Spring Bird",
-          "source": null,
+          "source": "Spring 2026 Egg",
           "rarity": "Epic",
           "clicks": "2Sx",
           "currency": {
             "name": "Carrots",
             "amount": "38"
           },
+          "added": 55,
           "variants": [
             "normal",
             "golden",
@@ -17781,13 +17997,14 @@
         {
           "slug": "bloom-dragon",
           "name": "Bloom Dragon",
-          "source": null,
+          "source": "Spring 2026 Egg",
           "rarity": "Legendary",
           "clicks": "4Sx",
           "currency": {
             "name": "Carrots",
             "amount": "150"
           },
+          "added": 55,
           "variants": [
             "normal",
             "golden",
@@ -17798,13 +18015,14 @@
         {
           "slug": "hungry-bunny",
           "name": "Hungry Bunny",
-          "source": null,
+          "source": "Easter 2026 Egg",
           "rarity": "Mythical",
           "clicks": "10.5Sx",
           "currency": {
             "name": "Carrots",
             "amount": "325"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17815,13 +18033,14 @@
         {
           "slug": "litten-kitten",
           "name": "Litten Kitten",
-          "source": null,
+          "source": "Spring 2026 Egg",
           "rarity": "Mythical",
           "clicks": "21Sx",
           "currency": {
             "name": "Carrots",
             "amount": "490"
           },
+          "added": 55,
           "variants": [
             "normal",
             "golden",
@@ -17832,13 +18051,14 @@
         {
           "slug": "blossom-seraph",
           "name": "Blossom Seraph",
-          "source": null,
+          "source": "Easter 2026 Egg",
           "rarity": "Eternal",
           "clicks": "52Sx",
           "currency": {
             "name": "Carrots",
             "amount": "1.2K"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17849,13 +18069,14 @@
         {
           "slug": "honey-bear",
           "name": "Honey Bear",
-          "source": null,
+          "source": "Spring 2026 Egg",
           "rarity": "Eternal",
           "clicks": "105Sx",
           "currency": {
             "name": "Carrots",
             "amount": "1.8K"
           },
+          "added": 55,
           "variants": [
             "normal",
             "golden",
@@ -17883,13 +18104,14 @@
         {
           "slug": "carrot-fiend",
           "name": "Carrot Fiend",
-          "source": null,
+          "source": "Bunny Stock Pack",
           "rarity": "Exclusive",
           "clicks": "350Sx",
           "currency": {
             "name": "Carrots",
             "amount": "7.5K"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -17989,13 +18211,14 @@
         {
           "slug": "mecha-tutel",
           "name": "Mecha Tutel",
-          "source": null,
+          "source": "Easter Clan Room",
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
             "name": "Carrots",
             "amount": "7.5K"
           },
+          "added": 54,
           "variants": [
             "normal",
             "golden",
@@ -18646,13 +18869,14 @@
         {
           "slug": "lovely-dog",
           "name": "Lovely Dog",
-          "source": null,
+          "source": "Lovely Egg",
           "rarity": "Common",
           "clicks": "100Qd",
           "currency": {
             "name": "Hearts",
             "amount": "1.2"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18663,13 +18887,14 @@
         {
           "slug": "lovely-cat",
           "name": "Lovely Cat",
-          "source": null,
+          "source": "Lovely Egg",
           "rarity": "Uncommon",
           "clicks": "200Qd",
           "currency": {
             "name": "Hearts",
             "amount": "1.5"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18680,13 +18905,14 @@
         {
           "slug": "lovely-bunny",
           "name": "Lovely Bunny",
-          "source": null,
+          "source": "Lovely Egg",
           "rarity": "Rare",
           "clicks": "350Qd",
           "currency": {
             "name": "Hearts",
             "amount": "2"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18697,13 +18923,14 @@
         {
           "slug": "lovely-cupcake",
           "name": "Lovely Cupcake",
-          "source": null,
+          "source": "Rose Egg",
           "rarity": "Common",
           "clicks": "400Qd",
           "currency": {
             "name": "Hearts",
             "amount": "7.5"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18714,13 +18941,14 @@
         {
           "slug": "lovely-bee",
           "name": "Lovely Bee",
-          "source": null,
+          "source": "Rose Egg",
           "rarity": "Uncommon",
           "clicks": "500Qd",
           "currency": {
             "name": "Hearts",
             "amount": "9"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18731,13 +18959,14 @@
         {
           "slug": "lovely-heart",
           "name": "Lovely Heart",
-          "source": null,
+          "source": "Lovely Egg",
           "rarity": "Epic",
           "clicks": "750Qd",
           "currency": {
             "name": "Hearts",
             "amount": "25"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18748,13 +18977,14 @@
         {
           "slug": "lovely-gift",
           "name": "Lovely Gift",
-          "source": null,
+          "source": "Rose Egg",
           "rarity": "Rare",
           "clicks": "1Qn",
           "currency": {
             "name": "Hearts",
             "amount": "12"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18765,13 +18995,14 @@
         {
           "slug": "rose-bouquet",
           "name": "Rose Bouquet",
-          "source": null,
+          "source": "Rose Egg",
           "rarity": "Epic",
           "clicks": "1.5Qn",
           "currency": {
             "name": "Hearts",
             "amount": "18"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18782,13 +19013,14 @@
         {
           "slug": "lovely-elephant",
           "name": "Lovely Elephant",
-          "source": null,
+          "source": "Valentine's Egg",
           "rarity": "Rare",
           "clicks": "2.5Qn",
           "currency": {
             "name": "Hearts",
             "amount": "15"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18799,13 +19031,14 @@
         {
           "slug": "lovely-panda",
           "name": "Lovely Panda",
-          "source": null,
+          "source": "Valentine's Egg",
           "rarity": "Epic",
           "clicks": "4Qn",
           "currency": {
             "name": "Hearts",
             "amount": "25"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18816,13 +19049,14 @@
         {
           "slug": "lovely-wolf",
           "name": "Lovely Wolf",
-          "source": null,
+          "source": "Cotton Candy Egg",
           "rarity": "Rare",
           "clicks": "5Qn",
           "currency": {
             "name": "Hearts",
             "amount": "22"
           },
+          "added": 47,
           "variants": [
             "normal",
             "golden",
@@ -18833,13 +19067,14 @@
         {
           "slug": "rose-dragon",
           "name": "Rose Dragon",
-          "source": null,
+          "source": "Rose Egg",
           "rarity": "Legendary",
           "clicks": "5Qn",
           "currency": {
             "name": "Hearts",
             "amount": "35"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18850,13 +19085,14 @@
         {
           "slug": "cotton-candy",
           "name": "Cotton Candy",
-          "source": null,
+          "source": "Cotton Candy Egg",
           "rarity": "Epic",
           "clicks": "8Qn",
           "currency": {
             "name": "Hearts",
             "amount": "38"
           },
+          "added": 47,
           "variants": [
             "normal",
             "golden",
@@ -18867,13 +19103,14 @@
         {
           "slug": "cupid-heart",
           "name": "Cupid Heart",
-          "source": null,
+          "source": "Valentine's Egg",
           "rarity": "Legendary",
           "clicks": "8Qn",
           "currency": {
             "name": "Hearts",
             "amount": "100"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18884,13 +19121,14 @@
         {
           "slug": "lovely-shock",
           "name": "Lovely Shock",
-          "source": null,
+          "source": "Cotton Candy Egg",
           "rarity": "Legendary",
           "clicks": "16Qn",
           "currency": {
             "name": "Hearts",
             "amount": "150"
           },
+          "added": 47,
           "variants": [
             "normal",
             "golden",
@@ -18901,13 +19139,14 @@
         {
           "slug": "teddy-bear",
           "name": "Teddy Bear",
-          "source": null,
+          "source": "Valentine's Egg",
           "rarity": "Mythical",
           "clicks": "40Qn",
           "currency": {
             "name": "Hearts",
             "amount": "325"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18918,13 +19157,14 @@
         {
           "slug": "lovely-kitsune",
           "name": "Lovely Kitsune",
-          "source": null,
+          "source": "Cotton Candy Egg",
           "rarity": "Mythical",
           "clicks": "80Qn",
           "currency": {
             "name": "Hearts",
             "amount": "485"
           },
+          "added": 47,
           "variants": [
             "normal",
             "golden",
@@ -18935,13 +19175,14 @@
         {
           "slug": "lovely-deity",
           "name": "Lovely Deity",
-          "source": null,
+          "source": "Valentine's Egg",
           "rarity": "Eternal",
           "clicks": "200Qn",
           "currency": {
             "name": "Hearts",
             "amount": "1.2K"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -18952,13 +19193,14 @@
         {
           "slug": "cupid-ace",
           "name": "Cupid Ace",
-          "source": null,
+          "source": "Cotton Candy Egg",
           "rarity": "Eternal",
           "clicks": "400Qn",
           "currency": {
             "name": "Hearts",
             "amount": "1.8K"
           },
+          "added": 47,
           "variants": [
             "normal",
             "golden",
@@ -19022,13 +19264,14 @@
         {
           "slug": "cupid-dragon",
           "name": "Cupid Dragon",
-          "source": null,
+          "source": "Lovely Pack",
           "rarity": "Exclusive",
           "clicks": "2.5Sx",
           "currency": {
             "name": "Hearts",
             "amount": "10K"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -19039,13 +19282,14 @@
         {
           "slug": "duality-heart",
           "name": "Duality Heart",
-          "source": null,
+          "source": "Lovely Shop",
           "rarity": "Exclusive",
           "clicks": "2.5Sx",
           "currency": {
             "name": "Hearts",
             "amount": "10K"
           },
+          "added": 46,
           "variants": [
             "normal",
             "golden",
@@ -19167,13 +19411,14 @@
         {
           "slug": "rune-slime",
           "name": "Rune Slime",
-          "source": null,
+          "source": "Rune Egg",
           "rarity": "Common",
           "clicks": "2.5Sx",
           "currency": {
             "name": "Skulls",
             "amount": "1.2"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19184,13 +19429,14 @@
         {
           "slug": "rune-deer",
           "name": "Rune Deer",
-          "source": null,
+          "source": "Rune Egg",
           "rarity": "Uncommon",
           "clicks": "5Sx",
           "currency": {
             "name": "Skulls",
             "amount": "1.5"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19201,13 +19447,14 @@
         {
           "slug": "rune-bee",
           "name": "Rune Bee",
-          "source": null,
+          "source": "Rune Egg",
           "rarity": "Rare",
           "clicks": "7.5Sx",
           "currency": {
             "name": "Skulls",
             "amount": "2"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19218,13 +19465,14 @@
         {
           "slug": "enchanted-dog",
           "name": "Enchanted Dog",
-          "source": null,
+          "source": "Enchanted Egg",
           "rarity": "Common",
           "clicks": "10Sx",
           "currency": {
             "name": "Skulls",
             "amount": "7.5"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19235,13 +19483,14 @@
         {
           "slug": "rune-hydra",
           "name": "Rune Hydra",
-          "source": null,
+          "source": "Rune Egg",
           "rarity": "Epic",
           "clicks": "25Sx",
           "currency": {
             "name": "Skulls",
             "amount": "25"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19252,13 +19501,14 @@
         {
           "slug": "enchanted-cat",
           "name": "Enchanted Cat",
-          "source": null,
+          "source": "Enchanted Egg",
           "rarity": "Uncommon",
           "clicks": "30Sx",
           "currency": {
             "name": "Skulls",
             "amount": "9"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19269,13 +19519,14 @@
         {
           "slug": "enchanted-bunny",
           "name": "Enchanted Bunny",
-          "source": null,
+          "source": "Enchanted Egg",
           "rarity": "Rare",
           "clicks": "50Sx",
           "currency": {
             "name": "Skulls",
             "amount": "12"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19286,13 +19537,14 @@
         {
           "slug": "enchanted-heart",
           "name": "Enchanted Heart",
-          "source": null,
+          "source": "Enchanted Egg",
           "rarity": "Epic",
           "clicks": "70Sx",
           "currency": {
             "name": "Skulls",
             "amount": "18"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19303,13 +19555,14 @@
         {
           "slug": "haunted-potion",
           "name": "Haunted Potion",
-          "source": null,
+          "source": "Magic Tower Egg",
           "rarity": "Rare",
           "clicks": "100Sx",
           "currency": {
             "name": "Skulls",
             "amount": "15"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19320,13 +19573,14 @@
         {
           "slug": "wizard",
           "name": "Wizard",
-          "source": null,
+          "source": "Magic Tower Egg",
           "rarity": "Epic",
           "clicks": "125Sx",
           "currency": {
             "name": "Skulls",
             "amount": "25"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19337,13 +19591,14 @@
         {
           "slug": "enchanted-dragon",
           "name": "Enchanted Dragon",
-          "source": null,
+          "source": "Enchanted Egg",
           "rarity": "Legendary",
           "clicks": "150Sx",
           "currency": {
             "name": "Skulls",
             "amount": "35"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19354,13 +19609,14 @@
         {
           "slug": "mystic-fox",
           "name": "Mystic Fox",
-          "source": null,
+          "source": "Mystic Egg",
           "rarity": "Rare",
           "clicks": "200Sx",
           "currency": {
             "name": "Skulls",
             "amount": "22"
           },
+          "added": 62,
           "variants": [
             "normal",
             "golden",
@@ -19371,13 +19627,14 @@
         {
           "slug": "mystic-reaper",
           "name": "Mystic Reaper",
-          "source": null,
+          "source": "Mystic Egg",
           "rarity": "Epic",
           "clicks": "250Sx",
           "currency": {
             "name": "Skulls",
             "amount": "37"
           },
+          "added": 62,
           "variants": [
             "normal",
             "golden",
@@ -19388,13 +19645,14 @@
         {
           "slug": "enchanted-orb",
           "name": "Enchanted Orb",
-          "source": null,
+          "source": "Magic Tower Egg",
           "rarity": "Legendary",
           "clicks": "250Sx",
           "currency": {
             "name": "Skulls",
             "amount": "100"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19405,13 +19663,14 @@
         {
           "slug": "mystic-serpent",
           "name": "Mystic Serpent",
-          "source": null,
+          "source": "Mystic Egg",
           "rarity": "Legendary",
           "clicks": "500Sx",
           "currency": {
             "name": "Skulls",
             "amount": "150"
           },
+          "added": 62,
           "variants": [
             "normal",
             "golden",
@@ -19422,13 +19681,14 @@
         {
           "slug": "magic-owl",
           "name": "Magic Owl",
-          "source": null,
+          "source": "Magic Tower Egg",
           "rarity": "Mythical",
           "clicks": "1.3Sp",
           "currency": {
             "name": "Skulls",
             "amount": "325"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19439,13 +19699,14 @@
         {
           "slug": "magic-shock",
           "name": "Magic Shock",
-          "source": null,
+          "source": "Mystic Egg",
           "rarity": "Mythical",
           "clicks": "2.6Sp",
           "currency": {
             "name": "Skulls",
             "amount": "480"
           },
+          "added": 62,
           "variants": [
             "normal",
             "golden",
@@ -19456,13 +19717,14 @@
         {
           "slug": "wizard-wisp",
           "name": "Wizard Wisp",
-          "source": null,
+          "source": "Magic Tower Egg",
           "rarity": "Eternal",
           "clicks": "7Sp",
           "currency": {
             "name": "Skulls",
             "amount": "1.2K"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19473,13 +19735,14 @@
         {
           "slug": "mystic-griffin",
           "name": "Mystic Griffin",
-          "source": null,
+          "source": "Mystic Egg",
           "rarity": "Eternal",
           "clicks": "14Sp",
           "currency": {
             "name": "Skulls",
             "amount": "1.8K"
           },
+          "added": 62,
           "variants": [
             "normal",
             "golden",
@@ -19542,13 +19805,14 @@
         {
           "slug": "lightborn-phoenix",
           "name": "Lightborn Phoenix",
-          "source": null,
+          "source": "Magic Pack",
           "rarity": "Exclusive",
           "clicks": "150Sp",
           "currency": {
             "name": "Skulls",
             "amount": "10K"
           },
+          "added": 61,
           "variants": [
             "normal",
             "golden",
@@ -19688,13 +19952,14 @@
         {
           "slug": "tiki-cat",
           "name": "Tiki Cat",
-          "source": null,
+          "source": "Tiki Egg",
           "rarity": "Common",
           "clicks": "600Qd",
           "currency": {
             "name": "Summer Coins",
             "amount": "1.2"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19705,13 +19970,14 @@
         {
           "slug": "beach-parrot",
           "name": "Beach Parrot",
-          "source": null,
+          "source": "Tiki Egg",
           "rarity": "Uncommon",
           "clicks": "1.2Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "1.5"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19722,13 +19988,14 @@
         {
           "slug": "tiki-mask",
           "name": "Tiki Mask",
-          "source": null,
+          "source": "Tiki Egg",
           "rarity": "Rare",
           "clicks": "2.1Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "2"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19739,13 +20006,14 @@
         {
           "slug": "beach-bunny",
           "name": "Beach Bunny",
-          "source": null,
+          "source": "Wave Egg",
           "rarity": "Common",
           "clicks": "2.4Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "7.5"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19756,13 +20024,14 @@
         {
           "slug": "surfer-duck",
           "name": "Surfer Duck",
-          "source": null,
+          "source": "Wave Egg",
           "rarity": "Uncommon",
           "clicks": "3Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "9"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19773,13 +20042,14 @@
         {
           "slug": "tiki-dragon",
           "name": "Tiki Dragon",
-          "source": null,
+          "source": "Tiki Egg",
           "rarity": "Epic",
           "clicks": "4.5Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "25"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19790,13 +20060,14 @@
         {
           "slug": "pirate-crocodile",
           "name": "Pirate Crocodile",
-          "source": null,
+          "source": "Wave Egg",
           "rarity": "Rare",
           "clicks": "6Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "12"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19807,13 +20078,14 @@
         {
           "slug": "lagoon-jellyfish",
           "name": "Lagoon Jellyfish",
-          "source": null,
+          "source": "Wave Egg",
           "rarity": "Epic",
           "clicks": "9Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "18"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19824,13 +20096,14 @@
         {
           "slug": "wave-dragon",
           "name": "Wave Dragon",
-          "source": null,
+          "source": "Wave Egg",
           "rarity": "Legendary",
           "clicks": "30Qn",
           "currency": {
             "name": "Summer Coins",
             "amount": "35"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19841,13 +20114,14 @@
         {
           "slug": "watermelon-jellyfish",
           "name": "Watermelon Jellyfish",
-          "source": null,
+          "source": "Summer 2026 Egg",
           "rarity": "Rare",
           "clicks": "3.2Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "15"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19858,13 +20132,14 @@
         {
           "slug": "summer-serpent",
           "name": "Summer Serpent",
-          "source": null,
+          "source": "Summer 2026 Egg",
           "rarity": "Epic",
           "clicks": "4Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "25"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19875,13 +20150,14 @@
         {
           "slug": "beach-panda",
           "name": "Beach Panda",
-          "source": null,
+          "source": "Paradise Egg",
           "rarity": "Rare",
           "clicks": "6.4Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "22"
           },
+          "added": 67,
           "variants": [
             "normal",
             "golden",
@@ -19892,13 +20168,14 @@
         {
           "slug": "volcano-crab",
           "name": "Volcano Crab",
-          "source": null,
+          "source": "Summer 2026 Egg",
           "rarity": "Legendary",
           "clicks": "8Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "100"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19909,13 +20186,14 @@
         {
           "slug": "tropical-unicorn",
           "name": "Tropical Unicorn",
-          "source": null,
+          "source": "Paradise Egg",
           "rarity": "Epic",
           "clicks": "8Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "37"
           },
+          "added": 67,
           "variants": [
             "normal",
             "golden",
@@ -19926,13 +20204,14 @@
         {
           "slug": "ocean-dragon",
           "name": "Ocean Dragon",
-          "source": null,
+          "source": "Paradise Egg",
           "rarity": "Legendary",
           "clicks": "16Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "150"
           },
+          "added": 67,
           "variants": [
             "normal",
             "golden",
@@ -19943,13 +20222,14 @@
         {
           "slug": "tsunami-dragon",
           "name": "Tsunami Dragon",
-          "source": null,
+          "source": "Summer 2026 Egg",
           "rarity": "Mythical",
           "clicks": "42Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "325"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19960,13 +20240,14 @@
         {
           "slug": "tropical-heart",
           "name": "Tropical Heart",
-          "source": null,
+          "source": "Paradise Egg",
           "rarity": "Mythical",
           "clicks": "84Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "485"
           },
+          "added": 67,
           "variants": [
             "normal",
             "golden",
@@ -19977,13 +20258,14 @@
         {
           "slug": "happy-seal",
           "name": "Happy Seal",
-          "source": null,
+          "source": "Summer 2026 Egg",
           "rarity": "Eternal",
           "clicks": "220Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "1.2K"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -19994,13 +20276,14 @@
         {
           "slug": "sea-devil",
           "name": "Sea Devil",
-          "source": null,
+          "source": "Paradise Egg",
           "rarity": "Eternal",
           "clicks": "440Sp",
           "currency": {
             "name": "Summer Coins",
             "amount": "1.8K"
           },
+          "added": 67,
           "variants": [
             "normal",
             "golden",
@@ -20028,13 +20311,14 @@
         {
           "slug": "coconut-shard",
           "name": "Coconut Shard",
-          "source": null,
+          "source": "Coconut Stock Pack",
           "rarity": "Exclusive",
           "clicks": "2.5O",
           "currency": {
             "name": "Summer Coins",
             "amount": "7.5K"
           },
+          "added": 66,
           "variants": [
             "normal",
             "golden",
@@ -20193,13 +20477,14 @@
         {
           "slug": "100m-bunny",
           "name": "100M Bunny",
-          "source": null,
+          "source": "Cupcake Egg",
           "rarity": "Common",
           "clicks": "10B",
           "currency": {
             "name": "Cupcakes",
             "amount": "1.2"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20210,13 +20495,14 @@
         {
           "slug": "100m-dog",
           "name": "100M Dog",
-          "source": null,
+          "source": "Cupcake Egg",
           "rarity": "Uncommon",
           "clicks": "15B",
           "currency": {
             "name": "Cupcakes",
             "amount": "1.5"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20227,13 +20513,14 @@
         {
           "slug": "100m-cupcake",
           "name": "100M Cupcake",
-          "source": null,
+          "source": "Cupcake Egg",
           "rarity": "Rare",
           "clicks": "20B",
           "currency": {
             "name": "Cupcakes",
             "amount": "2"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20244,13 +20531,14 @@
         {
           "slug": "100m-balloon",
           "name": "100M Balloon",
-          "source": null,
+          "source": "100M Balloon Egg",
           "rarity": "Common",
           "clicks": "25B",
           "currency": {
             "name": "Cupcakes",
             "amount": "7.5"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20261,13 +20549,14 @@
         {
           "slug": "lab-balloon",
           "name": "Lab Balloon",
-          "source": null,
+          "source": "100M Balloon Egg",
           "rarity": "Uncommon",
           "clicks": "30B",
           "currency": {
             "name": "Cupcakes",
             "amount": "9"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20278,13 +20567,14 @@
         {
           "slug": "happy-balloon",
           "name": "Happy Balloon",
-          "source": null,
+          "source": "100M Balloon Egg",
           "rarity": "Rare",
           "clicks": "50B",
           "currency": {
             "name": "Cupcakes",
             "amount": "12"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20295,13 +20585,14 @@
         {
           "slug": "bee-balloon",
           "name": "Bee Balloon",
-          "source": null,
+          "source": "100M Balloon Egg",
           "rarity": "Epic",
           "clicks": "100B",
           "currency": {
             "name": "Cupcakes",
             "amount": "18"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20312,13 +20603,14 @@
         {
           "slug": "100m-golem",
           "name": "100M Golem",
-          "source": null,
+          "source": "100M Egg",
           "rarity": "Rare",
           "clicks": "160B",
           "currency": {
             "name": "Cupcakes",
             "amount": "15"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20329,13 +20621,14 @@
         {
           "slug": "100m-firework",
           "name": "100M Firework",
-          "source": null,
+          "source": "100M Egg",
           "rarity": "Epic",
           "clicks": "240B",
           "currency": {
             "name": "Cupcakes",
             "amount": "25"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20346,13 +20639,14 @@
         {
           "slug": "balloons-trio",
           "name": "Balloons Trio",
-          "source": null,
+          "source": "100M Balloon Egg",
           "rarity": "Legendary",
           "clicks": "250B",
           "currency": {
             "name": "Cupcakes",
             "amount": "35"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20363,13 +20657,14 @@
         {
           "slug": "party-dominus",
           "name": "Party Dominus",
-          "source": null,
+          "source": "Pinata Egg",
           "rarity": "Rare",
           "clicks": "300B",
           "currency": {
             "name": "Cupcakes",
             "amount": "25"
           },
+          "added": 23,
           "variants": [
             "normal",
             "golden",
@@ -20380,13 +20675,14 @@
         {
           "slug": "100m-pinata",
           "name": "100M Pinata",
-          "source": null,
+          "source": "Pinata Egg",
           "rarity": "Epic",
           "clicks": "500B",
           "currency": {
             "name": "Cupcakes",
             "amount": "40"
           },
+          "added": 23,
           "variants": [
             "normal",
             "golden",
@@ -20397,13 +20693,14 @@
         {
           "slug": "100m-blaster",
           "name": "100M Blaster",
-          "source": null,
+          "source": "100M Egg",
           "rarity": "Legendary",
           "clicks": "500B",
           "currency": {
             "name": "Cupcakes",
             "amount": "100"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20414,13 +20711,14 @@
         {
           "slug": "pinata-gift",
           "name": "Pinata Gift",
-          "source": null,
+          "source": "Pinata Egg",
           "rarity": "Legendary",
           "clicks": "1T",
           "currency": {
             "name": "Cupcakes",
             "amount": "160"
           },
+          "added": 23,
           "variants": [
             "normal",
             "golden",
@@ -20431,13 +20729,14 @@
         {
           "slug": "100m-heart",
           "name": "100M Heart",
-          "source": null,
+          "source": "100M Egg",
           "rarity": "Mythical",
           "clicks": "2T",
           "currency": {
             "name": "Cupcakes",
             "amount": "450"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20448,13 +20747,14 @@
         {
           "slug": "pinata-dragon",
           "name": "Pinata Dragon",
-          "source": null,
+          "source": "Pinata Egg",
           "rarity": "Mythical",
           "clicks": "4T",
           "currency": {
             "name": "Cupcakes",
             "amount": "700"
           },
+          "added": 23,
           "variants": [
             "normal",
             "golden",
@@ -20465,13 +20765,14 @@
         {
           "slug": "100m-dragon",
           "name": "100M Dragon",
-          "source": null,
+          "source": "100M Egg",
           "rarity": "Eternal",
           "clicks": "8.5T",
           "currency": {
             "name": "Cupcakes",
             "amount": "1.2K"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20482,13 +20783,14 @@
         {
           "slug": "pinata-cake",
           "name": "Pinata Cake",
-          "source": null,
+          "source": "Pinata Egg",
           "rarity": "Eternal",
           "clicks": "18T",
           "currency": {
             "name": "Cupcakes",
             "amount": "1.8K"
           },
+          "added": 23,
           "variants": [
             "normal",
             "golden",
@@ -20499,13 +20801,14 @@
         {
           "slug": "party-gift",
           "name": "Party Gift",
-          "source": null,
+          "source": "Party Pack",
           "rarity": "Exclusive",
           "clicks": "40T",
           "currency": {
             "name": "Cupcakes",
             "amount": "1K"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20523,6 +20826,7 @@
             "name": "Cupcakes",
             "amount": "6K"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20533,13 +20837,14 @@
         {
           "slug": "disco-dragon",
           "name": "Disco Dragon",
-          "source": null,
+          "source": "Party Shop",
           "rarity": "Exclusive",
           "clicks": "75T",
           "currency": {
             "name": "Cupcakes",
             "amount": "3K"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20575,6 +20880,7 @@
             "name": "Cupcakes",
             "amount": "13.5K"
           },
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20657,14 +20963,17 @@
         {
           "slug": "party-tutel",
           "name": "Party Tutel",
-          "source": "Pinata Egg",
+          "source": "100M Egg",
+          "extraSources": [
+            "Pinata Egg"
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "currency": {
             "name": "Cupcakes",
             "amount": "30K"
           },
-          "added": 23,
+          "added": 22,
           "variants": [
             "normal",
             "golden",
@@ -20681,13 +20990,14 @@
         {
           "slug": "easter-dog",
           "name": "Easter Dog",
-          "source": null,
+          "source": "Carrot Egg",
           "rarity": "Common",
           "clicks": "100",
           "currency": {
             "name": "Easter Eggs",
             "amount": "1.2"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20697,13 +21007,14 @@
         {
           "slug": "carrot-golem",
           "name": "Carrot Golem",
-          "source": null,
+          "source": "Carrot Egg",
           "rarity": "Uncommon",
           "clicks": "250",
           "currency": {
             "name": "Easter Eggs",
             "amount": "1.5"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20713,13 +21024,14 @@
         {
           "slug": "choco-chick",
           "name": "Choco Chick",
-          "source": null,
+          "source": "Carrot Egg",
           "rarity": "Rare",
           "clicks": "3K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "2"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20729,13 +21041,14 @@
         {
           "slug": "easter-bunny",
           "name": "Easter Bunny",
-          "source": null,
+          "source": "Bunny Egg",
           "rarity": "Common",
           "clicks": "5K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "7.5"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20745,13 +21058,14 @@
         {
           "slug": "blossom-bunny",
           "name": "Blossom Bunny",
-          "source": null,
+          "source": "Bunny Egg",
           "rarity": "Uncommon",
           "clicks": "7.5K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "9"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20761,13 +21075,14 @@
         {
           "slug": "chick-bunny",
           "name": "Chick Bunny",
-          "source": null,
+          "source": "Bunny Egg",
           "rarity": "Rare",
           "clicks": "14K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "12"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20777,13 +21092,14 @@
         {
           "slug": "carrots-trio",
           "name": "Carrots Trio",
-          "source": null,
+          "source": "Carrot Egg",
           "rarity": "Epic",
           "clicks": "15K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "5"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20793,13 +21109,14 @@
         {
           "slug": "bunny-dominus",
           "name": "Bunny Dominus",
-          "source": null,
+          "source": "Bunny Egg",
           "rarity": "Epic",
           "clicks": "25K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "18"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20809,13 +21126,14 @@
         {
           "slug": "bunny-dragon",
           "name": "Bunny Dragon",
-          "source": null,
+          "source": "Bunny Egg",
           "rarity": "Legendary",
           "clicks": "100K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "35"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20825,13 +21143,14 @@
         {
           "slug": "magic-egg",
           "name": "Magic Egg",
-          "source": null,
+          "source": "Easter Egg",
           "rarity": "Rare",
           "clicks": "180K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "15"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20841,13 +21160,14 @@
         {
           "slug": "bee",
           "name": "Bee",
-          "source": null,
+          "source": "Spring Egg",
           "rarity": "Rare",
           "clicks": "300K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "30"
           },
+          "added": 5,
           "variants": [
             "normal",
             "golden",
@@ -20857,13 +21177,14 @@
         {
           "slug": "blossom-star",
           "name": "Blossom Star",
-          "source": null,
+          "source": "Easter Egg",
           "rarity": "Epic",
           "clicks": "340K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "25"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20873,13 +21194,14 @@
         {
           "slug": "spring-butterfly",
           "name": "Spring Butterfly",
-          "source": null,
+          "source": "Spring Egg",
           "rarity": "Epic",
           "clicks": "450K",
           "currency": {
             "name": "Easter Eggs",
             "amount": "50"
           },
+          "added": 5,
           "variants": [
             "normal",
             "golden",
@@ -20906,13 +21228,14 @@
         {
           "slug": "angel-egg",
           "name": "Angel Egg",
-          "source": null,
+          "source": "Easter Egg",
           "rarity": "Legendary",
           "clicks": "1.2M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "100"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20922,13 +21245,14 @@
         {
           "slug": "tulip-dragon",
           "name": "Tulip Dragon",
-          "source": null,
+          "source": "Spring Egg",
           "rarity": "Legendary",
           "clicks": "1.75M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "200"
           },
+          "added": 5,
           "variants": [
             "normal",
             "golden",
@@ -20955,13 +21279,14 @@
         {
           "slug": "blessed-chick",
           "name": "Blessed Chick",
-          "source": null,
+          "source": "Easter Egg",
           "rarity": "Mythical",
           "clicks": "5M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "450"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -20971,13 +21296,14 @@
         {
           "slug": "blossom-unicorn",
           "name": "Blossom Unicorn",
-          "source": null,
+          "source": "Spring Egg",
           "rarity": "Mythical",
           "clicks": "7.5M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "675"
           },
+          "added": 5,
           "variants": [
             "normal",
             "golden",
@@ -21004,13 +21330,14 @@
         {
           "slug": "yolk-spirit",
           "name": "Yolk Spirit",
-          "source": null,
+          "source": "Easter Egg",
           "rarity": "Eternal",
           "clicks": "17.5M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "1.2K"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -21037,13 +21364,14 @@
         {
           "slug": "immortal-flower",
           "name": "Immortal Flower",
-          "source": null,
+          "source": "Spring Egg",
           "rarity": "Eternal",
           "clicks": "25M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "1.8K"
           },
+          "added": 5,
           "variants": [
             "normal",
             "golden",
@@ -21053,13 +21381,14 @@
         {
           "slug": "easter-basket",
           "name": "Easter Basket",
-          "source": null,
+          "source": "Egg Hunt",
           "rarity": "Exclusive",
           "clicks": "25M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "1.5K"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -21069,13 +21398,14 @@
         {
           "slug": "royal-egg",
           "name": "Royal Egg",
-          "source": null,
+          "source": "Easter Shop",
           "rarity": "Exclusive",
           "clicks": "50M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "5K"
           },
+          "added": 4,
           "variants": [
             "normal",
             "golden",
@@ -21102,13 +21432,14 @@
         {
           "slug": "diamond-egg",
           "name": "Diamond Egg",
-          "source": null,
+          "source": "Easter Cave",
           "rarity": "Exclusive",
           "clicks": "75M",
           "currency": {
             "name": "Easter Eggs",
             "amount": "5K"
           },
+          "added": 5,
           "variants": [
             "normal",
             "golden",
@@ -21187,6 +21518,9 @@
           "slug": "easter-overlord",
           "name": "Easter Overlord",
           "source": "Easter Rewards",
+          "extraSources": [
+            "Egg Hunt"
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "currency": {
@@ -21243,13 +21577,14 @@
         {
           "slug": "beach-dog",
           "name": "Beach Dog",
-          "source": null,
+          "source": "Palm Egg",
           "rarity": "Common",
           "clicks": "10K",
           "currency": {
             "name": "Summer Shells",
             "amount": "1.2"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21259,13 +21594,14 @@
         {
           "slug": "ice-cream-trio",
           "name": "Ice Cream Trio",
-          "source": null,
+          "source": "Palm Egg",
           "rarity": "Uncommon",
           "clicks": "25K",
           "currency": {
             "name": "Summer Shells",
             "amount": "1.5"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21275,13 +21611,14 @@
         {
           "slug": "summer-sun",
           "name": "Summer Sun",
-          "source": null,
+          "source": "Palm Egg",
           "rarity": "Rare",
           "clicks": "30K",
           "currency": {
             "name": "Summer Shells",
             "amount": "2"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21291,13 +21628,14 @@
         {
           "slug": "pool-flamingo",
           "name": "Pool Flamingo",
-          "source": null,
+          "source": "Coconut Egg",
           "rarity": "Common",
           "clicks": "50K",
           "currency": {
             "name": "Summer Shells",
             "amount": "7.5"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21307,13 +21645,14 @@
         {
           "slug": "summer-coconut",
           "name": "Summer Coconut",
-          "source": null,
+          "source": "Coconut Egg",
           "rarity": "Uncommon",
           "clicks": "75K",
           "currency": {
             "name": "Summer Shells",
             "amount": "9"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21323,13 +21662,14 @@
         {
           "slug": "pirate-crab",
           "name": "Pirate Crab",
-          "source": null,
+          "source": "Coconut Egg",
           "rarity": "Rare",
           "clicks": "140K",
           "currency": {
             "name": "Summer Shells",
             "amount": "12"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21339,13 +21679,14 @@
         {
           "slug": "palm-dragon",
           "name": "Palm Dragon",
-          "source": null,
+          "source": "Palm Egg",
           "rarity": "Epic",
           "clicks": "150K",
           "currency": {
             "name": "Summer Shells",
             "amount": "5"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21355,13 +21696,14 @@
         {
           "slug": "summer-octopus",
           "name": "Summer Octopus",
-          "source": null,
+          "source": "Coconut Egg",
           "rarity": "Epic",
           "clicks": "250K",
           "currency": {
             "name": "Summer Shells",
             "amount": "18"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21371,13 +21713,14 @@
         {
           "slug": "diver-dragon",
           "name": "Diver Dragon",
-          "source": null,
+          "source": "Coconut Egg",
           "rarity": "Legendary",
           "clicks": "3M",
           "currency": {
             "name": "Summer Shells",
             "amount": "35"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21387,13 +21730,14 @@
         {
           "slug": "orca",
           "name": "Orca",
-          "source": null,
+          "source": "Summer Egg",
           "rarity": "Rare",
           "clicks": "150M",
           "currency": {
             "name": "Summer Shells",
             "amount": "15"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21403,13 +21747,14 @@
         {
           "slug": "seahorse",
           "name": "Seahorse",
-          "source": null,
+          "source": "Kraken Egg",
           "rarity": "Rare",
           "clicks": "300M",
           "currency": {
             "name": "Summer Shells",
             "amount": "22"
           },
+          "added": 13,
           "variants": [
             "normal",
             "golden",
@@ -21419,13 +21764,14 @@
         {
           "slug": "mr-coconut",
           "name": "Mr Coconut",
-          "source": null,
+          "source": "Summer Egg",
           "rarity": "Epic",
           "clicks": "350M",
           "currency": {
             "name": "Summer Shells",
             "amount": "25"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21451,13 +21797,14 @@
         {
           "slug": "bucketshell-crab",
           "name": "Bucketshell Crab",
-          "source": null,
+          "source": "Summer Egg",
           "rarity": "Legendary",
           "clicks": "500M",
           "currency": {
             "name": "Summer Shells",
             "amount": "100"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21467,13 +21814,14 @@
         {
           "slug": "watermelon-hydra",
           "name": "Watermelon Hydra",
-          "source": null,
+          "source": "Kraken Egg",
           "rarity": "Epic",
           "clicks": "700M",
           "currency": {
             "name": "Summer Shells",
             "amount": "40"
           },
+          "added": 13,
           "variants": [
             "normal",
             "golden",
@@ -21483,13 +21831,14 @@
         {
           "slug": "anglerfish",
           "name": "Anglerfish",
-          "source": null,
+          "source": "Kraken Egg",
           "rarity": "Legendary",
           "clicks": "1B",
           "currency": {
             "name": "Summer Shells",
             "amount": "175"
           },
+          "added": 13,
           "variants": [
             "normal",
             "golden",
@@ -21499,13 +21848,14 @@
         {
           "slug": "beach-dragon",
           "name": "Beach Dragon",
-          "source": null,
+          "source": "Summer Egg",
           "rarity": "Mythical",
           "clicks": "1.8B",
           "currency": {
             "name": "Summer Shells",
             "amount": "450"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21531,13 +21881,14 @@
         {
           "slug": "pearl-gem",
           "name": "Pearl Gem",
-          "source": null,
+          "source": "Kraken Egg",
           "rarity": "Mythical",
           "clicks": "3.6B",
           "currency": {
             "name": "Summer Shells",
             "amount": "700"
           },
+          "added": 13,
           "variants": [
             "normal",
             "golden",
@@ -21547,13 +21898,14 @@
         {
           "slug": "blazing-sea-star",
           "name": "Blazing Sea Star",
-          "source": null,
+          "source": "Summer Egg",
           "rarity": "Eternal",
           "clicks": "6.5B",
           "currency": {
             "name": "Summer Shells",
             "amount": "1.2K"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21579,13 +21931,14 @@
         {
           "slug": "seamaster",
           "name": "Seamaster",
-          "source": null,
+          "source": "Kraken Egg",
           "rarity": "Eternal",
           "clicks": "13B",
           "currency": {
             "name": "Summer Shells",
             "amount": "1.9K"
           },
+          "added": 13,
           "variants": [
             "normal",
             "golden",
@@ -21595,13 +21948,14 @@
         {
           "slug": "treasure-keeper",
           "name": "Treasure Keeper",
-          "source": null,
+          "source": "Treasure Hunt",
           "rarity": "Exclusive",
           "clicks": "15B",
           "currency": {
             "name": "Summer Shells",
             "amount": "1.5K"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21627,13 +21981,14 @@
         {
           "slug": "drowned-wolf",
           "name": "Drowned Wolf",
-          "source": null,
+          "source": "Summer Shop",
           "rarity": "Exclusive",
           "clicks": "20B",
           "currency": {
             "name": "Summer Shells",
             "amount": "3K"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21650,7 +22005,7 @@
             "name": "Summer Shells",
             "amount": "4K"
           },
-          "added": 66,
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21667,7 +22022,7 @@
             "name": "Summer Shells",
             "amount": "10K"
           },
-          "added": 66,
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21727,13 +22082,14 @@
         {
           "slug": "kraken-shipwreck",
           "name": "Kraken Shipwreck",
-          "source": null,
+          "source": "Underwater Global Shop",
           "rarity": "Supreme",
           "clicks": "125%",
           "currency": {
             "name": "Summer Shells",
             "amount": "12.5K"
           },
+          "added": 13,
           "variants": [
             "normal",
             "golden",
@@ -21743,13 +22099,17 @@
         {
           "slug": "merkitty",
           "name": "Merkitty",
-          "source": null,
+          "source": "Summer Rewards",
+          "extraSources": [
+            "Mysterious Card Game"
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "currency": {
             "name": "Summer Shells",
             "amount": "10K"
           },
+          "added": 12,
           "variants": [
             "normal",
             "golden",
@@ -21980,7 +22340,7 @@
         {
           "slug": "gear-shard",
           "name": "Gear Shard",
-          "source": null,
+          "source": "Factory Stock Pack",
           "rarity": "Exclusive",
           "clicks": "1N",
           "currency": {
