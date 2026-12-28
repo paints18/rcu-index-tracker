@@ -12,6 +12,8 @@ It checks the things that would quietly corrupt people's saved progress:
   * variant ids are ones the file declares
   * required fields are present and the right type (`extraSources`, when present, is a
     list of other sources and needs a main `source`)
+  * `ranks`, when present, lists a leaderboard's places best first as { top, tier?, shiny? },
+    and `note` is a non-empty string; both need a `source`, which must not repeat the place
   * `clicks` is null or a well-formed value ("1.5K", "250", "110%")
   * `currency`, when present, is { name, amount } with a plain amount ("1.5", "30K")
   * `releases` maps each update key to { date: YYYY-MM-DD, title?, label? }, and a pet's
@@ -55,6 +57,35 @@ IMAGE_VARIANTS = ["normal", "golden", "toxic", "galaxy"]
 CLICKS_NUMBER = r"(?:[1-9]\d*|0\.\d*[1-9]|[1-9]\d*\.\d*[1-9])"
 CLICKS_RE = re.compile(r"^%s(?:[A-Za-z]{1,2}|%%)?$" % CLICKS_NUMBER)
 CLICKS_SUFFIXES = {"K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De"}
+
+
+def check_source_details(pet, variant_ids):
+    """The problems with a pet's `ranks` and `note`, both optional."""
+    ranks, note, source = pet.get("ranks"), pet.get("note"), pet.get("source")
+    problems = []
+    if note is not None and not (isinstance(note, str) and note.strip()):
+        problems.append("`note` must be a non-empty string")
+    if (ranks is not None or note is not None) and source in (None, "", "-"):
+        problems.append("`ranks` and `note` need a `source`")
+    if isinstance(source, str) and re.match(r"Top \d", source):
+        problems.append("`source` %r: the place goes in `ranks`, the source is the leaderboard" % source)
+    if ranks is None:
+        return problems
+    if not isinstance(ranks, list) or not ranks or not all(isinstance(r, dict) for r in ranks):
+        return problems + ["`ranks` must be a list of { top, tier?, shiny? }"]
+    tops = [r.get("top") for r in ranks]
+    if not all(type(top) is int and top > 0 for top in tops):
+        problems.append("`ranks`: every `top` must be a positive whole number")
+    elif tops != sorted(set(tops)):
+        problems.append("`ranks` must go from the best place down, each place once")
+    for r in ranks:
+        if set(r) - {"top", "tier", "shiny"}:
+            problems.append("`ranks`: unknown keys %s" % sorted(set(r) - {"top", "tier", "shiny"}))
+        if "tier" in r and (r["tier"] not in variant_ids or r["tier"] not in pet.get("variants", [])):
+            problems.append("`ranks`: %r is not one of the pet's tiers" % r["tier"])
+        if "shiny" in r and (r["shiny"] is not True or "tier" not in r):
+            problems.append("`ranks`: `shiny` is true or left out, and needs a `tier`")
+    return problems
 
 
 def check_clicks(value):
@@ -266,6 +297,8 @@ def main():
                     errors.append("%s (%s): `extraSources` needs a main `source` too" % (spot, slug))
                 elif len(set(extra)) != len(extra) or pet["source"] in extra:
                     errors.append("%s (%s): `extraSources` repeats a source" % (spot, slug))
+            for problem in check_source_details(pet, declared_variants):
+                errors.append("%s (%s): %s" % (spot, slug, problem))
             if not pet.get("rarity") or not isinstance(pet.get("rarity"), str):
                 errors.append("%s (%s): missing rarity" % (spot, slug))
 

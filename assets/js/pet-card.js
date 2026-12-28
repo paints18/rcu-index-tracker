@@ -25,6 +25,7 @@ import {
   clicksLabel,
   addedInfo,
 } from "./pet-card-model.js";
+import { placeText, prizeText } from "./ranks.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -188,6 +189,29 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     return [dt, dd];
   }
 
+  /** The leaderboard places and what each one gets, best first, and the note. */
+  function sourceDetails() {
+    const details = [];
+    if (pet.ranks.length) {
+      const list = el("ul", "pc-ranks");
+      for (const rank of pet.ranks) {
+        const item = el("li");
+        const place = el("span", null, placeText(pet, rank));
+        const prize = el("span", "pc-prize", prizeText(rank, getIndex().variants));
+        if (rank.tier) {
+          prize.dataset.tier = rank.tier;
+          // Hidden by the columns; keeps the line readable if the stylesheet is missing or old.
+          place.append(el("span", "pc-sep", ": "));
+        }
+        item.append(place, prize);
+        list.append(item);
+      }
+      details.push(...fact(pet.ranks.length > 1 ? t("Ranks") : t("Rank"), list));
+    }
+    if (pet.note) details.push(...fact(t("Note"), pet.note));
+    return details;
+  }
+
   function addedFacts() {
     const info = addedInfo(getIndex().releases, pet.added);
     if (!info) return [...fact(t("Added in"), "-", true), ...fact(t("Date added"), "-", true)];
@@ -205,6 +229,7 @@ export function mountPetCard({ getIndex, getImages, getProgress }) {
     const sources = pet.sources.filter((s) => s !== "-");
     facts.replaceChildren(
       ...fact(sources.length > 1 ? t("Sources") : t("Source"), sources.length ? sources.join(", ") : t("Unknown"), !sources.length),
+      ...sourceDetails(),
       ...fact(t("Clicks"), clicksLabel(pet.clicks)),
       ...addedFacts(),
     );

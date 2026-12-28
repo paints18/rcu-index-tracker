@@ -6201,6 +6201,36 @@
           "slug": "ancient-trophy",
           "name": "Ancient Trophy",
           "source": "Ancient Clan Room",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 25,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 50,
+              "tier": "golden"
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 44,
@@ -10281,6 +10311,36 @@
           "slug": "fossilized-guardian",
           "name": "Fossilized Guardian",
           "source": "Explorer's Room",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 25,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 250,
+              "tier": "golden"
+            },
+            {
+              "top": 500,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 21,
@@ -11106,6 +11166,7 @@
           "slug": "money-dragon",
           "name": "Money Dragon",
           "source": "Supporter Pack",
+          "note": "250K Robux",
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 2,
@@ -11223,6 +11284,7 @@
           "slug": "money-lord",
           "name": "Money Lord",
           "source": "Supporter Pack",
+          "note": "500K Robux",
           "rarity": "Supreme",
           "clicks": "250%",
           "added": 10,
@@ -11993,6 +12055,7 @@
           "slug": "money-shard",
           "name": "Money Shard",
           "source": "Supporter Pack",
+          "note": "1.5M Robux",
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 33,
@@ -12006,6 +12069,7 @@
           "slug": "money-tutel",
           "name": "Money Tutel",
           "source": "Supporter Pack",
+          "note": "2M Robux",
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 41,
@@ -13606,6 +13670,36 @@
           "slug": "starfactory-trophy",
           "name": "Starfactory Trophy",
           "source": "RNG Clan Battle",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 27,
@@ -13620,6 +13714,36 @@
           "slug": "thanksgiving-trophy",
           "name": "Thanksgiving Trophy",
           "source": "RNG Clan Battle",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 35,
@@ -13634,6 +13758,36 @@
           "slug": "200m-trophy",
           "name": "200M Trophy",
           "source": "RNG Clan Battle",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 57,
@@ -13660,6 +13814,20 @@
           "slug": "shieldbound",
           "name": "Shieldbound",
           "source": "Total Clan Easter Eggs",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "toxic"
+            },
+            {
+              "top": 3,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 4,
@@ -13673,6 +13841,36 @@
           "slug": "2026-trophy",
           "name": "2026 Trophy",
           "source": "RNG Clan Battle",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 40,
@@ -13700,6 +13898,20 @@
           "slug": "petalbound",
           "name": "Petalbound",
           "source": "Season 1 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "toxic"
+            },
+            {
+              "top": 3,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "100%",
           "added": 8,
@@ -13740,6 +13952,27 @@
           "slug": "party-shield",
           "name": "Party Shield",
           "source": "Total Clan Cupcakes",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 22,
@@ -13754,6 +13987,36 @@
           "slug": "crystal-shield",
           "name": "Crystal Shield",
           "source": "Season 5 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 34,
@@ -13768,6 +14031,36 @@
           "slug": "pumpkin-bucket",
           "name": "Pumpkin Bucket",
           "source": "Total Clan Candy Corns",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 31,
@@ -13782,6 +14075,36 @@
           "slug": "lovely-shield",
           "name": "Lovely Shield",
           "source": "Total Clan Hearts",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 46,
@@ -13796,6 +14119,36 @@
           "slug": "samurai-lucky-block",
           "name": "Samurai Lucky Block",
           "source": "Season 7 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 48,
@@ -13810,6 +14163,36 @@
           "slug": "tiki-shield",
           "name": "Tiki Shield",
           "source": "Total Clan Summer Coins",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 66,
@@ -13842,6 +14225,26 @@
           "slug": "earthbound",
           "name": "Earthbound",
           "source": "Season 2 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 15,
@@ -13855,6 +14258,36 @@
           "slug": "festive-shield",
           "name": "Festive Shield",
           "source": "Total Clan Snowflakes",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 38,
@@ -13868,7 +14301,37 @@
         {
           "slug": "maple-shield",
           "name": "Maple Shield",
-          "source": "Top 25 Total Clan Acorns",
+          "source": "Total Clan Acorns",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 79,
@@ -13883,6 +14346,36 @@
           "slug": "magic-rune",
           "name": "Magic Rune",
           "source": "Season 6 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 42,
@@ -13910,6 +14403,36 @@
           "slug": "viking-shield",
           "name": "Viking Shield",
           "source": "Season 10 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 71,
@@ -13924,6 +14447,36 @@
           "slug": "candy-shield",
           "name": "Candy Shield",
           "source": "Season 9 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 63,
@@ -13938,6 +14491,26 @@
           "slug": "sunny-soul",
           "name": "Sunny Soul",
           "source": "Total Clan Shells",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 12,
@@ -13951,6 +14524,36 @@
           "slug": "chocolate-shield",
           "name": "Chocolate Shield",
           "source": "Total Clan Carrots",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 54,
@@ -13965,6 +14568,36 @@
           "slug": "anniversary-shield",
           "name": "Anniversary Shield",
           "source": "Total Clan Anniversary Cakes",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 51,
@@ -13979,6 +14612,36 @@
           "slug": "duality-shield",
           "name": "Duality Shield",
           "source": "Season 8 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 57,
@@ -13993,6 +14656,36 @@
           "slug": "shadow-warrior",
           "name": "Shadow Warrior",
           "source": "Season 4 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 25,
@@ -14007,6 +14700,27 @@
           "slug": "super-console",
           "name": "Super Console",
           "source": "Season 3 Clan Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "added": 19,
@@ -14034,6 +14748,12 @@
           "slug": "egg-striker",
           "name": "Egg Striker",
           "source": "Total Easter Eggs",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 4,
@@ -14047,6 +14767,12 @@
           "slug": "water-fairy",
           "name": "Water Fairy",
           "source": "Season 2 Rebirths",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 15,
@@ -14074,6 +14800,17 @@
           "slug": "soul-hydra",
           "name": "Soul Hydra",
           "source": "Total Candy Corns",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 31,
@@ -14116,6 +14853,12 @@
           "slug": "spring-orchid",
           "name": "Spring Orchid",
           "source": "Season 1 Rebirths",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 8,
@@ -14129,6 +14872,12 @@
           "slug": "enemy-wave",
           "name": "Enemy Wave",
           "source": "Season 3 Rebirths",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 19,
@@ -14142,6 +14891,12 @@
           "slug": "tropical-coconut",
           "name": "Tropical Coconut",
           "source": "Total Shells",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 12,
@@ -14155,6 +14910,17 @@
           "slug": "demonic-wyvern",
           "name": "Demonic Wyvern",
           "source": "Total Skulls",
+          "ranks": [
+            {
+              "top": 250,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 500,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 61,
@@ -14197,6 +14963,12 @@
           "slug": "shadow-eye",
           "name": "Shadow Eye",
           "source": "Season 4 Rebirths",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 25,
@@ -14224,6 +14996,17 @@
           "slug": "ruby-heart",
           "name": "Ruby Heart",
           "source": "Season 5 Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 34,
@@ -14293,6 +15076,17 @@
           "slug": "immortal-drone",
           "name": "Immortal Drone",
           "source": "Total Cash",
+          "ranks": [
+            {
+              "top": 250,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 500,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 75,
@@ -14307,6 +15101,12 @@
           "slug": "party-spirit",
           "name": "Party Spirit",
           "source": "Total Cupcakes",
+          "ranks": [
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 22,
@@ -14334,7 +15134,37 @@
         {
           "slug": "spooky-shield",
           "name": "Spooky Shield",
-          "source": "Top 25 Total Clan Pumpkins",
+          "source": "Total Clan Pumpkins",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 83,
@@ -14362,7 +15192,37 @@
         {
           "slug": "powerful-shield",
           "name": "Powerful Shield",
-          "source": "Top 25 Total Clan Powerful Coins",
+          "source": "Total Clan Powerful Coins",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 86,
@@ -14376,7 +15236,37 @@
         {
           "slug": "winter-shield",
           "name": "Winter Shield",
-          "source": "Top 25 Total Clan Christmas Candies",
+          "source": "Total Clan Christmas Candies",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 3,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 15,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "added": 90,
@@ -14391,6 +15281,17 @@
           "slug": "christmas-sock",
           "name": "Christmas Sock",
           "source": "Total Snowflakes",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "150%",
           "added": 38,
@@ -14405,6 +15306,17 @@
           "slug": "dark-orb",
           "name": "Dark Orb",
           "source": "Season 6 Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "150%",
           "added": 42,
@@ -14419,6 +15331,17 @@
           "slug": "lovely-hydra",
           "name": "Lovely Hydra",
           "source": "Total Hearts",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "150%",
           "added": 46,
@@ -14433,6 +15356,17 @@
           "slug": "disco-overlord",
           "name": "Disco Overlord",
           "source": "Total Anniversary Cakes",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 51,
@@ -14475,6 +15409,21 @@
           "slug": "shadow-demon",
           "name": "Shadow Demon",
           "source": "Season 4 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 25,
@@ -14489,6 +15438,17 @@
           "slug": "summer-shard",
           "name": "Summer Shard",
           "source": "Total Summer Coins",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 66,
@@ -14515,6 +15475,21 @@
           "slug": "fire-demon",
           "name": "Fire Demon",
           "source": "Season 2 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 15,
@@ -14554,6 +15529,16 @@
           "slug": "holy-marigold",
           "name": "Holy Marigold",
           "source": "Season 1 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 8,
@@ -14579,6 +15564,21 @@
           "slug": "vr-dragon",
           "name": "VR Dragon",
           "source": "Season 3 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 19,
@@ -14592,6 +15592,21 @@
           "slug": "sunny-dragon",
           "name": "Sunny Dragon",
           "source": "Total Shells",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 12,
@@ -14604,7 +15619,18 @@
         {
           "slug": "maple-shard",
           "name": "Maple Shard",
-          "source": "Top 100 Total Acorns",
+          "source": "Total Acorns",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 79,
@@ -14633,6 +15659,17 @@
           "slug": "valhalla-guardian",
           "name": "Valhalla Guardian",
           "source": "Season 10 Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 71,
@@ -14647,6 +15684,17 @@
           "slug": "magic-vixen",
           "name": "Magic Vixen",
           "source": "Total Skulls",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 61,
@@ -14675,6 +15723,16 @@
           "slug": "radiant-bunny",
           "name": "Radiant Bunny",
           "source": "Total Easter Eggs",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 4,
@@ -14688,6 +15746,17 @@
           "slug": "ice-sentinel",
           "name": "Ice Sentinel",
           "source": "Season 8 Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 57,
@@ -14702,6 +15771,17 @@
           "slug": "easter-shard",
           "name": "Easter Shard",
           "source": "Total Carrots",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 54,
@@ -14716,6 +15796,21 @@
           "slug": "diamond-overlord",
           "name": "Diamond Overlord",
           "source": "Season 5 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 34,
@@ -14730,6 +15825,21 @@
           "slug": "ghoul-emperor",
           "name": "Ghoul Emperor",
           "source": "Total Candy Corns",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 31,
@@ -14744,6 +15854,21 @@
           "slug": "confetti-guardian",
           "name": "Confetti Guardian",
           "source": "Total Cupcakes",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 22,
@@ -14758,6 +15883,17 @@
           "slug": "sweet-shard",
           "name": "Sweet Shard",
           "source": "Season 9 Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 63,
@@ -14784,6 +15920,17 @@
           "slug": "factory-shard",
           "name": "Factory Shard",
           "source": "Total Cash",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 75,
@@ -14798,6 +15945,17 @@
           "slug": "plasma-lucky-block",
           "name": "Plasma Lucky Block",
           "source": "Season 7 Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 48,
@@ -14811,7 +15969,18 @@
         {
           "slug": "phantom-wyvern",
           "name": "Phantom Wyvern",
-          "source": "Top 100 Total Pumpkins",
+          "source": "Total Pumpkins",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 83,
@@ -14825,7 +15994,13 @@
         {
           "slug": "250m-shard",
           "name": "250M Shard",
-          "source": "Top 250 250M Rebirths",
+          "source": "250M Rebirths",
+          "ranks": [
+            {
+              "top": 250,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 85,
@@ -14853,7 +16028,18 @@
         {
           "slug": "gifts-stack",
           "name": "Gifts Stack",
-          "source": "Top 100 Total Powerful Coins",
+          "source": "Total Powerful Coins",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 86,
@@ -14867,7 +16053,18 @@
         {
           "slug": "peppermint-shard",
           "name": "Peppermint Shard",
-          "source": "Top 100 Total Christmas Candies",
+          "source": "Total Christmas Candies",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "200%",
           "added": 90,
@@ -14906,6 +16103,21 @@
           "slug": "lovely-basket",
           "name": "Lovely Basket",
           "source": "Total Hearts",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "225%",
           "added": 46,
@@ -14920,6 +16132,21 @@
           "slug": "enchanted-imp",
           "name": "Enchanted Imp",
           "source": "Season 6 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "225%",
           "added": 42,
@@ -14934,6 +16161,21 @@
           "slug": "the-krampus",
           "name": "The Krampus",
           "source": "Total Snowflakes",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "225%",
           "added": 38,
@@ -14947,7 +16189,17 @@
         {
           "slug": "250m-hydra",
           "name": "250M Hydra",
-          "source": "Top 100 250M Rebirths",
+          "source": "250M Rebirths",
+          "ranks": [
+            {
+              "top": 50,
+              "tier": "golden"
+            },
+            {
+              "top": 100,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "250%",
           "added": 85,
@@ -14962,6 +16214,21 @@
           "slug": "forge-hydra",
           "name": "Forge Hydra",
           "source": "Total Cash",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 75,
@@ -14975,7 +16242,22 @@
         {
           "slug": "royal-corn",
           "name": "Royal Corn",
-          "source": "Top 25 Total Acorns",
+          "source": "Total Acorns",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 79,
@@ -14990,6 +16272,21 @@
           "slug": "candy-immortal",
           "name": "Candy Immortal",
           "source": "Season 9 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 63,
@@ -15004,6 +16301,21 @@
           "slug": "volcano-seraph",
           "name": "Volcano Seraph",
           "source": "Total Summer Coins",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 66,
@@ -15018,6 +16330,21 @@
           "slug": "runekeeper",
           "name": "Runekeeper",
           "source": "Season 10 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 71,
@@ -15032,6 +16359,21 @@
           "slug": "egg-immortal",
           "name": "Egg Immortal",
           "source": "Total Carrots",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 54,
@@ -15046,6 +16388,21 @@
           "slug": "cake-titan",
           "name": "Cake Titan",
           "source": "Total Anniversary Cakes",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 51,
@@ -15060,6 +16417,21 @@
           "slug": "glitched-lucky-block",
           "name": "Glitched Lucky Block",
           "source": "Season 7 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 48,
@@ -15074,6 +16446,21 @@
           "slug": "fire-warden",
           "name": "Fire Warden",
           "source": "Season 8 Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 57,
@@ -15088,6 +16475,21 @@
           "slug": "dungeon-seraph",
           "name": "Dungeon Seraph",
           "source": "Total Skulls",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 61,
@@ -15101,7 +16503,22 @@
         {
           "slug": "soul-reaper",
           "name": "Soul Reaper",
-          "source": "Top 25 Total Pumpkins",
+          "source": "Total Pumpkins",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 83,
@@ -15115,7 +16532,22 @@
         {
           "slug": "250m-angel",
           "name": "250M Angel",
-          "source": "Top 25 250M Rebirths",
+          "source": "250M Rebirths",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 85,
@@ -15129,7 +16561,22 @@
         {
           "slug": "royal-glove",
           "name": "Royal Glove",
-          "source": "Top 25 Total Powerful Coins",
+          "source": "Total Powerful Coins",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 86,
@@ -15143,7 +16590,22 @@
         {
           "slug": "ribbon-phoenix",
           "name": "Ribbon Phoenix",
-          "source": "Top 25 Total Christmas Candies",
+          "source": "Total Christmas Candies",
+          "ranks": [
+            {
+              "top": 3,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "300%",
           "added": 90,
@@ -15158,6 +16620,12 @@
           "slug": "pumpkin-trophy",
           "name": "Pumpkin Trophy",
           "source": "Total Candy Corns",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 31,
@@ -15172,6 +16640,12 @@
           "slug": "party-trophy",
           "name": "Party Trophy",
           "source": "Total Cupcakes",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 22,
@@ -15186,6 +16660,12 @@
           "slug": "spell-lord",
           "name": "Spell Lord",
           "source": "Season 6 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 42,
@@ -15200,6 +16680,12 @@
           "slug": "summer-drink",
           "name": "Summer Drink",
           "source": "Total Shells",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 12,
@@ -15213,6 +16699,12 @@
           "slug": "festive-trophy",
           "name": "Festive Trophy",
           "source": "Total Snowflakes",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 38,
@@ -15227,6 +16719,12 @@
           "slug": "lovely-trophy",
           "name": "Lovely Trophy",
           "source": "Total Hearts",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 46,
@@ -15241,6 +16739,12 @@
           "slug": "crystal-titan",
           "name": "Crystal Titan",
           "source": "Season 5 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 34,
@@ -15255,6 +16759,12 @@
           "slug": "rebirth-basket",
           "name": "Rebirth Basket",
           "source": "Total Easter Eggs",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 4,
@@ -15268,6 +16778,12 @@
           "slug": "shadow-gem",
           "name": "Shadow Gem",
           "source": "Season 4 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 25,
@@ -15282,6 +16798,12 @@
           "slug": "final-boss",
           "name": "Final Boss",
           "source": "Season 3 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 19,
@@ -15295,6 +16817,12 @@
           "slug": "grand-bouquet",
           "name": "Grand Bouquet",
           "source": "Season 1 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 8,
@@ -15308,6 +16836,12 @@
           "slug": "void-guardian",
           "name": "Void Guardian",
           "source": "Season 2 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "400%",
           "added": 15,
@@ -15320,7 +16854,13 @@
         {
           "slug": "lucky-block-trophy",
           "name": "Lucky Block Trophy",
-          "source": "Top 1 Season 7 Rebirths",
+          "source": "Season 7 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 48,
@@ -15334,7 +16874,13 @@
         {
           "slug": "tiki-treasure",
           "name": "Tiki Treasure",
-          "source": "Top 1 Total Summer Coins",
+          "source": "Total Summer Coins",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15347,7 +16893,13 @@
         {
           "slug": "royal-throne",
           "name": "Royal Throne",
-          "source": "Top 1 Total Anniversary Cakes",
+          "source": "Total Anniversary Cakes",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15360,7 +16912,13 @@
         {
           "slug": "champion-drakkar",
           "name": "Champion Drakkar",
-          "source": "Top 1 Season 10 Rebirths",
+          "source": "Season 10 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15373,7 +16931,13 @@
         {
           "slug": "duality-beast",
           "name": "Duality Beast",
-          "source": "Top 1 Season 8 Rebirths",
+          "source": "Season 8 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15386,7 +16950,13 @@
         {
           "slug": "sugar-empress",
           "name": "Sugar Empress",
-          "source": "Top 1 Season 9 Rebirths",
+          "source": "Season 9 Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15399,7 +16969,13 @@
         {
           "slug": "dungeon-herald",
           "name": "Dungeon Herald",
-          "source": "Top 1 Total Skulls",
+          "source": "Total Skulls",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15412,7 +16988,13 @@
         {
           "slug": "champion-basket",
           "name": "Champion Basket",
-          "source": "Top 1 Total Carrots",
+          "source": "Total Carrots",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "variants": [
@@ -15425,7 +17007,13 @@
         {
           "slug": "fall-protector",
           "name": "Fall Protector",
-          "source": "Top 1 Total Acorns",
+          "source": "Total Acorns",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 79,
@@ -15439,7 +17027,13 @@
         {
           "slug": "factory-king",
           "name": "Factory King",
-          "source": "Top 1 Total Cash",
+          "source": "Total Cash",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 75,
@@ -15453,7 +17047,13 @@
         {
           "slug": "champion-pot",
           "name": "Champion Pot",
-          "source": "Top 1 Total Pumpkins",
+          "source": "Total Pumpkins",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 83,
@@ -15467,7 +17067,13 @@
         {
           "slug": "250m-king",
           "name": "250M King",
-          "source": "Top 1 250M Rebirths",
+          "source": "250M Rebirths",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 85,
@@ -15481,7 +17087,13 @@
         {
           "slug": "powerful-cake",
           "name": "Powerful Cake",
-          "source": "Top 1 Total Powerful Coins",
+          "source": "Total Powerful Coins",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 86,
@@ -15495,7 +17107,13 @@
         {
           "slug": "blizzard-king",
           "name": "Blizzard King",
-          "source": "Top 1 Total Christmas Candies",
+          "source": "Total Christmas Candies",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Ultimate",
           "clicks": "500%",
           "added": 90,
@@ -18212,6 +19830,32 @@
           "slug": "mecha-tutel",
           "name": "Mecha Tutel",
           "source": "Easter Clan Room",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 10,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 25,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 50,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "110%",
           "currency": {
@@ -22796,7 +24440,37 @@
         {
           "slug": "haunted-trophy",
           "name": "Haunted Trophy",
-          "source": "Top 500 Headless Horseman Quests",
+          "source": "Headless Horseman Quests",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "galaxy",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 25,
+              "tier": "golden",
+              "shiny": true
+            },
+            {
+              "top": 100,
+              "tier": "normal",
+              "shiny": true
+            },
+            {
+              "top": 250,
+              "tier": "golden"
+            },
+            {
+              "top": 500,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "currency": {
@@ -23396,7 +25070,26 @@
         {
           "slug": "powerful-trophy",
           "name": "Powerful Trophy",
-          "source": "Top 25 Powerful Clan Room",
+          "source": "Powerful Clan Room",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "toxic",
+              "shiny": true
+            },
+            {
+              "top": 5,
+              "tier": "toxic"
+            },
+            {
+              "top": 10,
+              "tier": "golden"
+            },
+            {
+              "top": 25,
+              "tier": "normal"
+            }
+          ],
           "rarity": "Supreme",
           "clicks": "125%",
           "currency": {

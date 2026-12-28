@@ -13,6 +13,8 @@
  *             everywhere, caught or not (the Hide 0 exists option)
  */
 
+import { rankedSource } from "./ranks.js";
+
 export const SEPARATORS = [
   { id: "comma", label: "Comma (Golden, Toxic)", join: ", " },
   { id: "slash", label: "Slash (Golden/Toxic)", join: "/" },
@@ -36,8 +38,8 @@ const NOT_AVAILABLE = "-";
 /** A pet with no usable source ("-" is the data's placeholder for none). */
 const hasSource = (pet) => Boolean(pet.source) && pet.source !== "-";
 
-/** Every source of the pet, main first, joined for one cell or one label. */
-const sourcesText = (pet) => pet.sources.filter((s) => s !== "-").join(" / ");
+/** Every source of the pet, main first (a leaderboard with its last place), joined for one cell or one label. */
+const sourcesText = (pet) => [rankedSource(pet), ...pet.extraSources].filter((s) => s && s !== "-").join(" / ");
 
 /**
  * `[{ id, label, pets }]`, one per category with pets left, in the index's order.

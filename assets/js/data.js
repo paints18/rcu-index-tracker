@@ -7,6 +7,7 @@
  */
 
 import { t } from "./i18n.js";
+import { ranksOf } from "./ranks.js";
 
 const DATA_URL = new URL("../../data/pets.json", import.meta.url);
 
@@ -134,6 +135,11 @@ export async function loadIndex() {
         // Where else the pet comes from; `source` is the main one. `sources` lists
         // every one, main first, for filters, search and display.
         extraSources: extraSourcesOf(pet),
+        // Which place on the leaderboard gets which tier (see ranks.js), and a short
+        // remark on the source ("500K Robux"). Neither is part of the source, so
+        // filters and sorting do not see them.
+        ranks: ranksOf(pet),
+        note: typeof pet.note === "string" && pet.note ? pet.note : null,
         rarity: pet.rarity ?? null,
         clicks: pet.clicks ?? null,
         // The event currency the pet gives, as { name, amount } with the amount as the game shows it.

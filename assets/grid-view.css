@@ -159,6 +159,8 @@
   font-weight: 700;
 }
 .gv-tip-row svg { flex: none; }
+/* The places or the note that go with the source above. */
+.gv-tip-detail { margin-top: 2px; font-size: 13px; color: var(--c-muted); }
 
 /* Tiles show the state and the hover card; a click opens the pet card (pet-card.css). */
 .gv-tile:hover { transform: none; box-shadow: none; }

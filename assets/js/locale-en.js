@@ -11,6 +11,7 @@ export default {
   "{{count}} entries skipped._one": "{{count}} entry skipped.",
   "Added {{count}} pets._one": "Added {{count}} pet.",
   "Removed {{count}} pets not in your index._one": "Removed {{count}} pet not in your index.",
+  "Top {{count}} clans_one": "Top {{count}} clan",
   "Refreshed {{count}} hours ago_one": "Refreshed {{count}} hour ago",
   "Rate limited. Try again in {{count}} seconds._one": "Rate limited. Try again in {{count}} second.",
   "{{name}}: #{{rank}} of {{total}}, {{count}} pets indexed_one": "{{name}}: #{{rank}} of {{total}}, {{count}} pet indexed",

@@ -3,6 +3,22 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-28-pet-sources",
+      "date": "2026-12-28",
+      "title": "Pet sources, Leaderboard ranks",
+      "tags": [
+        "added",
+        "fixed"
+      ],
+      "body": "Every pet now has a source, and leaderboard pets show which places get which tier. Thank you to those who helped find the missing sources!",
+      "items": [
+        "Pet sources: 344 missing sources added.",
+        "Leaderboard ranks: the tier each place gets, for 113 leaderboard pets.",
+        "Update and date: added for 348 more pets.",
+        "Some source corrections."
+      ]
+    },
+    {
       "id": "2026-12-27-languages",
       "date": "2026-12-27",
       "title": "Languages",

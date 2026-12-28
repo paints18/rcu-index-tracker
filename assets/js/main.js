@@ -51,6 +51,7 @@ import {
 import { DEFAULT_SORT, SORT_OPTIONS, cleanSort, isExistKey, sortPets as sortList } from "./list-sort.js";
 import { mountPetCard } from "./pet-card.js";
 import { matchesClicks } from "./pet-card-model.js";
+import { detailSearchText } from "./ranks.js";
 import { iconLabel } from "./icons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -559,7 +560,7 @@ function visiblePets(category) {
     if (rarities.length && !rarities.includes(pet.rarity)) return false;
 
     if (needle) {
-      const haystack = `${pet.name} ${pet.sources.join(" ")}`.toLowerCase();
+      const haystack = `${pet.name} ${pet.sources.join(" ")} ${detailSearchText(pet)}`.toLowerCase();
       if (!haystack.includes(needle) && !matchesClicks(pet.clicks, needle)) return false;
     }
 

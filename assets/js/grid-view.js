@@ -20,6 +20,7 @@ import { t } from "./i18n.js";
 import { sourceKind } from "./source-kinds.js";
 import { existCount, loadExistCounts } from "./exist-counts.js";
 import { tierFigures } from "./pet-card-model.js";
+import { tierPlaces } from "./ranks.js";
 
 const IMAGES_URL = "data/pet-images.json";
 const IMAGE_DIR = "assets/pets";
@@ -326,8 +327,8 @@ const KIND_ICONS = {
   other: ICON_STAR,
 };
 
-function sourceIcon(source) {
-  return KIND_ICONS[sourceKind(source).id] ?? ICON_STAR;
+function sourceIcon(source, ranked) {
+  return KIND_ICONS[sourceKind(source, ranked).id] ?? ICON_STAR;
 }
 
 /** "150" and "1.5K" read as a multiplier; a percentage is shown as it is. */
@@ -411,7 +412,11 @@ export function attachHoverCard(host, scroller, lookup) {
     const sources = pet.sources.filter((s) => s !== "-");
     if (sources.length) {
       parts.push(Object.assign(document.createElement("hr"), { className: "gv-tip-rule" }));
-      for (const source of sources) parts.push(row(sourceIcon(source), source));
+      for (const source of sources) parts.push(row(sourceIcon(source, pet.ranks.length > 0 && source === pet.source), source));
+      // Under the source: the places that get this tile's tier, and the note.
+      for (const text of [tierPlaces(pet, tile.dataset.variant), pet.note]) {
+        if (text) parts.push(Object.assign(document.createElement("div"), { className: "gv-tip-detail", textContent: text }));
+      }
     }
     const exist = existCount(pet.slug, tile.dataset.variant);
     if (exist != null) {

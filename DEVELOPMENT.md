@@ -32,6 +32,8 @@ overview.
 - A pet's `source` in `data/pets.json` is its main source (see "Sources"). A pet
   with others lists them in an optional `extraSources` array of strings (not
   repeating `source`).
+- A leaderboard pet's places are in `ranks` and a short remark on a source is in
+  `note` (see "Ranks and notes"). Both are optional.
 - A pet's `added` is the one update it came out in, a key of the top-level
   `releases` table (`91`, `"launch"`). `releases` maps each key to
   `{ date, title?, label? }`: the release day (`YYYY-MM-DD`), the update's name,
@@ -52,7 +54,7 @@ overview.
 
 `pets.json` shape: `{ schemaVersion, generatedAt, variants: [{id, label}], releases, categories: [{id, label, pets}] }`.
 `releases` maps an update key (`91`, `"launch"`) to `{ date, title?, label? }`.
-A pet is `{ slug, name, source, extraSources?, rarity, clicks, currency?, added?, variants }`. `clicks` is `null`, a
+A pet is `{ slug, name, source, ranks?, note?, extraSources?, rarity, clicks, currency?, added?, variants }`. `clicks` is `null`, a
 suffix value such as `"1.5K"` or `"580O"`, or a percentage such as `"110%"`. Values
 are what the game displays, which is not always the API's number (see "Clicks").
 `source` is where the pet comes from (see "Sources"); `null` means not recorded yet.
@@ -67,12 +69,13 @@ egg. It is free text, and a few conventions carry behavior:
 - Eggs are named with a trailing `Egg` ("Basic Egg", "Fall Exclusive Egg"). Other
   sources are named for what they are: "Fall Stock Pack", "Chestnut Shop",
   "Fall Chest", "Leaf Raking Minigame", "Fall Rewards", "Discord Community Event",
-  and leaderboards as "Top 25 Total Acorns" (all four Acorns leaderboard pets).
+  and leaderboards by the board alone ("Total Acorns", "Total Clan Acorns",
+  "Season 7 Rebirths"), with the places in `ranks`.
 - `"-"` means no source applies; the UI treats it like `null` (shown as a dash,
   left out of the menus and the hover card).
 - `assets/js/source-kinds.js` classifies a name by its ending ("Pack", "Shop",
-  "Chest", "Minigame", "Egg", a leading "Top") and `grid-view.js` picks the hover
-  card icon from it. A source matching none gets the star icon, so a new kind of
+  "Chest", "Minigame", "Egg") and `grid-view.js` picks the hover card icon from it.
+  The source of a pet with `ranks` is a leaderboard. A source matching none gets the star icon, so a new kind of
   source needs a pattern there and an icon in `grid-view.js` if it should get its
   own.
 - The rename was a one-off pass over `pets.json`: the key changed on every pet and
@@ -81,6 +84,22 @@ egg. It is free text, and a few conventions carry behavior:
   `settings-store.js` and the inline script at the top of `index.html`) and the
   export options (`rcu:v1:export`, see "Export"). Both migrations can be dropped
   once nobody is likely to still have the old values.
+
+### Ranks and notes
+
+- `ranks` lists the places of a leaderboard, best first, and the tier each one gets:
+  `[{ "top": 3, "tier": "golden", "shiny": true }, { "top": 25, "tier": "normal" }]`.
+  `top` is the last place that gets it, so the second entry is places 4 to 25. An
+  entry with no `tier` is a place whose tier is not recorded.
+- A board with the word "Clan" in its name ranks clans, and its places read "Top 3
+  clans".
+- `note` is a short remark such as `"500K Robux"`. It stays in English.
+- The pet card lists all of them, the grid's hover card only the places of the tile's
+  tier, and the list has them in the Source cell's tooltip. Sorting and the Source
+  menu use `source` alone, so a board is one entry. Search finds "top 25" and notes.
+- Exported lists write the board with its last place ("Top 25 Total Acorns"), as they
+  did when the place was part of the source.
+- `tools/validate.py` rejects a `source` that starts with a place.
 
 ### Slugs
 
@@ -223,6 +242,7 @@ Sp, O, N.
 | `data.js` | Loads and indexes `pets.json`; `sourceOptions` builds the Source menu's options (shared by the page and the Export dialog). |
 | `ui.js` | List view rendering, plus `mountMenu` and `createMenu`, the drop-downs (see "Drop-down menus"). |
 | `list-sort.js` | The list's sort: options, stable ordering, no DOM. |
+| `ranks.js` | Reads and words `ranks` and `note`. No DOM. |
 | `source-kinds.js` | Classifies a source name (egg, pack, shop, leaderboard, ...); only the grid hover card's icon uses it. |
 | `grid-view.js` | Grid view: windowed tile rendering, hover card. |
 | `pet-card.js`, `pet-card-model.js` | The pet card dialog, and the values it works out (tier and shiny clicks, the update a pet came in). The model has no DOM. |

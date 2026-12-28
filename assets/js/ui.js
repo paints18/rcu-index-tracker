@@ -2,6 +2,7 @@
 
 import { t, formatNumber, formatDate } from "./i18n.js";
 import { moreSourcesText } from "./data.js";
+import { detailLines } from "./ranks.js";
 import { existCount, existCountsLoaded } from "./exist-counts.js";
 
 /**
@@ -157,13 +158,14 @@ function fitScale(text, samples, column) {
  */
 /**
  * The Source cell: the main source, then "+N" for a pet with more (hover for the full
- * list). The sizer rows are measured with the "+N" included, so it fits like the name.
+ * list, and for a leaderboard's places or the note). The sizer rows are measured with the "+N" included, so it fits like the name.
  */
-function sourceCell(pet, samples) {
+function sourceCell(pet, samples, variants) {
   const main = pet.source && pet.source !== "-" ? pet.source : "—";
   const more = moreSourcesText(pet);
   const cell = textCell("source", more ? `${main} ${more}` : main, samples);
-  if (more) cell.title = pet.sources.join(", ");
+  cell.title = [more && pet.sources.join(", "), detailLines(pet, variants)].filter(Boolean).join("\n");
+  if (!cell.title) cell.removeAttribute("title");
   return cell;
 }
 
@@ -544,7 +546,7 @@ export function renderRows(pets, progress, usedVariantList, widest = {}, iconFor
     const name = textCell("name", pet.name, widest.name);
     name.prepend(petIcon(iconFor(pet)));
     row.append(name);
-    row.append(sourceCell(pet, widest.source));
+    row.append(sourceCell(pet, widest.source, usedVariantList));
     row.append(textCell("rarity", pet.rarity ?? "—", widest.rarity));
     row.append(textCell("clicks", pet.clicks ?? "—", widest.clicks));
     const exists = el("td", "col-exists");

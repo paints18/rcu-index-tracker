@@ -128,6 +128,23 @@
 .pc-facts dd { margin: 0; overflow-wrap: anywhere; }
 /* Unknown or not listed: present but not a fact. */
 .pc-facts dd.pc-dim { color: var(--c-muted); }
+/* Leaderboard places in one column, the tier each one gets in the next. */
+.pc-ranks {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pc-ranks li { display: contents; }
+@media (max-width: 480px) { .pc-ranks { column-gap: 10px; } }
+.pc-sep { display: none; }
+/* The tier in its own color, as in the table below. */
+.pc-prize { font-weight: 600; }
+.pc-prize[data-tier="golden"] { color: var(--c-golden); }
+.pc-prize[data-tier="toxic"] { color: var(--c-toxic); }
+.pc-prize[data-tier="galaxy"] { color: var(--c-galaxy); }
 
 .pc-controls {
   display: flex;
