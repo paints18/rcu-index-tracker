@@ -48,7 +48,7 @@ function hasTier(pet, tierId) {
 }
 
 /** Magnitude suffixes of the game's number format, smallest first. */
-const SUFFIXES = ["K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De"];
+const SUFFIXES = ["K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De", "Ud", "DD", "tdD", "qdD", "QnD", "sxD", "SpD", "OcD", "NvD", "Vgn", "UVg", "DVg", "TVg", "qtV", "QnV", "SeV", "SPG", "OVG"];
 
 /**
  * A clicks value as a sortable number: "1.5K" is 1500, "10Qd" is 1e16. A percentage
@@ -60,7 +60,7 @@ const SUFFIXES = ["K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De"];
  */
 export function parseClicks(clicks) {
   const text = String(clicks ?? "").trim();
-  const match = /^(\d+(?:\.\d+)?)(%|[A-Za-z]{1,2})?$/.exec(text);
+  const match = /^(\d+(?:\.\d+)?)(%|[A-Za-z]{1,3})?$/.exec(text);
   if (!match) return null;
   const number = Number(match[1]);
   if (match[2] === "%") return { group: 1, value: number };

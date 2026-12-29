@@ -196,7 +196,9 @@ The game divides the base by the suffix's power of ten as a float and cuts the
 result off after two decimals, never rounding. A base of 1.16e30 therefore shows
 as 1.15N (Magnet Shard, confirmed in game), 1.1e27 as 1.09O (Atomic Moth) and 3e30
 as 2.99N (Production Master, Fall Shock). The suffixes are K, M, B, T, Qd, Qn, Sx,
-Sp, O, N.
+Sp, O, N, De, Ud, DD, tdD, qdD, QnD, sxD, SpD, OcD, NvD, Vgn, UVg, DVg, TVg,
+qtV, QnV, SeV, SPG, OVG (case matters). Only up to qdD has been seen in game; QnD and
+above come from the user and are unconfirmed.
 
 - The rule reproduced all 634 existing non-percent values when it was written, and
   predicted Magnet Shard before it was checked in game. It is fitted to the game's

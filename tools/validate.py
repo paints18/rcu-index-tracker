@@ -55,8 +55,8 @@ IMAGE_VARIANTS = ["normal", "golden", "toxic", "galaxy"]
 # magnitude suffix ("250", "1.5K", "12Qd"), or a percentage ("110%").
 # No leading/trailing zeros, no zero values, no whitespace.
 CLICKS_NUMBER = r"(?:[1-9]\d*|0\.\d*[1-9]|[1-9]\d*\.\d*[1-9])"
-CLICKS_RE = re.compile(r"^%s(?:[A-Za-z]{1,2}|%%)?$" % CLICKS_NUMBER)
-CLICKS_SUFFIXES = {"K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De"}
+CLICKS_RE = re.compile(r"^%s(?:[A-Za-z]{1,3}|%%)?$" % CLICKS_NUMBER)
+CLICKS_SUFFIXES = {"K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De", "Ud", "DD", "tdD", "qdD", "QnD", "sxD", "SpD", "OcD", "NvD", "Vgn", "UVg", "DVg", "TVg", "qtV", "QnV", "SeV", "SPG", "OVG"}
 
 
 def check_source_details(pet, variant_ids):

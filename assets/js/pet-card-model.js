@@ -17,7 +17,7 @@ export const RAINBOW_FACTOR = 16;
 export const SHINY_FACTOR = 1.5;
 
 /** The game's number suffixes, smallest first; the index is the power of a thousand. */
-const SUFFIXES = ["", "K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De"];
+const SUFFIXES = ["", "K", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N", "De", "Ud", "DD", "tdD", "qdD", "QnD", "sxD", "SpD", "OcD", "NvD", "Vgn", "UVg", "DVg", "TVg", "qtV", "QnV", "SeV", "SPG", "OVG"];
 
 /** "110%": a Supreme or Ultimate pet, whose clicks are a percentage and do not scale by tier. */
 export const isPercent = (clicks) => String(clicks ?? "").trim().endsWith("%");
@@ -117,7 +117,7 @@ export function tierFigures(pet, tierId, shiny = false) {
 export function matchesClicks(clicks, needle) {
   const value = String(clicks ?? "").trim().toLowerCase();
   if (needle === "%") return value.endsWith("%");
-  if (!/^\d+(\.\d+)?([a-z]{1,2}|%)?$/.test(needle) || !value.startsWith(needle)) return false;
+  if (!/^\d+(\.\d+)?([a-z]{1,3}|%)?$/.test(needle) || !value.startsWith(needle)) return false;
   return !/^[\d.]/.test(value.slice(needle.length));
 }
 
