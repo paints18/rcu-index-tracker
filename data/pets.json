@@ -307,6 +307,10 @@
       "date": "2026-12-18",
       "title": "Christmas Event Part 2"
     },
+    "92": {
+      "date": "2026-12-28",
+      "title": "2027 Event"
+    },
     "launch": {
       "date": "2025-03-21",
       "label": "Launch"
@@ -25435,6 +25439,24 @@
           ]
         },
         {
+          "slug": "2027-cat",
+          "name": "2027 Cat",
+          "source": "2027 Egg",
+          "rarity": "Rare",
+          "clicks": "160N",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "33"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "christmas-hydra",
           "name": "Christmas Hydra",
           "source": "Elf Egg",
@@ -25445,6 +25467,42 @@
             "amount": "150"
           },
           "added": 91,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "disco-mouse",
+          "name": "Disco Mouse",
+          "source": "2027 Egg",
+          "rarity": "Epic",
+          "clicks": "256N",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "55"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "spark-jester",
+          "name": "Spark Jester",
+          "source": "2027 Egg",
+          "rarity": "Legendary",
+          "clicks": "512N",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "225"
+          },
+          "added": 92,
           "variants": [
             "normal",
             "golden",
@@ -25525,6 +25583,24 @@
           ]
         },
         {
+          "slug": "2027-dragon",
+          "name": "2027 Dragon",
+          "source": "2027 Egg",
+          "rarity": "Mythical",
+          "clicks": "2.3De",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "730"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "festive-wreath",
           "name": "Festive Wreath",
           "source": "Christmas 2026 Egg",
@@ -25589,6 +25665,24 @@
             "amount": "1.8K"
           },
           "added": 91,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "firework-dragon",
+          "name": "Firework Dragon",
+          "source": "2027 Egg",
+          "rarity": "Eternal",
+          "clicks": "12.8De",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "2.7K"
+          },
+          "added": 92,
           "variants": [
             "normal",
             "golden",
@@ -25669,6 +25763,24 @@
           ]
         },
         {
+          "slug": "2027-immortal",
+          "name": "2027 Immortal",
+          "source": "2027 Egg",
+          "rarity": "Secret",
+          "clicks": "70.4De",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "13.5K"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "elf-queen",
           "name": "Elf Queen",
           "source": "Elf Egg",
@@ -25679,6 +25791,24 @@
             "amount": "22.5K"
           },
           "added": 91,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "fireburst-beast",
+          "name": "Fireburst Beast",
+          "source": "2027 Egg",
+          "rarity": "Divine",
+          "clicks": "245De",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "34K"
+          },
+          "added": 92,
           "variants": [
             "normal",
             "golden",
@@ -25741,6 +25871,24 @@
           ]
         },
         {
+          "slug": "2027-blobfish",
+          "name": "2027 Blobfish",
+          "source": "New Year Wheel",
+          "rarity": "Supreme",
+          "clicks": "125%",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "40K"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
           "slug": "gingerbread-tutel",
           "name": "Gingerbread Tutel",
           "source": "Winter Shop",
@@ -25751,6 +25899,74 @@
             "amount": "75K"
           },
           "added": 90,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "2027-trophy",
+          "name": "2027 Trophy",
+          "source": "New Year Wheel",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "50K"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "winter-community-pet",
+          "name": "Winter Community Pet",
+          "source": "Discord Community Event",
+          "ranks": [
+            {
+              "top": 1,
+              "tier": "toxic"
+            },
+            {
+              "top": 4,
+              "tier": "golden"
+            },
+            {
+              "top": 16,
+              "tier": "normal"
+            }
+          ],
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "50K"
+          },
+          "added": 92,
+          "variants": [
+            "normal",
+            "golden",
+            "toxic",
+            "galaxy"
+          ]
+        },
+        {
+          "slug": "2027-tutel",
+          "name": "2027 Tutel",
+          "source": "Christmas Prestige",
+          "rarity": "Supreme",
+          "clicks": "200%",
+          "currency": {
+            "name": "Christmas Candy",
+            "amount": "125K"
+          },
+          "added": 92,
           "variants": [
             "normal",
             "golden",
@@ -25781,7 +25997,8 @@
           "name": "Christmas Powerful Tree",
           "source": "Christmas 2026 Egg",
           "extraSources": [
-            "Elf Egg"
+            "Elf Egg",
+            "2027 Egg"
           ],
           "rarity": "Ultimate",
           "clicks": "400%",

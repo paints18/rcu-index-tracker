@@ -3,6 +3,26 @@
   "_comment": "Changelog shown on updates.html. Newest first is not required — entries are sorted by date at render time. Add entries by hand. Tags: added | changed | fixed.",
   "entries": [
     {
+      "id": "2026-12-28-update",
+      "date": "2026-12-28",
+      "title": "Update 92: 2027 Event",
+      "tags": [
+        "added"
+      ],
+      "body": "Added the 2027 Egg, New Year Wheel, Christmas Prestige and Winter Community Pet pets to Christmas Candies.",
+      "items": [
+        {
+          "text": "Christmas Candies:",
+          "items": [
+            "2027 Egg: 2027 Cat, Disco Mouse, Spark Jester, 2027 Dragon, Firework Dragon, 2027 Immortal, Fireburst Beast.",
+            "New Year Wheel: 2027 Blobfish, 2027 Trophy.",
+            "Christmas Prestige: 2027 Tutel.",
+            "Discord Community Event: Winter Community Pet."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-28-pet-sources",
       "date": "2026-12-28",
       "title": "Pet sources, Leaderboard ranks",
